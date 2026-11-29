@@ -5966,7 +5966,7 @@ const play=(kind,old,nw,keep)=>{
   old.animate([{opacity:1,transform:'none',filter:'blur(0)'},{opacity:0,transform:`scale(.96) translateX(${-dx}%)`,filter:'blur(8px)'}],{duration:t*.8,easing:EASE,fill:'forwards'}).onfinish=done}
 };
 // the clouds that carry you between the five places (see ritual.css)
-const KW={'/':'rit','/horoscope':'sky','/tarot':'or','/discover/calendar':'cal','/tarot/journal':'jr'};
+const KW={'/':'rit','/horoscope':'sky','/tarot':'or','/discover/calendar':'cal','/tarot/journal':'jr','/you':'cos'};
 const kw=document.createElement('div');kw.id='kw';kw.setAttribute('aria-hidden','true');
 kw.innerHTML=`<div class="kw-in"><i class="kw-fog"></i><div class="kw-sc">
  <img class="kw-c kw-sea" src="/art/world/sea.webp" alt="" style="left:0;top:700px;width:1024px;height:1492px;transform-origin:50% 100%">
@@ -6057,18 +6057,19 @@ const LIGHT={hj0:'<i class="mo-glow" style="left:108px;top:420px"></i><img class
 // painting (art/world/z-*.png) says where clouds may pass, so they go behind the women, the wheels, the book, the lilies,
 // the suns and the moon. The foot of the painting (.rit-ft) is copied from it. Slow, ambient: it runs even when the
 // phone asks for reduced motion (only the moves between pages are calmed then).
-// clouds: each one is a single cloud cut from the painted bands, crossing at its own height, size, speed and gap, so
-// they never line up: [top, height, speed (painting px a second), start, band (0 light, 1 dense), strength,
-// where in the band it is cut (0-1), its width (share of the band), the gap before it comes back (painting px)]
+// clouds: each is one whole painted cloud (art/world/cl-puffs.webp holds four, CLQ: left, width, height in px), crossing
+// with the wind at its own height, size and speed, so they never line up and are never cut:
+// [top, height, speed (painting px a second), start, which cloud, strength, mirrored, gap before it returns (px)]
+const CLQ=[[0,586,285],[586,859,369],[1445,689,236],[2134,428,177]],CLW=2562,CLH=369;
 const CLL={
- rit:[[70,230,17,300,0,.6,.02,.42,200],[455,250,11,1900,0,.55,.47,.3,400],[690,300,24,900,1,.6,.12,.3,600],
-  [1130,240,15,2400,0,.52,.7,.3,300],[1390,320,28,600,1,.62,.55,.26,750],[1760,250,13,1500,0,.5,.0,.45,500],[1975,300,20,2700,1,.58,.3,.28,650]],
- sky:[[40,240,14,1200,0,.55,.7,.3,350],[520,260,21,200,0,.5,.02,.42,550],[905,300,11,2300,1,.55,.6,.26,700],
-  [1290,230,27,800,0,.5,.47,.3,400],[1700,280,17,1700,1,.58,.15,.3,600],[1950,240,13,500,0,.5,.68,.32,450]],
- or:[[250,190,13,600,0,.55,.02,.42,500],[560,230,20,2100,0,.5,.7,.3,700],[800,240,10,1300,1,.5,.55,.24,850]],
- cal:[[60,240,15,800,0,.58,.47,.3,300],[430,280,22,2000,1,.55,.15,.28,650],[860,230,13,300,0,.5,.0,.42,500],
-  [1240,300,18,1500,1,.58,.6,.26,700],[1650,250,11,2600,0,.52,.7,.3,400],[1960,280,25,1000,1,.55,.3,.28,750]],
- cos:[[170,220,14,900,0,.55,.02,.42,400],[520,250,21,2000,0,.5,.7,.3,600],[820,260,11,400,1,.5,.5,.26,750]]};
+ rit:[[150,168,42,200,3,0.88,0,250],[430,213,31,900,2,0.82,1,400],[700,190,52,1600,0,0.8,0,350],[980,235,36,500,1,0.8,1,500],
+  [1250,202,57,1300,2,0.78,0,300],[1480,224,34,200,3,0.8,1,450],[1720,258,47,1800,1,0.75,0,400],[1960,213,39,700,0,0.75,1,350]],
+ sky:[[170,179,39,300,3,0.85,0,300],[420,213,29,1400,2,0.8,1,450],[700,224,49,800,0,0.8,0,350],[900,190,34,100,3,0.82,1,300],
+  [1150,235,44,1700,1,0.75,0,450],[1450,202,31,600,2,0.75,1,400],[1720,224,52,1200,0,0.75,0,350],[1980,213,36,400,1,0.7,1,450]],
+ or:[[150,168,36,500,3,0.82,0,350],[330,190,26,1500,2,0.75,1,500],[560,213,44,200,0,0.75,0,450],[780,179,31,1100,3,0.75,1,400],[900,168,49,2000,2,0.7,0,500]],
+ cal:[[190,168,39,600,3,0.85,1,300],[380,213,31,100,2,0.8,0,400],[640,224,47,1400,0,0.8,1,350],[900,190,34,800,3,0.8,0,300],
+  [1150,246,44,200,1,0.75,1,450],[1420,213,31,1600,2,0.75,0,350],[1680,224,49,900,0,0.75,1,400],[1950,213,36,300,1,0.7,0,400]],
+ cos:[[120,157,36,300,3,0.85,0,300],[330,202,29,1300,2,0.78,1,400],[560,213,44,700,0,0.75,0,400],[800,190,34,1600,3,0.75,1,350]]};
 CLL.eve=CLL.rit;CLL.jr=CLL.cal;CLL.jrc=CLL.cal;
 // light on each place: the sun [x, y, radius, strength] whose rays turn slowly and warm the passing clouds, and the
 // candle [x, y, reach, strength] whose flickering light plays over the book
@@ -6082,11 +6083,12 @@ const flowGL=()=>{if(FL.gl)return FL.gl;const cv=document.createElement('canvas'
  const pr=gl.createProgram();
  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D img,zm,c0,c1;uniform float t;uniform vec2 sz,ar;uniform vec3 tint;uniform vec4 sun,cnd;
-  uniform vec4 L[12];uniform vec4 M[12];uniform float P[12];uniform float vl;varying vec2 uv;
+  uniform vec4 L[12];uniform vec4 M[12];uniform float P[12];uniform float vl;uniform sampler2D c2;uniform vec4 Q[4];varying vec2 uv;
   void main(){vec2 p=uv*sz;vec3 mk=texture2D(zm,uv).rgb;float z=mk.r;
    vec2 d=vec2(0.);
    if(mk.g>0.){float w=sin(p.x*.004-t*.9+p.y*.0015);d.x+=mk.g*(sin(p.x*.021+p.y*.009-t*2.6)*2.2+(w*.5+.5)*6.+sin(p.y*.05-t*3.1)*.8);d.y+=mk.g*sin(p.x*.03-t*2.2)*.8;}
    if(mk.b>0.){d.x+=mk.b*(sin(t*1.25+p.x*.004)*3.2+sin(t*2.1+p.y*.01)*.8);d.y+=mk.b*cos(t*1.05+p.x*.005)*1.4;}
+   if(z>0.){float zz=z*z;d.x+=zz*(sin(p.y*.007+p.x*.0025-t*.8)*7.+sin(p.y*.013+p.x*.004-t*1.2+1.3)*2.6);d.y+=zz*sin(p.x*.006-t*.65)*3.2;}
    vec3 col=texture2D(img,uv-d/sz).rgb;
    vec3 warm=vec3(1.,.8,.5);float sl=0.;
    if(sun.w>0.){vec2 q=p-sun.xy;float ds=length(q),an=atan(q.y,q.x),pu=.86+.14*sin(t*1.1);
@@ -6101,17 +6103,17 @@ const flowGL=()=>{if(FL.gl)return FL.gl;const cv=document.createElement('canvas'
      float u=fract((q.x-t*(26.+fj*7.)-(1.-vl)*(140.+fj*30.)+fj*613.)/(hh*ar.y));vec4 c=texture2D(c1,vec2(u,v));
      col=mix(col,c.rgb*tint*(1.+warm*sl*.9),c.a*z*smoothstep(0.,.75,vl)*.95);}}
    if(z>0.){for(int i=0;i<12;i++){vec4 l=L[i];if(l.y<=0.)continue;float v=(p.y-l.x)/l.y;if(v<0.||v>1.)continue;
-    float bw=l.y*(M[i].x<.5?ar.x:ar.y),cw=bw*M[i].w;float x=mod(p.x-t*l.z-l.w,P[i]);if(x>cw)continue;float fx=x/cw;
-    float u=fract(M[i].z+fx*M[i].w);float e=smoothstep(0.,.16,fx)*smoothstep(1.,.84,fx);
-    vec4 c=M[i].x<.5?texture2D(c0,vec2(u,v)):texture2D(c1,vec2(u,v));col=mix(col,c.rgb*tint*(1.+warm*sl*.9),c.a*e*M[i].y*z);}}
+    vec4 q=M[i].x<.5?Q[0]:M[i].x<1.5?Q[1]:M[i].x<2.5?Q[2]:Q[3];float cw=l.y*q.w;float x=mod(p.x-t*l.z-l.w,P[i]);if(x>cw)continue;
+    float fx=x/cw;if(M[i].z>.5)fx=1.-fx;vec4 c=texture2D(c2,vec2(q.x+fx*q.y,v*q.z));
+    col=mix(col,c.rgb*tint*(1.+warm*sl*.9),c.a*M[i].y*z);}}
    if(cnd.w>0.){float dc=length(p-cnd.xy);float fl=.72+.16*sin(t*11.)+.08*sin(t*6.7+1.)+.06*sin(t*19.+2.);
     col+=vec3(1.,.62,.28)*cnd.w*fl*(exp(-dc/(cnd.z*.35))*.32+exp(-dc/cnd.z)*.12);}
    gl_FragColor=vec4(col,1.);}`));
  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);
  const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
  const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
- ['img','zm','c0','c1'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(pr,n),i));
- FL.u={};['t','sz','ar','tint','L','M','P','vl','sun','cnd'].forEach(n=>FL.u[n]=gl.getUniformLocation(pr,n));
+ ['img','zm','c0','c1','c2'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(pr,n),i));
+ FL.u={};['t','sz','ar','tint','L','M','P','vl','Q','sun','cnd'].forEach(n=>FL.u[n]=gl.getUniformLocation(pr,n));
  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
  FL.cv=cv;FL.gl=gl;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();FL.gl=null;FL.tex={};FL.cv=null;FL.key=''});return gl};
 const flowTex=(gl,src,fmt)=>new Promise(res=>{const im=new Image();im.onload=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
@@ -6120,7 +6122,7 @@ const flowTex=(gl,src,fmt)=>new Promise(res=>{const im=new Image();im.onload=()=
  gl.texImage2D(gl.TEXTURE_2D,0,fmt||gl.RGB,fmt||gl.RGB,gl.UNSIGNED_BYTE,im);res({t,w:im.naturalWidth,h:im.naturalHeight})};im.onerror=()=>res(null);im.src=src});
 const flowFrame=now=>{FL.raf=0;const cv=FL.cv,gl=FL.gl;if(!cv||!gl||!cv.isConnected||!FL.key)return;
  const vs=FL.vt?(now-FL.vt)/2300:9,vv=vs<0?1:vs<1?1-vs*vs*(3-2*vs):0;if(vs>=1)FL.vt=0;
- if(!document.hidden&&now-FL.last>=(vv>0?16:40)){FL.last=now;const T=FL.cur;
+ if(!document.hidden&&now-FL.last>=(vv>0?16:30)){FL.last=now;const T=FL.cur;
   gl.uniform1f(FL.u.t,(now-FL.t0)/1000);gl.uniform1f(FL.u.vl,vv);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   if(FL.ft&&FL.ft.isConnected){const c=FL.ft.getContext('2d');c.drawImage(cv,0,T.h-300,T.w,300,0,0,FL.ft.width,FL.ft.height)}
   if(!cv.classList.contains('on')){if(vv>0)cv.style.transition='none';cv.classList.add('on');if(vv>0){cv.offsetWidth;cv.style.transition=''}}}
@@ -6134,12 +6136,13 @@ const flowMount=async()=>{
  const box=key==='or'?host.querySelector('.or-sc'):host.querySelector('.rit-sc');if(!box)return;
  if(cv.parentNode!==box){cv.classList.remove('on');if(key==='or'){const bg=box.querySelector('.or-bg');bg?bg.after(cv):box.prepend(cv)}else box.prepend(cv)}
  const ftb=key==='or'?null:host.querySelector('.rit-ft');FL.ft=null;
- if(!FL.tex.cl)FL.tex.cl=Promise.all([flowTex(gl,'/art/world/cl-light.webp',gl.RGBA),flowTex(gl,'/art/world/cl-dense.webp',gl.RGBA)]);
+ if(!FL.tex.cl)FL.tex.cl=Promise.all([flowTex(gl,'/art/world/cl-light.webp',gl.RGBA),flowTex(gl,'/art/world/cl-dense.webp',gl.RGBA),flowTex(gl,'/art/world/cl-puffs.webp',gl.RGBA)]);
  if(!FL.tex[key])FL.tex[key]=Promise.all([flowTex(gl,src),flowTex(gl,`/art/world/z-${key}.png`)]);
- const [[im,zm],[c0,c1]]=await Promise.all([FL.tex[key],FL.tex.cl]);if(!im||!zm||!c0||!c1||FL.cv!==cv||!cv.isConnected)return;FL.cur=im;
+ const [[im,zm],[c0,c1,c2]]=await Promise.all([FL.tex[key],FL.tex.cl]);if(!im||!zm||!c0||!c1||!c2||FL.cv!==cv||!cv.isConnected)return;FL.cur=im;
  cv.width=im.w;cv.height=im.h;cv.style.width=im.w+'px';cv.style.height=im.h+'px';gl.viewport(0,0,im.w,im.h);
- [im,zm,c0,c1].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x.t)});
- const L=new Float32Array(48),M=new Float32Array(48),Pd=new Float32Array(12);CLL[key].forEach(([y,h,v,o,b,a,cu,w,pd],i)=>{L.set([y,h,v,o],i*4);M.set([b,a,cu,w],i*4);Pd[i]=im.w+h*(b?c1.w/c1.h:c0.w/c0.h)*w+pd});
+ [im,zm,c0,c1,c2].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x.t)});
+ const L=new Float32Array(48),M=new Float32Array(48),Pd=new Float32Array(12);CLL[key].forEach(([y,h,v,o,k,a,f,gap],i)=>{const q=CLQ[k];L.set([y,h,v,o],i*4);M.set([k,a,f,0],i*4);Pd[i]=im.w+h*q[1]/q[2]+gap});
+ const Qd=new Float32Array(16);CLQ.forEach(([x,w,h],i)=>Qd.set([x/CLW,w/CLW,h/CLH,w/h],i*4));gl.uniform4fv(FL.u.Q,Qd);
  gl.uniform4fv(FL.u.L,L);gl.uniform4fv(FL.u.M,M);gl.uniform1fv(FL.u.P,Pd);gl.uniform2f(FL.u.sz,im.w,im.h);gl.uniform2f(FL.u.ar,c0.w/c0.h,c1.w/c1.h);gl.uniform3fv(FL.u.tint,tint);gl.uniform4fv(FL.u.sun,CLS[key]||[0,0,1,0]);gl.uniform4fv(FL.u.cnd,CLC[key]||[0,0,1,0]);
  if(ftb){let f=ftb.querySelector('canvas');if(!f){f=document.createElement('canvas');f.width=im.w;f.height=300;ftb.append(f)}FL.ft=f}
  FL.key=key;if(!FL.raf)FL.raf=requestAnimationFrame(flowFrame)};

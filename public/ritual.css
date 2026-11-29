@@ -246,7 +246,7 @@ body:has(.or0){overflow:hidden}
 #app .rit-nav.kn{--ku:calc(var(--rw,100vw)/390);left:0;right:0;bottom:env(safe-area-inset-bottom,0px);height:calc(86*var(--ku));background:none;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:0 calc(10*var(--ku)) calc(8*var(--ku));box-sizing:border-box;z-index:3}
 #app .rit-nav.kn::after{display:none}
 #app .rit-nav.kn svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-#app .rit-nav.kn button{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;font:italic 500 calc(14*var(--ku))/1 'Cormorant Garamond',Georgia,serif;color:#F3DFB0;text-shadow:0 1px 2px #000,0 0 6px #050818,0 0 12px #050818}
+#app .rit-nav.kn button{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;font:italic 500 calc(14*var(--ku))/1 'Cormorant Garamond',Georgia,serif;color:#F3DFB0;text-shadow:0 1px 2px #000,0 0 4px #050818,0 0 9px #050818,0 0 16px rgba(5,8,24,.85),0 0 26px rgba(5,8,24,.6)}
 #app .rit-nav.kn i{display:block;width:calc(40*var(--ku));height:calc(40*var(--ku));background:50%/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6)) drop-shadow(0 0 5px rgba(255,170,80,.3))}
 #app .rit-nav.kn button:nth-child(2),#app .rit-nav.kn button:nth-child(6){transform:translateY(calc(5*var(--ku)))}
 #app .rit-nav.kn button:nth-child(4){transform:translateY(calc(-3*var(--ku)))}
@@ -575,6 +575,9 @@ body.sheet #t-front .tf-veil{display:none!important}
 /* the living clouds: a WebGL copy of the painting that moves only its clouds (app.js, flowMount) */
 #app .fl-cv{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity 1.2s}
 #app .fl-cv.on{opacity:1}
+/* the living places run their painting right down under the menu: a copy of the painting's foot laid over it doubled
+   the lilies into ghosts */
+#app .rit.kw .rit-ft,#app .rit.hm0 .rit-ft{display:none}
 #app .rit-ft canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* the closed journal: its cover, with the name on the plaque; a tap opens the book */
