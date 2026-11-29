@@ -5959,7 +5959,8 @@ const play=(kind,old,nw,keep)=>{
   // the new page is drawn once in place, unseen, so its whole painting is ready before it rises
   if(flow){B.classList.add('mo-sheet');tl().forEach(e=>e.style.opacity='0')}
   requestAnimationFrame(()=>requestAnimationFrame(()=>{nt.style.opacity='';const k=[{transform:'translateY(100vh)'},{transform:'translateY(0)'}];nt.animate(k,{duration:t,easing:EASE});if(flow)tl().forEach(e=>{e.style.opacity='';e.animate(k,{duration:t,easing:EASE})})}));
-  old.animate([{filter:'brightness(1)'},{filter:'brightness(.45)'}],{duration:t,easing:EASE,fill:'forwards'}).onfinish=done}
+  // the place underneath stays in full colour: no dark veil
+  setTimeout(done,t)}
  else if(kind==='down'){old.style.zIndex='37';{const o=lead(old)||old;if(!o.matches('.rit')){o.style.background='#0B1024';o.style.borderRadius='26px 26px 0 0'}}
   // the page underneath is drawn first (two frames), then the one on top lowers away from it
   requestAnimationFrame(()=>requestAnimationFrame(()=>{old.animate([{transform:'translateY(0)'},{transform:'translateY(100%)'}],{duration:old.dataset.moY?380:t,easing:EASE,fill:'forwards'}).onfinish=done}))}
@@ -6090,7 +6091,6 @@ const flowGL=()=>{if(FL.gl)return FL.gl;const cv=document.createElement('canvas'
    vec2 d=vec2(0.);
    if(mk.g>0.){float w=sin(p.x*.004-t*.9+p.y*.0015);d.x+=mk.g*(sin(p.x*.021+p.y*.009-t*2.6)*2.2+(w*.5+.5)*6.+sin(p.y*.05-t*3.1)*.8);d.y+=mk.g*sin(p.x*.03-t*2.2)*.8;}
    if(mk.b>0.){d.x+=mk.b*(sin(t*1.25+p.x*.004)*3.2+sin(t*2.1+p.y*.01)*.8);d.y+=mk.b*cos(t*1.05+p.x*.005)*1.4;}
-   if(z>0.){float zz=z*z;d.x+=zz*(sin(p.y*.007+p.x*.0025-t*.8)*7.+sin(p.y*.013+p.x*.004-t*1.2+1.3)*2.6);d.y+=zz*sin(p.x*.006-t*.65)*3.2;}
    vec3 col=texture2D(img,uv-d/sz).rgb;
    vec3 warm=vec3(1.,.8,.5);float sl=0.;
    if(sun.w>0.){vec2 q=p-sun.xy;float ds=length(q),an=atan(q.y,q.x),pu=.86+.14*sin(t*1.1);
