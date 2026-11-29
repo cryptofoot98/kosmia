@@ -3319,14 +3319,14 @@ const QS=[['What made you happy today?',30,668,225],['What did you learn?',266,6
 const VS='︎';
 // each full-screen painting: its width and height in its own pixels, the height of its foot (kept at the screen's
 // bottom, with the button), and how far down its words reach (the top scrolls if the screen cannot hold both)
-const PANE={rtw:[592,1312,162,0],rti:[1024,1888,0,0],rtu:[512,992,0,0],rtq:[512,992,0,0],rmoon:[1024,2240,0,0],rsun:[1024,2240,0,0],rpl:[1024,2224,0,0],rsg:[1024,2176,0,0]};
+const PANE={rtw:[592,1312,0,0],rti:[1024,1888,0,0],rtu:[512,992,0,0],rtq:[512,992,0,0],rmoon:[1024,2240,0,0],rsun:[1024,2240,0,0],rpl:[1024,2224,0,0],rsg:[1024,2176,0,0]};
 // Intention is painted whole at three heights; the one nearest the screen's shape fills it exactly
 const IH=[1664,1888,2112];
 // Unwind and Reflection: each painted at three heights to fit one screen; every piece placed from the user's full-length
 // painting (in its own 512-wide units) and mapped into the fitted one
 const UQL={"u":{"top":140,"cEnd":1665,"bS":2505,"v":{"872":[0.6944,1478],"992":[0.8087,1691],"1120":[0.86,1934]}},"q":{"top":140,"cEnd":1785,"bS":2505,"v":{"872":[0.6487,1416],"992":[0.7545,1619],"1120":[0.86,1838]}}};
 const uq=(x,y,w,h,f)=>`data-u="${x},${y},${w},${h},${f||0}"`;
-const pane=(id,label,cls,top,foot,bar='')=>`<section class="rt${cls}" id="${id}" aria-label="${label}"><div class="rsc"><div class="rsz"><div class="rcv rtop">${top}</div></div></div><div class="rft"><div class="rcv rcvf">${foot}</div></div>${bar}</section>`;
+const pane=(id,label,cls,top,foot,bar='')=>`<section class="rt${cls}" id="${id}" aria-label="${label}"><i class="mo-grip" aria-hidden="true"></i><div class="rsc"><div class="rsz"><div class="rcv rtop">${top}</div></div></div><div class="rft"><div class="rcv rcvf">${foot}</div></div>${bar}</section>`;
 // every pop-up: the arrow back at the top left and the share button at the top right, the same size and place on each
 const ICB='<svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="22.5"/><path d="M34 25H16M23.5 17.5 16 25l7.5 7.5"/></svg>';
 const ICS='<svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="22.5"/><path d="M25 29V13.5M19.5 19 25 13.5l5.5 5.5M20 23h-3v12h16V23h-3"/></svg>';
@@ -3355,7 +3355,7 @@ function horoPop(){
   if(sun)pl.push(['Sun',sIdx(sun.sign)]);if(mo&&!ch.moonRange)pl.push(['Moon',sIdx(mo.sign)]);
   if(ch.ang&&S.birth&&!S.birth.unk)pl.push(['Rising',sIdx(Math.floor(ch.ang.asc/30))])}
  const plh=pl.length>1?pl.map(([n,s])=>`<span>${n} <b aria-label="${s.name}">${s.g}${VS}</b></span>`).join(''):`<span>${esc(sign.dates||'')}</span>`;
- return `<section class="rt" id="rth" aria-label="Horoscope, your reading for today. ${sign.name}.">
+ return `<section class="rt" id="rth" aria-label="Horoscope, your reading for today. ${sign.name}."><i class="mo-grip" aria-hidden="true"></i>
   <div class="hd"><img class="sl" src="${R}h-top.webp" alt=""><span class="hglyph" aria-hidden="true">${sign.g}${VS}</span><div class="hname">${sign.name}</div><div class="hpl">${plh}</div></div>
   <div class="roll"><div class="parch"><div>
    <div class="sec"><img src="${R}h-sun.webp" alt=""><div><h3>${esc(h.focus||'Today’s Guidance')}</h3><div class="rp">${esc(h.body)}</div></div></div>
@@ -3370,9 +3370,9 @@ function horoPop(){
 }
 function whisperPop(){
  const k=dkey(),c=todayCard(),rev=!!S.revealed[k],sv=S.saved.some(x=>x.date===k);
- return pane('rtw','Whisper',rev?' rev':'',`<div class="rwline">A whisper, just for you.</div>
+ return pane('rtw','Whisper',rev?' rev':'',`<h2 class="rwt">Whisper</h2><p class="rws">Your Daily Message</p><div class="rwline">A whisper, just for you.</div><img class="rwark" src="${R}w-wark.webp" alt="">
   <div id="rcard" role="button" tabindex="0" data-ract="flip" aria-label="${rev?'Your Whisper: '+esc(c.title):'Tap the card to reveal your message'}"><div class="rflip"><div class="rface rbk"></div><div class="rface rfr"><span id="rwmsg">${esc(myWhisper(c))}</span></div></div></div>
-  <div id="rwhint"><img src="${R}w-hand.webp" alt=""><div class="rp">Tap the card to reveal your message.</div></div>`,
+  <div id="rwhint"><svg class="rhand" viewBox="0 0 64 72" aria-hidden="true"><circle class="rr r1" cx="26" cy="13" r="7"/><circle class="rr r2" cx="26" cy="13" r="7"/><g class="rh"><path d="M22 46V14a4 4 0 0 1 8 0v16a4 4 0 0 1 8 0v2a4 4 0 0 1 8 0v2a4 4 0 0 1 8 0v16c0 10-6 17-16 17h-5c-6 0-10-3-13-8l-8-12a4 4 0 0 1 6.5-4.5z"/><path d="M30 30v8M38 32v7M46 34v6"/></g></svg><div class="rp">Tap the card to reveal your message.</div></div>`,
   '',rbar('data-act="sharecard" data-k="whisper"')).replace('</section>',`${rbtn('Carry This With Me',1)}</section>`);
 }
 function intentPop(){
@@ -3421,15 +3421,17 @@ function view(){
  <div class="rit-ov${op!=null?' on now':''}" id="rov">${op!=null?POPS[op]().replace('class="rt','class="rt on in'+(op===1&&S.revealed[dkey()]?' now':'')):''}</div></div>`;
 }
 
+// where every sheet and pop-up comes to rest: just under the moon phases of the header (66 of the 390 points of width)
+const shTop=window.kShTop=()=>Math.round(Math.min(innerWidth,520)*66/390);
 // the scales: the painting fills the phone's width (and its height, above the menu); each pop-up fills the screen
 function fit(){
  const r=document.documentElement.style,W=Math.min(innerWidth,520),H=innerHeight,nh=W*86/390;
  const s=Math.max(W/1024,H/2192);
  r.setProperty('--rw',W+'px');r.setProperty('--rs',s);r.setProperty('--rx',(W-1024*s)/2+'px');r.setProperty('--rnh',nh+'px');
- r.setProperty('--pw',W+'px');
+ r.setProperty('--pw',W+'px');r.setProperty('--sht',shTop()+'px');
  const o=document.querySelector('.or0');if(o){const sc=o.querySelector('.or-sc');if(sc&&sc.dataset.k!==W+'x'+H)return render()}
  for(const id in PANE){const t=document.getElementById(id);if(!t)continue;
-  const H=Math.round(innerHeight*.75);
+  const H=innerHeight-shTop();
   let [cw,ch,fh,C]=PANE[id],sc=W/cw,hr=H/sc,th=Math.max(hr,C+fh),st=t.style,sy=sc;
   if(id==='rtu'||id==='rtq'){const n=id==='rtu'?'u':'q',L=UQL[n],hs=Object.keys(L.v).map(Number);ch=hs.reduce((a,b)=>Math.abs(Math.log(b/hr))<Math.abs(Math.log(a/hr))?b:a);th=ch;sy=H/ch;
    st.setProperty('--img',`url(${R}${n}-bg-${ch*2}.webp)`);const [k,b1]=L.v[ch];
@@ -3443,10 +3445,10 @@ function fit(){
   if(id==='rsg')({ch,th}=sgLay(t,hr));
   st.setProperty('--s',sc);st.setProperty('--sy',sy);st.setProperty('--cw',cw);st.setProperty('--ch',ch);st.setProperty('--fh',fh);st.setProperty('--th',th);
   // the Whisper's card fills the room between the title and the foot, turned or not
-  if(id==='rtw'){const bot=hr-112,ah=Math.max(260,bot-250),h=Math.min(775,ah),w=h*504/775,hb=hr-fh-92,bb=hb-14,bh=Math.min(582,Math.max(240,bb-350)),bw=bh*416/582;
+  if(id==='rtw'){const bot=hr-112,ah=Math.max(260,bot-250),h=Math.min(775,ah),w=h*504/775,hb=hr-140,bb=hb-24,bh=Math.min(640,Math.max(240,bb-330)),bw=bh*416/582;
    st.setProperty('--ht',hb+'px');
    st.setProperty('--cl',(592-w)/2+'px');st.setProperty('--ct',250+Math.max(0,(ah-h)/2)+'px');st.setProperty('--cwd',w+'px');st.setProperty('--chd',h+'px');
-   st.setProperty('--bl',(592-bw)/2+'px');st.setProperty('--bt',350+Math.max(0,(bb-350-bh)/2)+'px');st.setProperty('--bw',bw+'px');st.setProperty('--bh',bh+'px');
+   st.setProperty('--bl',(592-bw)/2+'px');st.setProperty('--bt',330+Math.max(0,(bb-330-bh)/2)+'px');st.setProperty('--bw',bw+'px');st.setProperty('--bh',bh+'px');
    t.dataset.cw=w;t.dataset.ch=h}}
  const msg=document.getElementById('rwmsg');if(msg){
   // measured against the card as it is once turned, so the words keep one size through the turn
@@ -5723,7 +5725,7 @@ function calHomeP(){
  // and a swipe down lowers it again
  return hpWrap('hc0','Cosmic Calendar','calendar',`${hpHd('Cosmic Calendar','A guide to celestial movements<br>and astrological events.')}${hpMe()}
   ${HCM.map(([k,x,y,l,lx,ly])=>`<i class="hc-on${sh&&f===k?' on':''}" style="left:${x-96*HK}px;top:${y-96*HK}px;width:${192*HK}px;height:${192*HK}px"></i><span class="hp-rb" style="left:${lx}px;top:${ly}px;font-size:${Math.round(30*HK)}px">${l}</span><button class="rit-hot" data-cal="f" data-v="${k}" aria-pressed="${sh&&f===k}" aria-label="${k?l:'All events'}" style="left:${x-98*HK}px;top:${y-98*HK}px;width:${196*HK}px;height:${206*HK}px;border-radius:50%"></button>`).join('')}`,
- `<div class="hc-sh${sh&&V.cal.shIn?' on':''}" id="hcsh" role="dialog" aria-label="${esc(nm)}: the next celestial event"${sh?'':' aria-hidden="true" inert'}><button class="hc-x" data-act="hcclose" aria-label="Close"></button><div class="hc-shs"><div class="hc-shi">
+ `<div class="hc-sh${sh&&V.cal.shIn?' on':''}" id="hcsh" role="dialog" aria-label="${esc(nm)}: the next celestial event"${sh?'':' aria-hidden="true" inert'}><button class="hc-x" data-act="hcclose" aria-label="Close"></button><i class="mo-grip" aria-hidden="true"></i><div class="hc-shs"><div class="hc-shi">
   <div class="hc-tg"><button data-hc="list" aria-label="Timeline: every coming event">Timeline</button><i></i><button data-hc="month" aria-label="Month view">Month</button></div>
   <div class="hp-sm" style="left:512px;top:1214px">${f?esc(nm)+' · ':''}The Next Celestial Event</div>
   ${e?`<span class="hc-pic">${evArt(e,true)||`<img src="${HP}cal-ev.webp" alt="">`}</span>
@@ -5985,7 +5987,7 @@ const world=(p,kind)=>{const k=KW[p],b=document.body;
   kwT=setTimeout(()=>{b.classList.remove('kw-hold');b.classList.add('kw-sink');delete b.dataset.kw;kwT=setTimeout(()=>{b.classList.add('kw-now');b.classList.remove('kw-sink');kw.offsetWidth;b.classList.remove('kw-now')},2000)},640)}};
 // the inner page's own frame (the painted screen, or the page's fixed body) is what rises and rests as the sheet; pages
 // that redraw themselves are watched so the frame keeps its place
-const tagSheet=()=>{const B=document.body,a=$('#app'),L=B.classList.contains('sheet')&&a&&(lead(a)||a);B.classList.toggle('sh-paint',!!(L&&L.matches('.rit')));if(L&&!L.classList.contains('mo-sh'))L.classList.add('mo-sh');
+const tagSheet=()=>{const B=document.body,a=$('#app'),L=B.classList.contains('sheet')&&a&&(lead(a)||a);B.classList.toggle('sh-paint',!!(L&&L.matches('.rit')));if(L&&!L.classList.contains('mo-sh'))L.classList.add('mo-sh');if(L&&!L.querySelector(':scope>.mo-grip'))L.insertAdjacentHTML('afterbegin','<i class="mo-grip" aria-hidden="true"></i>');
  if(a&&a!==shWatched){shObs.disconnect();shObs.observe(a,{childList:true});shWatched=a}};
 let shWatched=null;const shObs=new MutationObserver(()=>tagSheet());
 const r0=render;
@@ -6012,7 +6014,7 @@ render=function(){
 let onboardingWas=onboarding();
 {const r1=render;render=function(){const o=r1.apply(this,arguments);onboardingWas=onboarding()||!S.sign;return o}}
 
-addEventListener('scroll',()=>document.documentElement.style.setProperty('--sy',Math.min(scrollY,innerHeight*.25)+'px'),{passive:true});
+addEventListener('scroll',()=>document.documentElement.style.setProperty('--sy',Math.min(scrollY,window.kShTop())+'px'),{passive:true});
 // a swipe down lowers the page (or pop-up) on top: it follows the finger, and once let go far enough it goes
 const visible=el=>{if(!el.getClientRects().length)return false;const s=getComputedStyle(el);return s.display!=='none'&&s.visibility!=='hidden'};
 const closer=()=>{const a=$('#app');if(!a)return null;const c=[...a.querySelectorAll(BACK)].filter(visible);return c[c.length-1]||null};
@@ -6041,7 +6043,7 @@ document.addEventListener('touchend',e=>{if(!g)return;const s=g;g=null;const t=e
   const b=n&&$(`#app [data-nav="${n}"]`);if(b)b.click()}},{passive:true});
 document.addEventListener('touchcancel',()=>{tl().forEach(x=>x.style.transform='');if(g&&g.drag&&g.layer){g.layer.style.transition='';g.layer.style.transform='';document.body.classList.remove('mo-moving')}g=null},{passive:true});
 // a tap on the dimmed place above a sheet lowers the sheet
-document.addEventListener('click',e=>{if(!document.body.classList.contains('sheet')||e.clientY>innerHeight*.25||!(e.target===document.body||e.target===document.documentElement||e.target.closest('.mo-under')))return;
+document.addEventListener('click',e=>{if(!document.body.classList.contains('sheet')||e.clientY>window.kShTop()||!(e.target===document.body||e.target===document.documentElement||e.target.closest('.mo-under')))return;
  const c=closer();if(c)c.click();else goBack()});
 // on a keyboard, Escape does what the swipe down does
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!S.sign||onboarding()||e.target.closest('input,textarea'))return;const c=closer();if(c)c.click();else if(!isMain(location.pathname))goBack()});
