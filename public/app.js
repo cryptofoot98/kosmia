@@ -3599,6 +3599,7 @@ function oracleHome(){
  return `<div class="rit or0 kw" role="main" aria-label="Oracle" style="--os:${G.os};--ox:${G.ox}px;--lk:${G.lk}"><div class="rit-in">
   <div class="or-sc" data-k="${G.W}x${G.H}"><img class="or-bg" src="/art/world/p-or.webp" alt="">
    ${Object.entries(OROBJ).map(([k,[x,y,w,h]])=>`<img class="or-ob" src="${SKY}or-${k}.webp" alt="" style="left:${x+ORX}px;top:${y-G.lift}px;width:${w}px;height:${h}px">`).join('')}
+   <span class="or-orb" style="left:${401+ORX+14}px;top:${1508-G.lift+12}px;width:190px;height:190px"><img src="${SKY}or-ball.webp" alt="" style="left:-14px;top:-12px;width:218px;height:272px"></span>
    <img class="or-ob or-me" src="${SKY}or-me.webp" alt="" style="left:${878+ORX}px;top:109px;width:92px;height:92px">
    <div class="or-hd" style="left:${ORX}px"><img src="/art/nav2/hd-moons.webp" alt="" style="left:180px;top:14px;width:664px;height:198px"><div class="kt" style="left:132px;top:186px;width:760px"><h1>Oracle</h1><p>Guidance, insight and deeper<br>meaning for your journey.</p></div></div>
    ${Object.entries(ORL).map(([k,[x,y]])=>`<span class="or-l${k==='kas'?' or-lk':''}${k==='read'||k==='omens'?' or-l2':''}" style="left:${x+ORX}px;top:${y-up(k)}px">${ORT[k][2]}</span>`).join('')}
@@ -5743,6 +5744,11 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(hpFit);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-hc]');if(!t)return;V.cal.view=t.dataset.hc;if(t.dataset.hc==='month')V.cal.day='';go('discover','timeline')});
 // Journal: the open book; each torn note is a way in
 function jrHomeP(){
+ if(!V.jrOpen){const nm=esc((S.name||S.fullName||'').trim()||'My Journal');
+  return hpWrap('hj0 hjc','Journal','journal',`${hpHd('Journal','A personal space for reflection,<br>intention and discovery.')}${hpMe()}
+   <div class="hj-nm${nm.length>12?' long':''}">${nm}</div>
+   <i class="mo-glow" style="left:186px;top:372px"></i><img class="mo-flame" src="/art/home/jr-flame.webp" alt="" style="left:164px;top:330px;width:46px;height:80px">
+   ${hpHot('data-jx="openbook"','Open your journal',145,470,740,990,40)}`)}
  const draft=S.jdraft&&(S.jdraft.body||S.jdraft.title);
  const pt=(x,y,b,sub)=>`<div class="hp-pt" style="left:${x}px;top:${y}px"><b>${b}</b><span>${sub}</span></div>`;
  return hpWrap('hj0','Journal','journal',`${hpHd('Journal','A personal space for reflection,<br>intention and discovery.')}${hpMe()}
@@ -5766,6 +5772,17 @@ function mcHomeP(){
 SECTIONS.discover.tabs.push(['timeline','Cosmic Calendar']);CPAGES.push('timeline');PARENT['discover/timeline']='discover/calendar';
 {const vd=views.discover;views.discover=()=>K&&tab()==='calendar'?calHomeP():tab()==='timeline'?calendarHome():vd()}
 {const vt2=views.tarot;views.tarot=()=>tab()==='journal'?jrHomeP():vt2()}
+// the journal opens from its cover: a tap lifts the cover, and it closes again once you leave for another place
+// the cover swings open on its spine, three pages turn after it, and the open book settles in (see ritual.css .jr-turn)
+document.addEventListener('click',e=>{if(!e.target.closest('[data-jx="openbook"]'))return;e.stopPropagation();e.preventDefault();
+ if(document.body.classList.contains('jr-turning'))return;
+ const nm=document.querySelector('#app .hjc .hj-nm');V.jrOpen=true;document.body.classList.add('jr-turning');render();
+ const sc=document.querySelector('#app .rit.hj0 .rit-sc');
+ if(sc){const t=document.createElement('div');t.className='jr-turn';t.setAttribute('aria-hidden','true');
+  t.innerHTML=`<div class="jt-bk"><img class="jt-base" src="/art/world/jr-book.webp" alt=""><div class="jt-in">${[0,3,2,1].map(i=>`<i class="jt-pg jt-p${i}"></i>`).join('')}<div class="jt-cv"><b>${nm?nm.outerHTML:''}</b><s></s></div></div></div>`;
+  const cv=sc.querySelector('.fl-cv');cv?cv.after(t):sc.prepend(t)}
+ setTimeout(()=>document.body.classList.remove('jr-turning'),2250);setTimeout(()=>document.querySelectorAll('#app .jr-turn').forEach(x=>x.remove()),2750)},true);
+{const ra=ritAfter;ritAfter=y=>{ra(y);const m=document.querySelector('#app:not(.mo-under) .rit.kw');if(m&&!m.classList.contains('hj0'))V.jrOpen=false}}
 {const vy2=views.you;views.you=()=>tab()==='home'?mcHomeP():vy2()}
 /* ---------- Signs & Synchronicities, painted: the cathedral ceiling and, behind each of its panels, its own close-up.
    Asking pages are one painting with the form lettered into its sky; reading pages are layered: the sky at the back, the
@@ -5958,10 +5975,14 @@ kw.innerHTML=`<div class="kw-in"><i class="kw-fog"></i><div class="kw-sc">
 document.body.append(kw);
 let kwT=0,kwFirst=true;
 const world=(p,kind)=>{const k=KW[p],b=document.body;
- if(!S.sign||onboarding()||!k||still()){if(k)kwFirst=false;return}
- // opening the app: the clouds are gathered over it, then part to show the place
- if(kwFirst){kwFirst=false;clearTimeout(kwT);b.classList.add('kw-slow','kw-now');b.dataset.kw='closed';kw.offsetWidth;b.classList.remove('kw-now');kwT=setTimeout(()=>{delete b.dataset.kw;setTimeout(()=>b.classList.remove('kw-slow'),2600)},450);return}
- if(kind==='fade'){clearTimeout(kwT);b.dataset.kw='closed';kwT=setTimeout(()=>delete b.dataset.kw,640)}};
+ if(!S.sign||onboarding()||!k){if(k)kwFirst=false;return}
+ // opening the app: the clouds are gathered over it, then (once the painting is ready to hold them) they sink into its
+ // sky, behind the figures, drifting with the wind; the same as every move between places
+ if(kwFirst){kwFirst=false;clearTimeout(kwT);b.classList.add('kw-now','kw-hold');b.dataset.kw='closed';kw.offsetWidth;b.classList.remove('kw-now');FL.vt=performance.now()+1100;
+  const t0=performance.now(),go=()=>{const ok=FL.cv&&FL.cv.classList.contains('on');if(!ok&&performance.now()-t0<3000){kwT=setTimeout(go,100);return}FL.vt=performance.now();
+   b.classList.remove('kw-hold');b.classList.add('kw-sink');delete b.dataset.kw;kwT=setTimeout(()=>{b.classList.add('kw-now');b.classList.remove('kw-sink');kw.offsetWidth;b.classList.remove('kw-now')},2600)};kwT=setTimeout(go,1100);return}
+ if(kind==='fade'){clearTimeout(kwT);b.classList.remove('kw-sink');b.classList.add('kw-hold');b.dataset.kw='closed';FL.vt=performance.now()+640;
+  kwT=setTimeout(()=>{b.classList.remove('kw-hold');b.classList.add('kw-sink');delete b.dataset.kw;kwT=setTimeout(()=>{b.classList.add('kw-now');b.classList.remove('kw-sink');kw.offsetWidth;b.classList.remove('kw-now')},2000)},640)}};
 // the inner page's own frame (the painted screen, or the page's fixed body) is what rises and rests as the sheet; pages
 // that redraw themselves are watched so the frame keeps its place
 const tagSheet=()=>{const B=document.body,a=$('#app'),L=B.classList.contains('sheet')&&a&&(lead(a)||a);B.classList.toggle('sh-paint',!!(L&&L.matches('.rit')));if(L&&!L.classList.contains('mo-sh'))L.classList.add('mo-sh');
@@ -5974,7 +5995,7 @@ render=function(){
   if(isMain(p)&&(isMain(last.p)||Date.now()-navTap<1500))kind='fade';
   else if(d>last.d)kind='up';
   else if(d<last.d||isMain(p)||($('#app')&&$('#app').dataset.moY))kind='down';
-  if(kind&&(!still()||(kind==='up'&&isMain(last.p))))pair=setAside();
+  if(kind&&(!still()||kind==='fade'||(kind==='up'&&isMain(last.p))))pair=setAside();
   if(pair&&kind==='up'&&isMain(last.p))pair.push(true);
  }
  if(!kind&&skip&&$('#app'))$('#app').style.transform='';
@@ -5983,7 +6004,7 @@ render=function(){
  const out=r0.apply(this,arguments);
  tagSheet();
  world(p,kind);
- if(pair&&still()){if(pair[2])toGround(pair[0]);else pair[0].remove()}
+ if(pair&&still()&&kind!=='fade'){if(pair[2])toGround(pair[0]);else pair[0].remove()}
  else if(pair)play(kind,pair[0],pair[1],pair[2]);
  if(isMain(p)&&ground){const g0=ground;ground=null;setTimeout(()=>g0.remove(),pair&&!still()?900:0)}
  return out;
@@ -6029,52 +6050,97 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!S.sign||onboarding
 // Journal's notes (each in its own time)
 const LIGHT={hj0:'<i class="mo-glow" style="left:108px;top:420px"></i><img class="mo-flame" src="/art/home/jr-flame.webp" alt="" style="left:80px;top:360px;width:56px;height:100px">'+
   [[321,697,350,246],[746,687,380,214],[746,1025,380,250],[301,1187,330,262],[824,1311,304,210]].map(([x,y,w,h],i)=>`<i class="mo-halo" style="left:${x}px;top:${y}px;width:${w*1.25}px;height:${h*1.25}px;animation-delay:${-i*1.7}s"></i>`).join('')};
-{const ra=ritAfter;ritAfter=y=>{ra(y);for(const k in LIGHT){const sc=document.querySelector(`#app .${k} .hj-bk`)||document.querySelector(`#app .${k} .rit-sc`);if(sc&&!sc.querySelector('.mo-flame'))sc.insertAdjacentHTML('afterbegin',LIGHT[k])}}}
+{const ra=ritAfter;ritAfter=y=>{ra(y);for(const k in LIGHT){const sc=document.querySelector(`#app .${k}:not(.hjc) .hj-bk`)||document.querySelector(`#app .${k}:not(.hjc) .rit-sc`);if(sc&&!sc.querySelector('.mo-flame'))sc.insertAdjacentHTML('afterbegin',LIGHT[k])}}}
 
-// the living clouds: in the Ritual, the Sky and the Oracle the painted clouds drift slowly. One WebGL canvas lies over the
-// painting and moves only the clouds, through a soft mask cut from each painting (art/world/fl-*.png); the woman, the
-// wheel, the lilies and the suns are drawn exactly as painted. The foot of the painting (.rit-ft) is copied from it.
-const FLOW={rit:['/art/ritual/m-body.webp','/art/world/fl-rit.png',[1,0]],eve:['/art/ritual/e-body.webp','/art/world/fl-eve.png',[1,0]],
- sky:['/art/world/p-sky.webp','/art/world/fl-sky.png',[1,-.12]],or:['/art/world/p-or.webp','/art/world/fl-or.png',[1,0]]};
-const FL={cv:null,gl:null,tex:{},key:'',raf:0,ft:null,t0:performance.now(),last:0};
+// the passing clouds: on the five places and My Cosmos, painted cloud bands (art/world/cl-light, cl-dense, in the
+// Ritual's style) travel slowly across the sky at different depths. One WebGL canvas lies over the painting; a map per
+// painting (art/world/z-*.png) says where clouds may pass, so they go behind the women, the wheels, the book, the lilies,
+// the suns and the moon. The foot of the painting (.rit-ft) is copied from it. Slow, ambient: it runs even when the
+// phone asks for reduced motion (only the moves between pages are calmed then).
+// clouds: each one is a single cloud cut from the painted bands, crossing at its own height, size, speed and gap, so
+// they never line up: [top, height, speed (painting px a second), start, band (0 light, 1 dense), strength,
+// where in the band it is cut (0-1), its width (share of the band), the gap before it comes back (painting px)]
+const CLL={
+ rit:[[70,230,17,300,0,.6,.02,.42,200],[455,250,11,1900,0,.55,.47,.3,400],[690,300,24,900,1,.6,.12,.3,600],
+  [1130,240,15,2400,0,.52,.7,.3,300],[1390,320,28,600,1,.62,.55,.26,750],[1760,250,13,1500,0,.5,.0,.45,500],[1975,300,20,2700,1,.58,.3,.28,650]],
+ sky:[[40,240,14,1200,0,.55,.7,.3,350],[520,260,21,200,0,.5,.02,.42,550],[905,300,11,2300,1,.55,.6,.26,700],
+  [1290,230,27,800,0,.5,.47,.3,400],[1700,280,17,1700,1,.58,.15,.3,600],[1950,240,13,500,0,.5,.68,.32,450]],
+ or:[[250,190,13,600,0,.55,.02,.42,500],[560,230,20,2100,0,.5,.7,.3,700],[800,240,10,1300,1,.5,.55,.24,850]],
+ cal:[[60,240,15,800,0,.58,.47,.3,300],[430,280,22,2000,1,.55,.15,.28,650],[860,230,13,300,0,.5,.0,.42,500],
+  [1240,300,18,1500,1,.58,.6,.26,700],[1650,250,11,2600,0,.52,.7,.3,400],[1960,280,25,1000,1,.55,.3,.28,750]],
+ cos:[[170,220,14,900,0,.55,.02,.42,400],[520,250,21,2000,0,.5,.7,.3,600],[820,260,11,400,1,.5,.5,.26,750]]};
+CLL.eve=CLL.rit;CLL.jr=CLL.cal;CLL.jrc=CLL.cal;
+// light on each place: the sun [x, y, radius, strength] whose rays turn slowly and warm the passing clouds, and the
+// candle [x, y, reach, strength] whose flickering light plays over the book
+const CLS={rit:[540,990,90,1],or:[339,435,70,1],cal:[512,880,85,.9],cos:[330,480,90,1]},CLC={jr:[140,388,330,1],jrc:[186,372,320,1]};
+const CLP={jrc:['/art/world/p-jrc.webp',[.95,.94,.97]],rit:['/art/ritual/m-body.webp',[1,1,1]],eve:['/art/ritual/e-body.webp',[.74,.77,.93]],sky:['/art/world/p-sky.webp',[.95,.93,.95]],
+ or:['/art/world/p-or.webp',[1,.98,.97]],cal:['/art/world/p-cal.webp',[.95,.94,.97]],jr:['/art/world/p-jr.webp',[.95,.94,.97]],cos:['/art/home/h-cosmos.webp',[.88,.9,1]]};
+const FL={cv:null,gl:null,tex:{},key:'',raf:0,ft:null,t0:performance.now(),last:0,vt:0};
 const flowGL=()=>{if(FL.gl)return FL.gl;const cv=document.createElement('canvas');cv.className='fl-cv';
  const gl=cv.getContext('webgl',{alpha:false,antialias:false,premultipliedAlpha:false,powerPreference:'low-power'});if(!gl)return null;
  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};
  const pr=gl.createProgram();
  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
- gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D img,msk;uniform float t;uniform vec2 dir,px;varying vec2 uv;
-  void main(){float m=texture2D(msk,uv).r;vec2 fl=dir*m*18.*px;float p0=fract(t/7.),p1=fract(t/7.+.5);
-   vec2 wob=vec2(sin(uv.y*11.+t*.4),cos(uv.x*8.+t*.33))*m*2.5*px;
-   vec4 a=texture2D(img,uv-fl*p0+wob),b=texture2D(img,uv-fl*p1+wob);gl_FragColor=mix(a,b,abs(1.-2.*p0));}`));
+ gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D img,zm,c0,c1;uniform float t;uniform vec2 sz,ar;uniform vec3 tint;uniform vec4 sun,cnd;
+  uniform vec4 L[12];uniform vec4 M[12];uniform float P[12];uniform float vl;varying vec2 uv;
+  void main(){vec2 p=uv*sz;vec3 mk=texture2D(zm,uv).rgb;float z=mk.r;
+   vec2 d=vec2(0.);
+   if(mk.g>0.){float w=sin(p.x*.004-t*.9+p.y*.0015);d.x+=mk.g*(sin(p.x*.021+p.y*.009-t*2.6)*2.2+(w*.5+.5)*6.+sin(p.y*.05-t*3.1)*.8);d.y+=mk.g*sin(p.x*.03-t*2.2)*.8;}
+   if(mk.b>0.){d.x+=mk.b*(sin(t*1.25+p.x*.004)*3.2+sin(t*2.1+p.y*.01)*.8);d.y+=mk.b*cos(t*1.05+p.x*.005)*1.4;}
+   vec3 col=texture2D(img,uv-d/sz).rgb;
+   vec3 warm=vec3(1.,.8,.5);float sl=0.;
+   if(sun.w>0.){vec2 q=p-sun.xy;float ds=length(q),an=atan(q.y,q.x),pu=.86+.14*sin(t*1.1);
+    float rays=pow(.5+.5*sin(an*14.+t*.22),3.)*.65+pow(.5+.5*sin(an*9.-t*.15+1.3),4.)*.45;
+    float rf=rays*exp(-ds/(sun.z*4.2))*smoothstep(sun.z*.85,sun.z*1.5,ds);
+    float gl=exp(-ds/(sun.z*2.))*pu;sl=sun.w*exp(-ds/(sun.z*5.5))*pu;
+    col+=warm*sun.w*((gl*.30+rf*.30)*z+gl*.05);
+    if(ds<sun.z)col*=1.+sun.w*.07*(1.-ds/sun.z)*(.5+.5*sin(t*1.7));}
+   if(z>0.&&vl>0.){vec2 cen=vec2(sz.x*.5,sz.y*.42);float k=1./(.62+vl*.7);vec2 q=cen+(p-cen)*k;
+    col=mix(col,vec3(.62,.6,.74)*tint,z*vl*vl*.45);
+    for(int j=0;j<5;j++){float fj=float(j);float hh=640.;float v=(q.y-(fj*470.-260.))/hh;if(v<0.||v>1.)continue;
+     float u=fract((q.x-t*(26.+fj*7.)-(1.-vl)*(140.+fj*30.)+fj*613.)/(hh*ar.y));vec4 c=texture2D(c1,vec2(u,v));
+     col=mix(col,c.rgb*tint*(1.+warm*sl*.9),c.a*z*smoothstep(0.,.75,vl)*.95);}}
+   if(z>0.){for(int i=0;i<12;i++){vec4 l=L[i];if(l.y<=0.)continue;float v=(p.y-l.x)/l.y;if(v<0.||v>1.)continue;
+    float bw=l.y*(M[i].x<.5?ar.x:ar.y),cw=bw*M[i].w;float x=mod(p.x-t*l.z-l.w,P[i]);if(x>cw)continue;float fx=x/cw;
+    float u=fract(M[i].z+fx*M[i].w);float e=smoothstep(0.,.16,fx)*smoothstep(1.,.84,fx);
+    vec4 c=M[i].x<.5?texture2D(c0,vec2(u,v)):texture2D(c1,vec2(u,v));col=mix(col,c.rgb*tint*(1.+warm*sl*.9),c.a*e*M[i].y*z);}}
+   if(cnd.w>0.){float dc=length(p-cnd.xy);float fl=.72+.16*sin(t*11.)+.08*sin(t*6.7+1.)+.06*sin(t*19.+2.);
+    col+=vec3(1.,.62,.28)*cnd.w*fl*(exp(-dc/(cnd.z*.35))*.32+exp(-dc/cnd.z)*.12);}
+   gl_FragColor=vec4(col,1.);}`));
  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);
  const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
  const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
- gl.uniform1i(gl.getUniformLocation(pr,'img'),0);gl.uniform1i(gl.getUniformLocation(pr,'msk'),1);
- FL.u={t:gl.getUniformLocation(pr,'t'),dir:gl.getUniformLocation(pr,'dir'),px:gl.getUniformLocation(pr,'px')};
+ ['img','zm','c0','c1'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(pr,n),i));
+ FL.u={};['t','sz','ar','tint','L','M','P','vl','sun','cnd'].forEach(n=>FL.u[n]=gl.getUniformLocation(pr,n));
+ gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
  FL.cv=cv;FL.gl=gl;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();FL.gl=null;FL.tex={};FL.cv=null;FL.key=''});return gl};
-const flowTex=(gl,src)=>new Promise(res=>{const im=new Image();im.onload=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+const flowTex=(gl,src,fmt)=>new Promise(res=>{const im=new Image();im.onload=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);res({t,w:im.naturalWidth,h:im.naturalHeight})};im.onerror=()=>res(null);im.src=src});
+ gl.texImage2D(gl.TEXTURE_2D,0,fmt||gl.RGB,fmt||gl.RGB,gl.UNSIGNED_BYTE,im);res({t,w:im.naturalWidth,h:im.naturalHeight})};im.onerror=()=>res(null);im.src=src});
 const flowFrame=now=>{FL.raf=0;const cv=FL.cv,gl=FL.gl;if(!cv||!gl||!cv.isConnected||!FL.key)return;
- if(!document.hidden&&now-FL.last>=32){FL.last=now;const T=FL.cur;
-  gl.uniform1f(FL.u.t,(now-FL.t0)/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ const vs=FL.vt?(now-FL.vt)/2300:9,vv=vs<0?1:vs<1?1-vs*vs*(3-2*vs):0;if(vs>=1)FL.vt=0;
+ if(!document.hidden&&now-FL.last>=(vv>0?16:40)){FL.last=now;const T=FL.cur;
+  gl.uniform1f(FL.u.t,(now-FL.t0)/1000);gl.uniform1f(FL.u.vl,vv);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   if(FL.ft&&FL.ft.isConnected){const c=FL.ft.getContext('2d');c.drawImage(cv,0,T.h-300,T.w,300,0,0,FL.ft.width,FL.ft.height)}
-  if(!cv.classList.contains('on'))cv.classList.add('on')}
+  if(!cv.classList.contains('on')){if(vv>0)cv.style.transition='none';cv.classList.add('on');if(vv>0){cv.offsetWidth;cv.style.transition=''}}}
  FL.raf=requestAnimationFrame(flowFrame)};
-const flowMount=async()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const host=document.querySelector('#app:not(.mo-under) .rit.kw:not(.hp0)');
- const key=!host?'':host.classList.contains('sky0')?'sky':host.classList.contains('or0')?'or':host.classList.contains('eve')?'eve':'rit';
+const flowKey=h=>{if(!h)return'';const c=h.classList;return c.contains('sky0')?'sky':c.contains('or0')?'or':c.contains('hc0')?'cal':c.contains('hj0')?(c.contains('hjc')?'jrc':'jr'):c.contains('hm0')?'cos':
+ c.contains('hp0')||c.contains('sg0')||!c.contains('kw')?'':c.contains('eve')?'eve':'rit'};
+const flowMount=async()=>{
+ const host=document.querySelector('#app:not(.mo-under) .rit'),key=flowKey(host);
  if(!key){FL.key='';return}
- const gl=flowGL();if(!gl)return;const cv=FL.cv,[src,msk,dir]=FLOW[key];
+ const gl=flowGL();if(!gl)return;const cv=FL.cv,[src,tint]=CLP[key];
  const box=key==='or'?host.querySelector('.or-sc'):host.querySelector('.rit-sc');if(!box)return;
  if(cv.parentNode!==box){cv.classList.remove('on');if(key==='or'){const bg=box.querySelector('.or-bg');bg?bg.after(cv):box.prepend(cv)}else box.prepend(cv)}
  const ftb=key==='or'?null:host.querySelector('.rit-ft');FL.ft=null;
- if(!FL.tex[key])FL.tex[key]=Promise.all([flowTex(gl,src),flowTex(gl,msk)]);
- const [im,mk]=await FL.tex[key];if(!im||!mk||FL.cv!==cv||!cv.isConnected)return;FL.cur=im;
+ if(!FL.tex.cl)FL.tex.cl=Promise.all([flowTex(gl,'/art/world/cl-light.webp',gl.RGBA),flowTex(gl,'/art/world/cl-dense.webp',gl.RGBA)]);
+ if(!FL.tex[key])FL.tex[key]=Promise.all([flowTex(gl,src),flowTex(gl,`/art/world/z-${key}.png`)]);
+ const [[im,zm],[c0,c1]]=await Promise.all([FL.tex[key],FL.tex.cl]);if(!im||!zm||!c0||!c1||FL.cv!==cv||!cv.isConnected)return;FL.cur=im;
  cv.width=im.w;cv.height=im.h;cv.style.width=im.w+'px';cv.style.height=im.h+'px';gl.viewport(0,0,im.w,im.h);
- gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,im.t);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mk.t);
- gl.uniform2f(FL.u.dir,dir[0],dir[1]);gl.uniform2f(FL.u.px,1/im.w,1/im.h);
+ [im,zm,c0,c1].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x.t)});
+ const L=new Float32Array(48),M=new Float32Array(48),Pd=new Float32Array(12);CLL[key].forEach(([y,h,v,o,b,a,cu,w,pd],i)=>{L.set([y,h,v,o],i*4);M.set([b,a,cu,w],i*4);Pd[i]=im.w+h*(b?c1.w/c1.h:c0.w/c0.h)*w+pd});
+ gl.uniform4fv(FL.u.L,L);gl.uniform4fv(FL.u.M,M);gl.uniform1fv(FL.u.P,Pd);gl.uniform2f(FL.u.sz,im.w,im.h);gl.uniform2f(FL.u.ar,c0.w/c0.h,c1.w/c1.h);gl.uniform3fv(FL.u.tint,tint);gl.uniform4fv(FL.u.sun,CLS[key]||[0,0,1,0]);gl.uniform4fv(FL.u.cnd,CLC[key]||[0,0,1,0]);
  if(ftb){let f=ftb.querySelector('canvas');if(!f){f=document.createElement('canvas');f.width=im.w;f.height=300;ftb.append(f)}FL.ft=f}
  FL.key=key;if(!FL.raf)FL.raf=requestAnimationFrame(flowFrame)};
 {const ra=ritAfter;ritAfter=y=>{ra(y);flowMount()}}
