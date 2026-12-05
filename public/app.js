@@ -6150,8 +6150,12 @@ const flowMount=async()=>{
  FL.key=key;if(!FL.raf)FL.raf=requestAnimationFrame(flowFrame)};
 {const ra=ritAfter;ritAfter=y=>{ra(y);flowMount()}}
 }
-if(S.sign&&(!C.enabled||C.hasStoredSession())){applyLocation();if(!EMB&&V.sec!=='home'&&!onboarding()){V.sec='home';V.tab.home='today';history.replaceState(history.state,'','/')}}   // opening the app always lands on Todayelse V.sec='welcome';
+// a link from the new place screens (?open=…) keeps its page and opens the same pop-up a tap there would
+const DEEP=new URLSearchParams(location.search).get('open');
+if(S.sign&&(!C.enabled||C.hasStoredSession())){applyLocation();if(DEEP){if(DEEP==='eve')V.ritEve=true;const u=new URLSearchParams(location.search);u.delete('open');history.replaceState(history.state,'',location.pathname+(u.toString()?'?'+u:''));if(V.q)delete V.q.open}else if(!EMB&&V.sec!=='home'&&!onboarding()){V.sec='home';V.tab.home='today';history.replaceState(history.state,'','/')}}   // opening the app always lands on Todayelse V.sec='welcome';
 render();
+if(DEEP&&V.sec!=='welcome'){const m=/^r([0-4])$/.exec(DEEP),c=/^cal-(\w*)$/.exec(DEEP),sel=m?`.rit-pan[data-p="${m[1]}"]`:c?`[data-cal="f"][data-v="${c[1]==='all'?'':c[1]}"]`:/^(sun|moon|sign)$/.test(DEEP)?`[data-skp="${DEEP}"]`:/^pl-[A-Z][a-z]+$/.test(DEEP)?`[data-skp="pl:${DEEP.slice(3)}"]`:'';
+ if(sel){let n=0;const tap=()=>{const el=document.querySelector(sel);if(el)el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));else if(++n<20)setTimeout(tap,150)};setTimeout(tap,250)}}
 C.onError(()=>toast('Could not sync. Your changes are kept on this device.'));
 C.onAuth(u=>{if(u)pullMerge();else render()});
 C.init().then(u=>{
