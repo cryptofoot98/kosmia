@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kosmia Sky</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Cormorant+SC:wght@500;600;700&display=swap">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f6cfa2}
+#scr{position:fixed;inset:0;overflow:hidden;max-width:560px;margin:0 auto}
+.L{position:absolute;inset:0}
+#parch{background:url(a/parch.webp) center/100% 100%}
+#frame,#frameb{background:url(a/frame.webp) center/100% 100%;pointer-events:none}
+/* the lilies again, in front of the clouds that cross the arch */
+#frameb{-webkit-mask-image:linear-gradient(transparent 21%,#000 23.5%);mask-image:linear-gradient(transparent 21%,#000 23.5%)}
+/* header sky: only inside the gold arch */
+#hsky{-webkit-mask:url(a/framemask.png) 0 0/100% 100% no-repeat;mask:url(a/framemask.png) 0 0/100% 100% no-repeat}
+#skyimg{position:absolute;left:50%;top:0;transform:translateX(-50%)}
+#navy{display:none;-webkit-mask:url(a/navymask2.png) 0 0/100% 100% no-repeat;mask:url(a/navymask2.png) 0 0/100% 100% no-repeat;
+ background:#12294a url(a/navy.webp) center/cover}
+#navy canvas{position:absolute;inset:0;width:100%;height:100%}
+.night #navy{display:block}
+.night #hsky{-webkit-mask-image:url(a/navymask2.png);mask-image:url(a/navymask2.png)}
+.g{position:absolute;left:0;top:0;transform-origin:0 0}
+.g>*{position:absolute}
+.t{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;color:#3b2513}
+.k1{font:500 30px/1 'EB Garamond',serif;letter-spacing:.24em;padding-left:.24em}
+.k2{font:italic 500 19.5px/1 'EB Garamond',serif}
+.k3{font:500 10.8px/1.35 'EB Garamond',serif;color:#3f2814}
+.k4{font:italic 500 21px/1 'EB Garamond',serif}
+.k5{font:italic 500 13.6px/1.02 'EB Garamond',serif}
+.k5s{font:italic 500 10.4px/1 'EB Garamond',serif}
+.k6{font:italic 500 18.5px/1 'EB Garamond',serif;color:#f4e2b8;text-shadow:0 0 8px rgba(10,16,44,.9)}
+.k7{font:italic 500 11px/1.35 'EB Garamond',serif;color:#efdcb4;text-shadow:0 0 6px rgba(10,16,44,.9)}
+.img{transform:translate(-50%,-50%)}
+.med{transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;filter:drop-shadow(0 1px 2px rgba(90,60,20,.25))}
+.tick{width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;border:1.2px solid #4a3017;box-sizing:border-box;cursor:pointer}
+.tick.s{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}
+.tick.on{background:radial-gradient(circle,#c8943c 0 45%,transparent 52%)}
+#me{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:1.6px solid #3b2513;background:rgba(244,230,204,.85);display:grid;place-items:center}
+#me svg{width:62%;fill:#3b2513}
+.nv{transform:translate(-50%,0);display:grid;justify-items:center;gap:3px;font:500 11.8px/1 'EB Garamond',serif;color:#2f1d0e;white-space:nowrap;cursor:pointer}
+.nv img{height:27px;width:auto;display:block}
+.nv.on{font-size:13px;font-weight:600}
+.nv.on img{height:31px;filter:drop-shadow(0 0 5px rgba(246,196,100,.95)) drop-shadow(0 0 12px rgba(246,196,100,.6))}
+.glow{border-radius:50%;background:radial-gradient(circle,rgba(255,226,160,.75),rgba(255,226,160,0) 70%);transform:translate(-50%,-50%)}
+/* night: lettering in moonlit cream and gold */
+.night .hd .t{color:#f3e2bb;text-shadow:0 0 10px rgba(8,14,40,.9)}
+.night .hd .k1{color:#e9c98a}
+.night .hd .k3{color:#e7d4aa}
+.night #me{background:rgba(20,32,68,.85);border-color:#ecd39c}.night #me svg{fill:#f1e0bb}
+.k1s{font:italic 500 33px/1 'EB Garamond',serif}
+.pl{font:italic 500 13.6px/1 'EB Garamond',serif;color:#3b2513}
+.pz{font:italic 500 20px/1 'EB Garamond',serif;transform:translate(0,-50%);color:#3b2513}
+.orb{position:absolute;left:0;top:0;width:0;height:0;animation:orbSpin linear infinite}
+.ob{position:absolute;top:0;width:0;height:0;animation:orbSpin linear infinite reverse;cursor:pointer}
+.ob>*,.orb>*{position:absolute}
+@keyframes orbSpin{to{transform:rotate(360deg)}}
+.skyn .pl{color:#f3e2bb;text-shadow:0 0 6px rgba(8,14,40,.95)}
+</style><link rel="stylesheet" href="live.css"><script src="pre.js"></script></head>
+<body><div id="scr">
+ <img id="base" alt="" style="position:absolute;left:0;top:0"> <div id="behind" class="L"><div id="clg" class="g"></div><div id="arcg" class="g"></div><div id="midb" class="g"></div></div> <div id="dome" class="g"></div> <img id="foot2" alt="" style="position:absolute;left:0;-webkit-mask-image:linear-gradient(#000 88%,transparent 96%);mask-image:linear-gradient(#000 88%,transparent 96%)"> <img id="foot" alt="" style="position:absolute;left:0"> <div id="fr" class="L"></div> <div id="hdr" class="g"></div> <div id="mid" class="g"></div>
+ <div id="nav" class="g"></div>
+ <div id="top" class="g"></div>
+</div>
+<script>
+const NIGHT=false; /* Sky has no evening version */
+document.documentElement.classList.toggle('night',NIGHT);
+const done=(new URLSearchParams(location.search).get('done')||'00000').padEnd(5,'0').split('').map(Number);
+const $=id=>document.getElementById(id);
+const T=(cls,x,y,html,st='')=>`<div class="t ${cls}" style="left:${x}px;top:${y}px;${st}">${html}</div>`;
+const I=(src,x,y,w,st='',cls='img')=>`<img class="${cls}" src="a/${src}.webp" style="left:${x}px;top:${y}px;width:${w}px;${st}" alt="">`;
+const C=(cx,cy,r)=>`M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+const spark=(x,y,s,c)=>`<path d="M${x} ${y-s}L${x+s*.22} ${y-s*.22}L${x+s} ${y}L${x+s*.22} ${y+s*.22}L${x} ${y+s}L${x-s*.22} ${y+s*.22}L${x-s} ${y}L${x-s*.22} ${y-s*.22}z" fill="${c}"/>`;
+const orn=(y,x0,x1,c,mid='star')=>{const cx=195;let s=`<svg style="left:0;top:${y-8}px" width="390" height="16" viewBox="0 ${y-8} 390 16"><path d="M${x0} ${y}H${cx-13}M${cx+13} ${y}H${x1}" stroke="${c}" stroke-width=".9"/>`;
+ s+=mid==='star'?spark(cx,y,6,c):`<path d="M${cx+2} ${y-6}a6 6 0 1 0 0 12a4.8 4.8 0 1 1 0-12z" fill="${c}"/>`;return s+'</svg>'};
+const SIGN=(new URLSearchParams(location.search).get('sign'))||'Virgo';
+function build(){
+ const W=Math.min(innerWidth,560),H=innerHeight,fw=W/390,OPEN=NIGHT&&!(done[0]&&done[1]&&done[2]),need=k=>OPEN?276*fw+462*k:376*fw+338*k,k=Math.min(fw,OPEN?(H-276*fw)/462:(H-376*fw)/338),cw=390*k,ox=(W-cw)/2;
+ /* ---- the base: the painting itself, never stretched; its cloud foot rides up with the menu on short screens ---- */
+ const bh=W*1748/899,base=$('base'),foot=$('foot');
+ document.documentElement.classList.remove('night');document.documentElement.classList.toggle('skyn',NIGHT);base.src='a/base.webp';base.style.width=W+'px';base.style.height=bh+'px';{const f=H>bh-40*fw?'linear-gradient(#000 96.3%,transparent 98.2%)':'none';base.style.webkitMaskImage=f;base.style.maskImage=f}
+ foot.src='a/foot'+(NIGHT?'n':'')+'.webp';foot.style.width=W+'px';foot.style.height=(W*368/899)+'px';foot.style.top=(H-W*368/899)+'px';
+ const cs='',B=()=>'';
+ $('top').innerHTML=`<div id="me" style="left:367px;top:24px"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.6"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg></div>`;
+ $('top').style.transform=`scale(${fw})`;
+ /* ---- The Sky: header, the orbits behind the lilies, the wanderers moving round the Sun ---- */
+ const ink='#3b2513',g=NIGHT?'#d9b25e':'#9a6e2c',rc=NIGHT?'rgba(230,198,128,':'rgba(140,98,40,';
+ const sg=NIGHT?'filter:drop-shadow(0 0 4px rgba(255,214,130,.8))':'filter:drop-shadow(0 0 3px rgba(255,226,160,.9))';
+ const S=(x,y,w,o=1)=>I('star',x,y,w,`${sg};opacity:${o}`);
+ $('hdr').innerHTML=`<div class="hd" style="position:absolute;left:0;top:0"><div style="position:absolute;left:55px;top:74px;width:280px;height:96px;border-radius:50%;background:radial-gradient(ellipse,rgba(248,216,178,.9) 0,rgba(248,216,178,.55) 45%,rgba(248,216,178,0) 72%)"></div>`+T('k1s',195,116,'The Sky')+T('k3',195,160,'The universe right now,<br>and what it means for you.','font-size:13px;line-height:1.3;font-style:italic')+`</div>`+orn(139,140,250,'#9a6e2c');
+ $('hdr').style.width='390px';$('hdr').style.transform=`scale(${fw})`;
+ const R=178,kd=Math.min(fw,(H-355*fw)/(2*R)),extra=Math.max(0,H-355*fw-2*R*kd),cy=214*fw+R*kd+extra*.35,cx=W/2;
+ // rings (behind the lilies)
+ const ORB=[['mercury','Mercury',116,22,333],['venus','Venus',119,30,309],['moon','Moon',108,46,90],['mars','Mars',110,28,11.5],['jupiter','Jupiter',137,49,218],['saturn','Saturn',126,88,173],['uranus','Uranus',152,30,17],['neptune','Neptune',150,32,350],['pluto','Pluto',141,17,41]],TURN=280;
+ let r='';
+ [74,90,107,124,140,161].forEach(q=>{r+=`<circle r="${q}" fill="none" stroke="${rc}.62)" stroke-width=".7" stroke-dasharray="3.2 2.6"/>`});
+ const gap=0.01,ga=Math.asin(gap/R),p=(a,rr)=>[Math.sin(a)*rr,-Math.cos(a)*rr];
+ const ring=rr=>{const [x0,y0]=p(ga,rr),[x1,y1]=p(-ga,rr);return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${rr} ${rr} 0 1 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="${g}" stroke-width="${rr===R?1.3:.6}"/>`};
+ r+=`<circle r="${R}" fill="none" stroke="${g}" stroke-width="1.4"/><circle r="${R-5}" fill="none" stroke="${g}" stroke-width=".6"/>`;
+ for(let a=15;a<360;a+=15){const [x,y]=p(a*Math.PI/180,R-2.5);r+=spark(x,y,a%45?1.8:2.8,g)}
+ for(let a=0;a<360;a+=6){const t=a*Math.PI/180,[x0,y0]=p(t,R-9),[x1,y1]=p(t,R-(a%30?11.5:14));r+=`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${rc}.5)" stroke-width=".5"/>`}
+ let bh2=(NIGHT?`<div style="position:absolute;left:${-R+4}px;top:${-R+4}px;width:${2*R-8}px;height:${2*R-8}px;border-radius:50%;background:#143258 url(a/navy.webp) 50% 30%/420px auto;box-shadow:inset 0 0 26px rgba(4,10,30,.55)"></div><div class="glow" style="left:0;top:0;width:190px;height:190px;opacity:.28"></div>`:'')+`<svg style="left:${-R-12}px;top:${-R-12}px;overflow:visible" width="${2*R+24}" height="${2*R+24}" viewBox="${-R-12} ${-R-12} ${2*R+24} ${2*R+24}"><defs><radialGradient id="sg1"><stop offset="0" stop-color="${NIGHT?'rgba(240,200,120,.2)':'rgba(255,248,228,.5)'}"/><stop offset="1" stop-color="rgba(255,246,226,0)"/></radialGradient></defs>${NIGHT?'':`<circle r="${R}" fill="url(#sg1)"/>`}${r}</svg>`;
+ bh2+=S(R,0,17)+S(-R,0,17)+S(0,R,19)+S(0,-R,19);
+ {const st=[[-65,-140,6],[31,-145,3.6],[128,-94,6.5],[-148,-59,5],[-63,-60,4.2],[-136,-26,3.6],[-87,-20,3],[-74,1,3.4],[75,1,3.4],[-63,65,6],[64,66,5.5],[-113,86,6.5],[-83,118,7],[67,129,5],[-21,-125,2.6],[36,-62,2.6],[112,40,3],[-30,150,3],[140,70,2.8],[-150,40,2.6],[20,100,2.4],[96,-150,2.4]];
+  const out=[[-104,-144,6.5],[104,-144,6.5],[95,150.5,4.5],[-95,150.5,4.5],[-175,35,4],[175,35,4],[-166,-65,3.2],[166,-65,3.2]];
+  let q='';st.concat(out).forEach(([x,y,z])=>{q+=spark(x,y,z*1.08,'url(#gd)')});
+  bh2+=`<svg style="left:${-R-12}px;top:${-R-12}px;overflow:visible;filter:drop-shadow(0 0 1.6px rgba(255,222,140,.95)) drop-shadow(0 0 4px rgba(255,214,120,.55))" width="${2*R+24}" height="${2*R+24}" viewBox="${-R-12} ${-R-12} ${2*R+24} ${2*R+24}"><defs><radialGradient id="gd" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#ffe6a0"/><stop offset=".5" stop-color="#d8a23e"/><stop offset="1" stop-color="#a87424"/></radialGradient></defs>${q}</svg>`}
+ $('arcg').innerHTML=bh2;$('arcg').style.width='0px';$('arcg').style.transform=`translate(${cx}px,${cy}px) scale(${kd})`;
+ {const bm=`url(a/pmask.png) 0 0/${W}px ${bh}px no-repeat`;$('behind').style.webkitMask=bm;$('behind').style.mask=bm;}
+ {const Y=H/fw-98,c=(src,x,y,w,fl,o=1)=>`<img src="a/${src}.webp" style="left:${x}px;top:${Y+y}px;width:${w}px;opacity:${o};${fl?'transform:scaleX(-1)':''}" alt="">`;
+  $('clg').innerHTML=c('qS',46,-124,210,0)+c('qS',134,-124,210,1)+c('qL',-24,-128,300,0)+c('qR',114,-128,300,0);
+  $('clg').style.width='390px';$('clg').style.transform=`scale(${fw})`}
+ {const s=W/899,ft=H-368*s,nt=H-92*fw,ringB=cy+(R+6)*kd;
+    // on taller phones a second layer of the painted cloud bank rises behind the first, up to the lilies
+  const d=Math.max(0,Math.min(84*fw,ft-1330*s)),f2=$('foot2');f2.src='a/foot.webp';f2.style.width=W+'px';f2.style.height=(368*s)+'px';f2.style.top=(ft-d)+'px';f2.style.display=d>2?'block':'none';
+  let f=`<img src="a/lil.webp" style="position:absolute;left:0;top:${960*s}px;width:${W}px" alt="">`;
+  $('fr').innerHTML=f}
+ $('midb').innerHTML='';$('dome').innerHTML='';
+ // the Sun, the wanderers on their rings, and your sign in gold at the crown of the wheel
+ const sh=NIGHT?'drop-shadow(0 2px 4px rgba(4,8,24,.6))':'drop-shadow(0 2px 3px rgba(70,42,12,.35))';
+ let m=`<div class="glow" style="left:0;top:0;width:150px;height:150px;opacity:.9"></div>`+I('p-sun',0,0,112,`filter:${sh}`)+T('pl',0,60,'Sun');
+ ORB.forEach(([k,n,rr,w,a])=>{const t=TURN,d=`animation-duration:${t}s;animation-delay:${-(a/360*t).toFixed(2)}s`;
+  m+=`<div class="orb" style="${d}"><div class="ob" style="left:${rr}px;${d}"><img class="img" src="a/p-${k}.webp" style="left:0;top:0;width:${w}px;filter:${sh}" alt="">`+T('pl',0,(k==='saturn'?w*.3:w*.5)+8,n)+`</div></div>`});
+ m+=I('z-'+SIGN.toLowerCase(),-27,-R-19,30,`filter:${sh}`)+T('pz',-5,-R-19,SIGN);
+ const capY=R+22;
+ m+=`<div style="left:-140px;top:${capY-22}px;width:280px;height:44px;border-radius:50%;background:radial-gradient(ellipse,rgba(248,222,186,.92) 0,rgba(248,222,186,.6) 45%,rgba(248,222,186,0) 72%)"></div>`+T('k3',0,capY,'Tap on the Sun, Moon, planets or your sign<br>to explore their meaning for you.','font-size:12.2px;line-height:1.3;font-style:italic');
+ $('mid').innerHTML=m;$('mid').style.width='0px';$('mid').style.transform=`translate(${cx}px,${cy}px) scale(${kd})`;
+ /* ---- menu band at the foot ---- */
+ const kn=fw,nb=98*kn,ny=H-nb;
+ let n=`<svg style="left:-200px;top:0;filter:drop-shadow(0 -3px 5px ${NIGHT?'rgba(4,8,24,.5)':'rgba(70,42,12,.22)'})" width="790" height="110" viewBox="-200 0 790 110"><defs><pattern id="pp" patternUnits="userSpaceOnUse" width="390" height="110"><image href="a/parch.webp" x="0" y="-650" width="390" height="760" preserveAspectRatio="none"/></pattern></defs>
+  <path d="M-200 40Q195 -14 590 40V110H-200Z" fill="url(#pp)"/><path d="M-200 40Q195 -14 590 40" fill="none" stroke="#9a7432" stroke-width="1.1"/><path d="M-200 44Q195 -10 590 44" fill="none" stroke="#9a7432" stroke-width=".5"/></svg>`;
+ n+=I('star',195,12,36,'filter:drop-shadow(0 0 5px rgba(255,214,130,.8))');
+ const NAV=[['ritual','Ritual'],['sky','Sky'],['oracle','Oracle'],['cal','Calendar'],['journal','Journal'],['cos','My Cosmos']];
+ NAV.forEach(([id,l],i)=>{const x=44+i*60.4;if(id==='sky')n+=`<div class="glow" style="left:${x}px;top:44px;width:62px;height:52px"></div>`;
+  n+=`<div class="nv${id==='sky'?' on':''}" style="left:${x}px;top:${id==='sky'?22:26}px"><img src="a/n-${id}.webp" alt="">${l}</div>`});
+ $('nav').innerHTML=n;$('nav').style.width='390px';
+ $('nav').style.transform=`translate(0px,${ny-6*kn}px) scale(${kn})`;
+ $('nav').querySelector('svg').style.transform=`scaleX(1)`;
+}
+function stars(W,H){
+ const c=$('stars'),d=2;c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.scale(d,d);
+ let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<46;i++){const px=R()*W,py=R()*H*.9,r=40+R()*90,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(150,165,205,.10)');g.addColorStop(1,'rgba(150,165,205,0)');x.fillStyle=g;x.fillRect(px-r,py-r,2*r,2*r)}
+ for(let i=0;i<W*H/260;i++){const a=R()*.7+.15;x.fillStyle=`rgba(${R()<.5?'240,214,160':'220,226,240'},${a})`;x.beginPath();x.arc(R()*W,R()*H,R()*.8+.25,0,7);x.fill()}
+ for(let i=0;i<W*H/9000;i++){const px=R()*W,py=R()*H*.85,r=R()*4+2.5;x.fillStyle='rgba(238,200,120,.9)';x.beginPath();
+  x.moveTo(px,py-r);x.lineTo(px+r*.22,py-r*.22);x.lineTo(px+r,py);x.lineTo(px+r*.22,py+r*.22);x.lineTo(px,py+r);x.lineTo(px-r*.22,py+r*.22);x.lineTo(px-r,py);x.lineTo(px-r*.22,py-r*.22);x.fill()}
+}
+build();addEventListener('resize',build);
+</script><script src="live.js"></script></body></html>

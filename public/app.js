@@ -3342,6 +3342,7 @@ function done(i){const k=dkey(),d=day();
 const isEve=()=>V.ritEve!=null?V.ritEve:evening();
 const count=()=>isEve()?5:3;
 const nextUndone=()=>[...Array(count()).keys()].find(i=>!done(i));
+V.ritState=()=>({d:[0,1,2,3,4].map(i=>done(i)?1:0).join(''),eve:isEve()});   // read by the painted Ritual (v22)
 
 // the intention spoken back in the evening: one or two words read as a quality ("patience"), longer ones as a whole
 function intentWords(){const v=((S.carry||{})[dkey()]||'').trim();if(!v)return null;
@@ -6154,8 +6155,47 @@ const flowMount=async()=>{
 const DEEP=new URLSearchParams(location.search).get('open');
 if(S.sign&&(!C.enabled||C.hasStoredSession())){applyLocation();if(DEEP){if(DEEP==='eve')V.ritEve=true;const u=new URLSearchParams(location.search);u.delete('open');history.replaceState(history.state,'',location.pathname+(u.toString()?'?'+u:''));if(V.q)delete V.q.open}else if(!EMB&&V.sec!=='home'&&!onboarding()){V.sec='home';V.tab.home='today';history.replaceState(history.state,'','/')}}   // opening the app always lands on Todayelse V.sec='welcome';
 render();
-if(DEEP&&V.sec!=='welcome'){const m=/^r([0-4])$/.exec(DEEP),c=/^cal-(\w*)$/.exec(DEEP),sel=m?`.rit-pan[data-p="${m[1]}"]`:c?`[data-cal="f"][data-v="${c[1]==='all'?'':c[1]}"]`:/^(sun|moon|sign)$/.test(DEEP)?`[data-skp="${DEEP}"]`:/^pl-[A-Z][a-z]+$/.test(DEEP)?`[data-skp="pl:${DEEP.slice(3)}"]`:'';
- if(sel){let n=0;const tap=()=>{const el=document.querySelector(sel);if(el)el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));else if(++n<20)setTimeout(tap,150)};setTimeout(tap,250)}}
+// the same tap a link names (?open=…): a step of the Ritual, the evening, Sky's Sun, Moon, planets and sign, a Calendar sheet
+const deepSel=op=>{const m=/^r([0-4])$/.exec(op||''),c=/^cal-(\w*)$/.exec(op||'');return m?`.rit-pan[data-p="${m[1]}"]`:c?`[data-cal="f"][data-v="${c[1]==='all'?'':c[1]}"]`:/^(sun|moon|sign)$/.test(op)?`[data-skp="${op}"]`:/^pl-[A-Z][a-z]+$/.test(op||'')?`[data-skp="pl:${op.slice(3)}"]`:''};
+function deepTap(op,wait=250){const sel=deepSel(op);if(!sel)return;let n=0;const tap=()=>{const el=document.querySelector(sel);if(el)el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));else if(++n<20)setTimeout(tap,150)};setTimeout(tap,wait)}
+if(DEEP&&V.sec!=='welcome')deepTap(DEEP);
+/* ---------- the six places, painted anew (public/v22). On a place's landing its painted page lies just under the
+   landing's own layer, whose painting is hidden while its pop-ups stay in view; every tap on the page runs the same
+   thing here, so the pop-ups and the pages behind them are the app's own ---------- */
+{
+const P22=['ritual','sky','oracle','calendar','journal','cosmos'],F22={};let cur22=null;
+const box=document.createElement('div');box.id='v22';document.body.append(box);
+const st=document.createElement('style');st.textContent=`#v22{position:fixed;inset:0;z-index:34;pointer-events:none}
+#v22 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity .46s ease;background:#f6cfa2}
+#v22 iframe.on{opacity:1;pointer-events:auto}#v22 iframe.cold{transition:none}
+body.v22 #app>.rit{visibility:hidden}body.v22 #app>.rit :is(#rov.on,#hcsh.on,.cpop){visibility:visible}
+body.v22 #nav,body.v22 #t-back,body.v22 #t-front,body.v22 #kw,body.v22 #rtpill{visibility:hidden}`;document.head.append(st);
+const key=()=>{if(EMB||!S.sign||onboarding())return null;const t=tab();
+ if(V.sec==='home')return S.welcomed?'ritual':null;if(V.sec==='horoscope')return t==='overview'?'sky':null;
+ if(V.sec==='tarot')return t==='home'?'oracle':t==='journal'?'journal':null;if(V.sec==='discover')return t==='calendar'?'calendar':null;
+ if(V.sec==='you')return t==='home'?'cosmos':null;return null};
+const src=k=>{const sg=S.sign||'aries',r=V.ritState?V.ritState():{d:'00000',eve:false};
+ return `/v22/${k}.html?live&embed&sign=${sg[0].toUpperCase()+sg.slice(1)}${k==='ritual'?`&${r.eve?'night':'day'}&done=${r.d}`:'&day'}`};
+const frame=k=>{let f=F22[k];if(!f){f=document.createElement('iframe');f.title=k;f.className='cold';box.append(f);F22[k]=f}const u=src(k);if(f.dataset.u!==u){f.dataset.u=u;f.src=u}return f};
+const say=(f,m)=>{try{f.contentWindow.postMessage(m,location.origin)}catch(e){}};
+function sync(){const k=key();document.body.classList.toggle('v22',!!k);
+ if(k!==cur22){const a=cur22&&F22[cur22],f=k&&frame(k),dir=cur22&&k?Math.sign(P22.indexOf(k)-P22.indexOf(cur22)):0;
+  if(a){a.classList.remove('on');if(dir)say(a,{leave:dir});setTimeout(()=>{if(cur22!==a.title)say(a,{pause:true})},500)}
+  if(f){say(f,{pause:false});requestAnimationFrame(()=>{f.classList.remove('cold');f.classList.add('on')});if(dir)say(f,{enter:dir})}
+  cur22=k;
+  if(k&&!sync.warm){sync.warm=1;setTimeout(()=>P22.forEach(p=>{if(!F22[p]){const g=frame(p);g.addEventListener('load',()=>{if(cur22!==p)say(g,{pause:true})},{once:true})}}),2500)}}
+ else if(k)frame(k)}
+{const r0=render;render=function(){r0.apply(this,arguments);sync()}}
+// a tap on a painted page: the same place, and the same pop-up, as the tap on the app's own landing
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||typeof e.data.kgo!=='string')return;
+ const u=new URL(e.data.kgo,location.origin),op=u.searchParams.get('open'),[,s0='',t='']=u.pathname.split('/'),sec=s0||'home';
+ if(!SECTIONS[sec]&&sec!=='home')return;
+ if(op==='eve')V.ritEve=true;if(op==='morn')V.ritEve=false;
+ if(sec==='tarot'&&t==='write'&&V.sec==='tarot'&&tab()==='journal'){V.jrOpen=true;render();const w=document.querySelector('[data-jx="write"]');if(w){w.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));return}}
+ if(V.sec===sec&&tab()===(t||landing(sec)))render();else go(sec,t||undefined);
+ deepTap(op,60)});
+if(S.sign)sync();
+}
 C.onError(()=>toast('Could not sync. Your changes are kept on this device.'));
 C.onAuth(u=>{if(u)pullMerge();else render()});
 C.init().then(u=>{

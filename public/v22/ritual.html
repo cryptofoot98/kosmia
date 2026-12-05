@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kosmia Ritual</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Cormorant+SC:wght@500;600;700&display=swap">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f6cfa2}
+#scr{position:fixed;inset:0;overflow:hidden;max-width:560px;margin:0 auto}
+.L{position:absolute;inset:0}
+#parch{background:url(a/parch.webp) center/100% 100%}
+#frame,#frameb{background:url(a/frame.webp) center/100% 100%;pointer-events:none}
+/* the lilies again, in front of the clouds that cross the arch */
+#frameb{-webkit-mask-image:linear-gradient(transparent 21%,#000 23.5%);mask-image:linear-gradient(transparent 21%,#000 23.5%)}
+/* header sky: only inside the gold arch */
+#hsky{-webkit-mask:url(a/framemask.png) 0 0/100% 100% no-repeat;mask:url(a/framemask.png) 0 0/100% 100% no-repeat}
+#skyimg{position:absolute;left:50%;top:0;transform:translateX(-50%)}
+#navy{display:none;-webkit-mask:url(a/navymask2.png) 0 0/100% 100% no-repeat;mask:url(a/navymask2.png) 0 0/100% 100% no-repeat;
+ background:#12294a url(a/navy.webp) center/cover}
+#navy canvas{position:absolute;inset:0;width:100%;height:100%}
+.night #navy{display:block}
+.night #hsky{-webkit-mask-image:url(a/navymask2.png);mask-image:url(a/navymask2.png)}
+.g{position:absolute;left:0;top:0;transform-origin:0 0}
+.g>*{position:absolute}
+.t{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;color:#3b2513}
+.k1{font:500 30px/1 'EB Garamond',serif;letter-spacing:.24em;padding-left:.24em}
+.k2{font:italic 500 19.5px/1 'EB Garamond',serif}
+.k3{font:500 10.8px/1.35 'EB Garamond',serif;color:#3f2814}
+.k4{font:italic 500 21px/1 'EB Garamond',serif}
+.k5{font:italic 500 13.6px/1.02 'EB Garamond',serif}
+.k5s{font:italic 500 10.4px/1 'EB Garamond',serif}
+.k6{font:italic 500 18.5px/1 'EB Garamond',serif;color:#f4e2b8;text-shadow:0 0 8px rgba(10,16,44,.9)}
+.k7{font:italic 500 11px/1.35 'EB Garamond',serif;color:#efdcb4;text-shadow:0 0 6px rgba(10,16,44,.9)}
+.img{transform:translate(-50%,-50%)}
+.med{transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;filter:drop-shadow(0 1px 2px rgba(90,60,20,.25))}
+.tick{width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;border:1.2px solid #4a3017;box-sizing:border-box;cursor:pointer}
+.tick.s{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}
+.tick.on{background:radial-gradient(circle,#c8943c 0 45%,transparent 52%)}
+#me{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:1.6px solid #3b2513;background:rgba(244,230,204,.85);display:grid;place-items:center}
+#me svg{width:62%;fill:#3b2513}
+.nv{transform:translate(-50%,0);display:grid;justify-items:center;gap:3px;font:500 11.8px/1 'EB Garamond',serif;color:#2f1d0e;white-space:nowrap;cursor:pointer}
+.nv img{height:27px;width:auto;display:block}
+.nv.on{font-size:13px;font-weight:600}
+.nv.on img{height:31px;filter:drop-shadow(0 0 5px rgba(246,196,100,.95)) drop-shadow(0 0 12px rgba(246,196,100,.6))}
+.glow{border-radius:50%;background:radial-gradient(circle,rgba(255,226,160,.75),rgba(255,226,160,0) 70%);transform:translate(-50%,-50%)}
+/* night: lettering in moonlit cream and gold */
+.night .hd .t{color:#f3e2bb;text-shadow:0 0 10px rgba(8,14,40,.9)}
+.night .hd .k1{color:#e9c98a}
+.night .hd .k3{color:#e7d4aa}
+.night #me{background:rgba(20,32,68,.85);border-color:#ecd39c}.night #me svg{fill:#f1e0bb}
+</style><link rel="stylesheet" href="live.css"><script src="pre.js"></script></head>
+<body><div id="scr">
+ <img id="base" alt="" style="position:absolute;left:0;top:0"> <div id="behind" class="L"><div id="arcg" class="g"></div><div id="midb" class="g"></div></div> <div id="dome" class="g"></div> <img id="foot" alt="" style="position:absolute;left:0"> <div id="hdr" class="g"></div> <div id="mid" class="g"></div>
+ <div id="nav" class="g"></div>
+ <div id="top" class="g"></div>
+</div>
+<script>
+const NIGHT=/night/.test(location.search)||(!/day/.test(location.search)&&new Date().getHours()>=18);
+document.documentElement.classList.toggle('night',NIGHT);
+const done=(new URLSearchParams(location.search).get('done')||'00000').padEnd(5,'0').split('').map(Number);
+const $=id=>document.getElementById(id);
+const T=(cls,x,y,html,st='')=>`<div class="t ${cls}" style="left:${x}px;top:${y}px;${st}">${html}</div>`;
+const I=(src,x,y,w,st='',cls='img')=>`<img class="${cls}" src="a/${src}.webp" style="left:${x}px;top:${y}px;width:${w}px;${st}" alt="">`;
+const C=(cx,cy,r)=>`M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+const spark=(x,y,s,c)=>`<path d="M${x} ${y-s}L${x+s*.22} ${y-s*.22}L${x+s} ${y}L${x+s*.22} ${y+s*.22}L${x} ${y+s}L${x-s*.22} ${y+s*.22}L${x-s} ${y}L${x-s*.22} ${y-s*.22}z" fill="${c}"/>`;
+const orn=(y,x0,x1,c,mid='star')=>{const cx=195;let s=`<svg style="left:0;top:${y-8}px" width="390" height="16" viewBox="0 ${y-8} 390 16"><path d="M${x0} ${y}H${cx-13}M${cx+13} ${y}H${x1}" stroke="${c}" stroke-width=".9"/>`;
+ s+=mid==='star'?spark(cx,y,6,c):`<path d="M${cx+2} ${y-6}a6 6 0 1 0 0 12a4.8 4.8 0 1 1 0-12z" fill="${c}"/>`;return s+'</svg>'};
+function build(){
+ const W=Math.min(innerWidth,560),H=innerHeight,fw=W/390,OPEN=NIGHT&&!(done[0]&&done[1]&&done[2]),need=k=>OPEN?276*fw+462*k:376*fw+338*k,k=Math.min(fw,OPEN?(H-276*fw)/462:(H-376*fw)/338),cw=390*k,ox=(W-cw)/2;
+ const ink=NIGHT?'#e9c98a':'#6b4a22',line=NIGHT?'#d9b46a':'#7a5726';
+ /* ---- the base: the painting itself, never stretched; its cloud foot rides up with the menu on short screens ---- */
+ const bh=W*1748/899,base=$('base'),foot=$('foot');
+ base.src='a/base'+(NIGHT?'n':'')+'.webp';base.style.width=W+'px';base.style.height=bh+'px';{const f=H>bh-40*fw?'linear-gradient(#000 96.3%,transparent 98.2%)':'none';base.style.webkitMaskImage=f;base.style.maskImage=f}
+ foot.src='a/foot'+(NIGHT?'n':'')+'.webp';foot.style.width=W+'px';foot.style.height=(W*368/899)+'px';foot.style.top=(H-W*368/899)+'px';
+ const cs='',B=()=>'';
+ $('top').innerHTML=`<div id="me" style="left:367px;top:24px"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.6"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg></div>`;
+ $('top').style.transform=`scale(${fw})`;
+ /* ---- the page ---- */
+ const extra=Math.max(0,H-need(k)),oy0=196*fw-200*k,oy=oy0+extra*.4;
+ const sg=NIGHT?'filter:drop-shadow(0 0 4px rgba(255,214,130,.8))':'filter:drop-shadow(0 0 3px rgba(255,226,160,.9))';
+ const st=(x,y,w,o=1)=>I('star',x,y,w,`${sg};opacity:${o}`);
+ let m='',mb='',dm='';
+ // dotted lines falling from the star at the top of the arch
+ const rc=NIGHT?'rgba(226,190,120,':'rgba(150,108,46,';
+ $('hdr').innerHTML=`<div class="hd" style="position:absolute;left:0;top:0">`+`<div style="position:absolute;left:55px;top:74px;width:280px;height:96px;border-radius:50%;background:radial-gradient(ellipse,${NIGHT?'rgba(22,52,84,.0)':'rgba(248,216,178,.9)'} 0,${NIGHT?'rgba(22,52,84,0)':'rgba(248,216,178,.55)'} 45%,rgba(248,216,178,0) 72%)"></div>`+T('k1',195,114,'KOSMIA')+T('k2',195,139,'Your Daily Ritual')+T('k3',195,178,'A sacred rhythm for your day —<br>to set, live, reflect and release.')+`</div>`+orn(157,136,254,line);
+ $('hdr').style.width='390px';$('hdr').style.transform=`scale(${fw})`;
+ // the great arc behind the armillary: a starred band, rays, rings, and clouds it rises from (all at full width, behind the lilies)
+ {const sc=oy+271*k,RX=140,BY=34*k/fw,RY=62*k/fw+7+BY,TOP=BY-RY,g=NIGHT?'#e6c680':'#9a6e2c',P=(a,f=1)=>{const r=Math.PI*a/180;return [195+Math.cos(r)*RX*f,BY-Math.sin(r)*RY*f]};
+  let s='';
+  for(let i=0,a=4;a<=176;a+=4,i++){const lng=i%2===0,[x0,y0]=P(a,lng?.34:.66),[x1,y1]=P(a,.925);s+=`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${rc}${lng?.42:.26})" stroke-width="${lng?.6:.5}"/>`}
+  const arcP=f=>`M${195-RX*f} ${BY}A${RX*f} ${RY*f} 0 0 1 ${195+RX*f} ${BY}`;
+  s+=`<path d="${arcP(1)}" fill="none" stroke="${g}" stroke-width="1.5"/><path d="${arcP(.935)}" fill="none" stroke="${g}" stroke-width=".7"/>`;
+  s+=`<path d="${arcP(.66)}" fill="none" stroke="${rc}.55)" stroke-width=".6" stroke-dasharray="1 3.2"/><path d="${arcP(.34)}" fill="none" stroke="${rc}.5)" stroke-width=".6"/><path d="${arcP(.31)}" fill="none" stroke="${rc}.3)" stroke-width=".4"/>`;
+  for(let a=12;a<=168;a+=12){if(a===84||a===96)continue;const [x,y]=P(a,.967);s+=spark(x,y,a%24?1.9:2.8,g)}
+  let h=`<svg style="left:0;top:-130px;overflow:visible" width="390" height="200" viewBox="0 -130 390 200"><defs><radialGradient id="hg2" cx="50%" cy="62%" r="50%"><stop offset="0" stop-color="${NIGHT?'rgba(240,200,120,.16)':'rgba(255,248,230,.75)'}"/><stop offset="1" stop-color="rgba(255,246,226,0)"/></radialGradient></defs><ellipse cx="195" cy="${BY-RY*.4}" rx="150" ry="${RY*.95}" fill="url(#hg2)"/>${s}</svg>`;
+  const S=(x,y,w,o=1)=>I('star',x,y,w,`${sg};opacity:${o}`);
+  h+=S(195,BY-RY,24);[[36,15],[144,15],[62,10],[118,10]].forEach(([a,w])=>{const [x,y]=P(a);h+=S(x,y,w)});
+  h+=S(70,TOP+4,13)+S(320,TOP+2,13)+S(112,TOP-2,7,.85)+S(280,TOP,7,.85)+S(150,-44,6,.8)+S(240,-46,6,.8)+S(132,-8,5,.75)+S(258,-10,5,.75)+S(96,-40,5,.7)+S(294,-38,5,.7);
+  {let z=29;const R=()=>(z=(z*16807)%2147483647)/2147483647;for(let i=0;i<26;i++){const x=22+R()*346,y=TOP-6+R()*(RY+10),w=3+R()*5;if(Math.abs(x-195)<62&&y>-66)continue;h+=S(x,y,w,.45+R()*.45)}}
+  const cf=NIGHT?'filter:brightness(.97) saturate(1.1)':'';
+  h+=`<img src="a/qS.webp" style="left:46px;top:-18px;width:156px;transform:scaleX(-1);${cf}" alt=""><img src="a/qS.webp" style="left:188px;top:-18px;width:156px;${cf}" alt="">`;
+  h+=`<img src="a/qL.webp" style="left:-8px;top:-36px;width:182px;${cf}" alt=""><img src="a/qR.webp" style="left:216px;top:-36px;width:182px;${cf}" alt="">`;
+  $('arcg').innerHTML=h;$('arcg').style.width='390px';$('arcg').style.transform=`translate(0px,${sc}px) scale(${fw})`;
+  const bm=`url(a/pmask.png) 0 0/${W}px ${bh}px no-repeat`;$('behind').style.webkitMask=bm;$('behind').style.mask=bm;}
+ if(NIGHT)mb+=st(30,190,9,.8)+st(360,186,10,.8)+st(46,300,7,.7)+st(350,296,7,.7);
+ if(NIGHT){let z=11;const R=()=>(z=(z*16807)%2147483647)/2147483647;for(let i=0;i<46;i++){const x=14+R()*362,y=176+R()*500,w=4+R()*8;mb+=st(x,y,w,.55+R()*.45)}}
+ // cloud banks roll in from both edges behind the sphere
+ mb+=B(1,80,300,204)+B(3,70,318,226);
+ mb+=B(0,310,298,204)+B(2,320,316,226);
+ m+=I('arm',195,271,124,`filter:drop-shadow(0 5px 5px ${NIGHT?'rgba(4,8,24,.55)':'rgba(70,42,12,.3)'})`);
+ // the scroll (its middle stretches when the evening also carries the morning steps)
+ const sTop=318,h0=232,sH=OPEN?340:h0,sh=`filter:drop-shadow(0 6px 7px ${NIGHT?'rgba(4,8,24,.6)':'rgba(70,42,12,.32)'})`;
+ if(sH===h0)m+=`<img src="a/scroll.webp" style="left:3px;top:${sTop}px;width:384px;height:${h0}px;${sh}" alt="">`;
+ else{const c=.46*h0,mid=sH-2*c+1,band=.08*h0,z=mid/band;
+  m+=`<div style="left:3px;top:${sTop}px;width:384px;height:${sH}px;${sh}">
+   <div style="position:absolute;left:0;top:0;width:384px;height:${c}px;background:url(a/scroll.webp) 0 0/384px ${h0}px no-repeat"></div>
+   <div style="position:absolute;left:0;top:${c-.5}px;width:384px;height:${mid}px;background:url(a/scroll.webp) 0 ${-c*z}px/384px ${h0*z}px no-repeat"></div>
+   <div style="position:absolute;left:0;top:${sH-c}px;width:384px;height:${c}px;background:url(a/scroll.webp) 0 100%/384px ${h0}px no-repeat"></div></div>`}
+ const tick=(i,x,y,s)=>`<div class="tick${s?' s':''}${done[i]?' on':''}" data-i="${i}" style="left:${x}px;top:${y}px"></div>`;
+ const link=(y,x0,x1)=>`<svg style="left:0;top:${y-6}px" width="390" height="12" viewBox="0 ${y-6} 390 12"><path d="M${x0} ${y}H${x1}" stroke="#7a5726" stroke-width=".7"/>${spark((x0+x1)/2,y,5,'#7a5726')}</svg>`;
+ if(!NIGHT){
+  m+=I('risesun',195,355,40)+T('k4',195,377,'Morning Ritual')+orn(394,110,280,'#7a5726');
+  m+=link(439,128,160)+link(439,230,262);
+  const X=[94,195,296],L=['1. Daily<br>Horoscope','2. Whisper','3. Intention'];
+  X.forEach((x,i)=>{m+=I('m'+(i+1),x,439,68,'','med')+T('k5',x,i?482:487,L[i])+tick(i,x,515)});
+ }else{
+  m+=`<svg style="left:180px;top:338px" width="30" height="20" viewBox="0 0 30 20"><path d="M17 2a8 8 0 1 0 0 16a6.400 6.400 0 1 1 0-16z" fill="#a77a32"/>${spark(7,6,2.6,'#a77a32')}${spark(25,9,2.2,'#a77a32')}</svg>`;
+  m+=T('k4',195,372,'Dusk Ritual')+orn(392,112,278,'#7a5726')+link(444,172,218);
+  [[127,'m4','4. Unravel'],[263,'m5','5. Reflect']].forEach(([x,s,l],j)=>{m+=I(s,x,444,81,'','med')+T('k5',x,496,l,'font-size:16.5px')+tick(3+j,x,519)});
+  if(OPEN){ // the morning steps wait underneath until they are done
+   m+=`<svg style="left:0;top:532px" width="390" height="12" viewBox="0 532 390 12"><path d="M96 538H150M240 538H294" stroke="#7a5726" stroke-width=".6"/></svg>`;
+   m+=T('k5s',195,538,'Morning Ritual','font-size:12.5px;color:#5a3d1c');
+   const X=[113,195,277],L=['1. Horoscope','2. Whisper','3. Intention'];
+   m+=link(574,146,162)+link(574,228,244);
+   X.forEach((x,i)=>{m+=I('m'+(i+1),x,574,56,'','med')+T('k5s',x,611,L[i],'font-size:11.5px')+tick(i,x,626,1)});
+  }
+ }
+ // lower dome at full width: it rises from the clouds at the foot and sinks behind the menu
+ const dT=Math.max(oy+538*k,H-200*fw),vis=(H-104*fw-dT)/fw,roomy=vis>=94;
+ if(!OPEN){
+  const dTop=526,dH=128,Y=y=>roomy?y:dTop+(y-dTop)*.76;
+  dm+=`<div style="left:37px;top:${dTop}px;width:316px;height:${dH}px;-webkit-mask:url(a/arcmask.png) 0 0/100% 100%;mask:url(a/arcmask.png) 0 0/100% 100%;"><div style="position:absolute;inset:0;background:url(a/navy.webp) 50% 40%/390px auto"></div><img src="a/qL.webp" style="position:absolute;left:10px;top:${roomy?64:46}px;width:112px" alt=""><img src="a/qR.webp" style="position:absolute;right:10px;top:${roomy?60:44}px;width:112px" alt=""></div>`;
+  dm+=`<img src="a/arc.webp" style="left:37px;top:${dTop}px;width:316px;height:${dH}px;filter:drop-shadow(0 2px 3px rgba(40,26,8,.35))" alt="">`;
+  const sd=(x,y,w,o=1)=>st(x,Y(y),w,o);
+  if(!NIGHT){
+   dm+=`<div class="glow" style="left:195px;top:${Y(574)}px;width:${roomy?104:80}px;height:${roomy?104:80}px"></div>`+I('fullmoon',195,Y(roomy?574:570),roomy?58:40);
+   dm+=sd(138,574,11)+sd(254,570,11)+sd(112,590,6,.8)+sd(282,588,6,.8)+sd(160,556,6,.85)+sd(232,552,5,.8)+sd(96,612,5,.75)+sd(300,610,5,.75)+sd(150,596,4,.7)+sd(246,594,4,.7)+sd(120,566,4,.7)+sd(272,562,4,.7)+sd(176,548,4,.8)+sd(216,546,3,.7)+sd(84,596,4,.7)+sd(308,594,4,.7)+sd(128,606,3,.6)+sd(262,604,3,.6);
+   dm+=T('k6',195,Y(roomy?615:604),'Dusk Ritual');
+  }else{
+   dm+=I('lotus',195,Y(roomy?560:569),roomy?44:26,'filter:drop-shadow(0 0 6px rgba(255,214,140,.5))')+sd(110,590,9)+sd(282,588,9)+sd(146,556,6,.85)+sd(246,554,6,.85)+sd(92,612,5,.75)+sd(300,612,5,.75)+sd(128,572,4,.7)+sd(262,570,4,.7);
+   dm+=T('k6',195,Y(roomy?588:598),'An Evening Meditation','font-size:17.5px')+(roomy?T('k7',195,612,'A gentle pause to release the day,<br>find balance and return to yourself.'):'');
+  }
+ }
+ $('dome').innerHTML=dm;$('dome').style.width='390px';$('dome').style.transform=`translate(0px,${dT-526*fw}px) scale(${fw})`;
+ $('midb').innerHTML=mb;$('midb').style.width='390px';$('midb').style.transform=`translate(${ox}px,${oy}px) scale(${k})`;
+ $('mid').innerHTML=m;$('mid').style.width='390px';
+ $('mid').style.transform=`translate(${ox}px,${oy}px) scale(${k})`;
+ /* ---- menu band at the foot ---- */
+ const kn=fw,nb=98*kn,ny=H-nb;
+ let n=`<svg style="left:-200px;top:0;filter:drop-shadow(0 -3px 5px ${NIGHT?'rgba(4,8,24,.5)':'rgba(70,42,12,.22)'})" width="790" height="110" viewBox="-200 0 790 110"><defs><pattern id="pp" patternUnits="userSpaceOnUse" width="390" height="110"><image href="a/parch.webp" x="0" y="-650" width="390" height="760" preserveAspectRatio="none"/></pattern></defs>
+  <path d="M-200 40Q195 -14 590 40V110H-200Z" fill="url(#pp)"/><path d="M-200 40Q195 -14 590 40" fill="none" stroke="#9a7432" stroke-width="1.1"/><path d="M-200 44Q195 -10 590 44" fill="none" stroke="#9a7432" stroke-width=".5"/></svg>`;
+ n+=I('star',195,12,36,'filter:drop-shadow(0 0 5px rgba(255,214,130,.8))');
+ const NAV=[['ritual','Ritual'],['sky','Sky'],['oracle','Oracle'],['cal','Calendar'],['journal','Journal'],['cos','My Cosmos']];
+ NAV.forEach(([id,l],i)=>{const x=44+i*60.4;if(id==='ritual')n+=`<div class="glow" style="left:${x}px;top:44px;width:62px;height:52px"></div>`;
+  n+=`<div class="nv${id==='ritual'?' on':''}" style="left:${x}px;top:${id==='ritual'?22:26}px"><img src="a/n-${id}.webp" alt="">${l}</div>`});
+ $('nav').innerHTML=n;$('nav').style.width='390px';
+ $('nav').style.transform=`translate(0px,${ny-6*kn}px) scale(${kn})`;
+ $('nav').querySelector('svg').style.transform=`scaleX(1)`;
+ if(!/[?&]live/.test(location.search))document.querySelectorAll('.tick').forEach(t=>t.onclick=()=>{const i=+t.dataset.i;done[i]=done[i]?0:1;try{localStorage.setItem('k22',JSON.stringify(done))}catch(e){}if(NIGHT&&i<3)build();else t.classList.toggle('on')});
+}
+function stars(W,H){
+ const c=$('stars'),d=2;c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.scale(d,d);
+ let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<46;i++){const px=R()*W,py=R()*H*.9,r=40+R()*90,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(150,165,205,.10)');g.addColorStop(1,'rgba(150,165,205,0)');x.fillStyle=g;x.fillRect(px-r,py-r,2*r,2*r)}
+ for(let i=0;i<W*H/260;i++){const a=R()*.7+.15;x.fillStyle=`rgba(${R()<.5?'240,214,160':'220,226,240'},${a})`;x.beginPath();x.arc(R()*W,R()*H,R()*.8+.25,0,7);x.fill()}
+ for(let i=0;i<W*H/9000;i++){const px=R()*W,py=R()*H*.85,r=R()*4+2.5;x.fillStyle='rgba(238,200,120,.9)';x.beginPath();
+  x.moveTo(px,py-r);x.lineTo(px+r*.22,py-r*.22);x.lineTo(px+r,py);x.lineTo(px+r*.22,py+r*.22);x.lineTo(px,py+r);x.lineTo(px-r*.22,py+r*.22);x.lineTo(px-r,py);x.lineTo(px-r*.22,py-r*.22);x.fill()}
+}
+build();addEventListener('resize',build);
+</script><script src="live.js"></script></body></html>

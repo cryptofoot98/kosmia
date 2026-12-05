@@ -1,0 +1,16 @@
+*{-webkit-tap-highlight-color:transparent}
+.hot{position:absolute;transform:translate(-50%,-50%);cursor:pointer}
+/* one press effect everywhere: a breath of gold light */
+.burst{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(255,240,190,.95) 0,rgba(255,216,130,.6) 32%,rgba(255,206,110,0) 68%);animation:burst .62s ease-out forwards;z-index:60}
+@keyframes burst{0%{transform:scale(.3);opacity:0}22%{opacity:1}100%{transform:scale(1.2);opacity:0}}
+/* the living sky: stars that breathe, small clouds that cross the arch */
+#live{position:absolute;left:0;top:0;pointer-events:none;overflow:hidden}
+#live .tw{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 0 3px rgba(255,222,140,.95));animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15;scale:.6}50%{opacity:1;scale:1}}
+#live .cl{position:absolute;left:0;animation:drift linear infinite;opacity:.96}
+@keyframes drift{from{transform:translateX(-140px) scaleX(var(--f,1))}to{transform:translateX(var(--w)) scaleX(var(--f,1))}}
+.flame{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,228,150,.8) 0,rgba(255,206,110,.3) 38%,rgba(255,206,110,0) 68%);animation:flame 2.6s ease-in-out infinite}
+@keyframes flame{0%,100%{opacity:.55;scale:.92}30%{opacity:.95;scale:1.05}55%{opacity:.7;scale:.97}75%{opacity:1;scale:1.08}}
+@media (prefers-reduced-motion:reduce){#live .cl,#live .tw,.flame{animation:none}}
+
+html.paused *,html.paused *::before,html.paused *::after{animation-play-state:paused!important}
