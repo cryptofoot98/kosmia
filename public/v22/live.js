@@ -1,5 +1,5 @@
 (()=>{
-const PAGES=['ritual','sky','oracle','calendar','journal','cosmos'],EMB=/embed/.test(location.search),LIVEM=/[?&]live(?![a-z])/.test(location.search),scr=document.getElementById('scr');
+const PAGES=['ritual','sky','oracle','elements','journal','cosmos'],EMB=/embed/.test(location.search),LIVEM=/[?&]live(?![a-z])/.test(location.search),scr=document.getElementById('scr');
 const live=document.createElement('div');live.id='live';scr.insertBefore(live,document.getElementById('dome'));
 const TW=[[150,47,7,0],[238,43,6,1.3],[196,80,5,2.1],[128,72,5,.6],[262,58,6,2.8],[171,63,4,3.3],[222,66,4,1.8],[104,52,4,2.4],[289,50,4,.9]];
 function lay(){
@@ -16,13 +16,13 @@ scr.addEventListener('pointerdown',e=>{const el=e.target.closest(SEL)||domeAt(e)
  b.className='burst';b.style.cssText=`left:${r.left+r.width/2-o.left-d/2}px;top:${r.top+r.height/2-o.top-d/2}px;width:${d}px;height:${d}px`;scr.appendChild(b);setTimeout(()=>b.remove(),700)});
 // the menu: go to the place
 scr.addEventListener('click',e=>{const n=e.target.closest('.nv');if(!n)return;const i=[...document.querySelectorAll('.nv')].indexOf(n);if(i<0)return;
- if(LIVEM)parent.postMessage({kgo:['/','/horoscope','/tarot','/discover/calendar','/tarot/journal','/you'][i]},location.origin);else if(EMB)parent.postMessage({go:i},'*');else setTimeout(()=>location.href=PAGES[i]+'.html?day',160)});
+ if(LIVEM)parent.postMessage({kgo:['/','/horoscope','/tarot','/elements','/tarot/journal','/you'][i]},location.origin);else if(EMB)parent.postMessage({go:i},'*');else setTimeout(()=>location.href=PAGES[i]+'.html?day',160)});
 // every place leads where the same tap leads in the live app (a new tab, with ?open= so the app keeps the page and opens the same pop-up)
 const LIVE='https://kosmia-app.netlify.app',PG=((location.pathname.match(/(\w+)\.html/)||[,'index'])[1]).replace('ritual','index');
-const HOTS={oracle:['/discover/signs','/discover/dreams','/discover/connections','/discover/readings','/kassandra','/tarot/spreads'],
+const HOTS={sky:['/discover/calendar'],elements:['/elements/crystals','/elements/burn','/elements/drink','/elements/chakras'],oracle:['/discover/signs','/discover/dreams','/kassandra','/tarot/spreads'],
  calendar:['/discover/calendar?open=cal-all','/discover/calendar?open=cal-moons','/discover/calendar?open=cal-eclipses','/discover/calendar?open=cal-retro','/discover/calendar?open=cal-planets','/discover/calendar?open=cal-seasons',null],
  journal:['/tarot/write','/tarot/reflections','/tarot/gratitude','/tarot/intentions','/tarot/library'],
- cosmos:['/you/chart','/you/zodiac','/you/people','/you/cycles','/you/identity','/you/preferences']};
+ cosmos:['/settings/birth','/you/identity','/you/chart','/discover/numerology','/you/people','/settings/subscription','/you/preferences','/settings/notifications','/settings/ritual']};
 function dest(t){
  if(t.closest('#me'))return '/you';
  const h=t.closest('.hot');if(h){const l=HOTS[PG];return l?l[[...document.querySelectorAll('.hot')].indexOf(h)]:null}
@@ -40,7 +40,7 @@ scr.addEventListener('click',e=>{if(e.target.closest('.nv'))return;const d=dest(
  setTimeout(()=>{a.click();a.remove()},170)});
 // arriving and leaving: the frame stays, the place glides in from the side it lies on
 const PARTS=['hdr','mid','behind','dome','fr'];let run=[];
-addEventListener('message',e=>{const d=e.data||{};if(d.pause!=null){document.documentElement.classList.toggle('paused',!!d.pause);return}if(d.enter==null&&d.leave==null)return;run.forEach(a=>a.cancel());run=[];
+addEventListener('message',e=>{const d=e.data||{};if(d.prof){window.KPROF&&window.KPROF(d.prof);return}if(d.pause!=null){document.documentElement.classList.toggle('paused',!!d.pause);return}if(d.enter==null&&d.leave==null)return;run.forEach(a=>a.cancel());run=[];
  const dir=d.enter!=null?d.enter:d.leave,inn=d.enter!=null;
  PARTS.forEach((id,k)=>{const el=document.getElementById(id);if(!el||id==='fr')return;
   const far=`${(inn?dir:-dir)*(id==='behind'?22:38)}px 0`;

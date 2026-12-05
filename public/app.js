@@ -1,6 +1,7 @@
 (function(){
 'use strict';
 const A = window.Astronomy, K = window.KosmiaSky, N = window.KosmiaNumbers;
+let mcLightsX=null;
 const C = window.KosmiaCloud||{enabled:false,user:null,onAuth(){},onError(){},init:async()=>null};
 const $ = (s,r=document)=>r.querySelector(s);
 const esc = s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -217,13 +218,14 @@ const JPAGES=['journal','entry','insights','calendar','history','notebook','refl
 // numbers and the bonds are You; the calendar, the Moon, the planets and the library are Sky
 function navCur(){const t=tab();
  if(V.sec==='tarot')return JPAGES.includes(t)?'journal':'tarot';
- if(V.sec==='kassandra')return 'tarot';
+ if(V.sec==='kassandra')return tab()==='history'?'journal':'tarot';
+ if(V.sec==='elements')return 'elements';
  if(V.sec==='settings'||V.sec==='you')return 'you';
- if(V.sec==='discover')return DPAGES.includes(t)?'tarot':YPAGES.includes(t)?'you':CPAGES.includes(t)?'calendar':'horoscope';
+ if(V.sec==='discover')return ['numerology','connections','affinity','insights','synastry','conn-reading','resonance'].includes(t)?'you':['readings','saved'].includes(t)?'journal':DPAGES.includes(t)?'tarot':YPAGES.includes(t)?'you':'horoscope';
  return V.sec}
 // where a page's back arrow leads, when it is not the section's landing
 const PARENT={'tarot/entry':'tarot/journal','kassandra/chat':'tarot/home',
- 'discover/new-dream':'discover/dreams','discover/dream':'discover/dream-journal','discover/dream-journal':'discover/dreams','discover/connections':'tarot/home','discover/readings':'tarot/home','discover/saved':'discover/readings','tarot/reading':'tarot/spreads','discover/affinity':'discover/connections','discover/insights':'discover/connections','discover/synastry':'discover/connections','discover/people':'discover/connections','discover/person':'discover/people','discover/conn-reading':'discover/connections','discover/dream-patterns':'discover/dreams','discover/dreams':'tarot/home','discover/signs':'tarot/home','discover/numbers':'discover/signs','discover/number':'discover/numbers','discover/sync':'discover/signs','discover/sync-reading':'discover/sync','discover/patterns':'discover/signs','discover/pattern':'discover/patterns','discover/numerology':'discover/signs',
+ 'discover/new-dream':'discover/dreams','discover/dream':'discover/dream-journal','discover/dream-journal':'discover/dreams','discover/connections':'you/people','discover/readings':'tarot/library','discover/saved':'discover/readings','tarot/reading':'tarot/spreads','discover/affinity':'discover/connections','discover/insights':'discover/connections','discover/synastry':'discover/connections','discover/people':'discover/connections','discover/person':'discover/people','discover/conn-reading':'discover/connections','discover/dream-patterns':'discover/dreams','discover/dreams':'tarot/home','discover/signs':'tarot/home','discover/numbers':'discover/signs','discover/number':'discover/numbers','discover/sync':'discover/signs','discover/sync-reading':'discover/sync','discover/patterns':'discover/signs','discover/pattern':'discover/patterns','discover/numerology':'you/home',
  'discover/moon':'discover/calendar','you/chart':'you/home','you/placement':'you/chart','you/zodiac':'you/home','you/identity':'you/home','you/cycles':'you/home','you/transit':'you/cycles','you/people':'you/home','you/person':'you/people','you/person-edit':'you/people','you/preferences':'you/home','discover/event':'discover/calendar','discover/event-ritual':'discover/event','discover/saved-events':'discover/calendar','tarot/reflections':'tarot/journal','tarot/intentions':'tarot/journal','tarot/gratitude':'tarot/journal','tarot/library':'tarot/journal','tarot/write':'tarot/journal','tarot/page':'tarot/reflections','tarot/month':'tarot/journal','discover/planets':'discover/calendar','discover/events':'discover/calendar','discover/cycles':'discover/life-path','kassandra/history':'kassandra/chat'};
 function parentOf(sec,t){
  const p=PARENT[sec+'/'+t];if(p)return p.split('/');
@@ -263,13 +265,14 @@ function applyLocation(){
  if(sec==='discover'&&(!t||t==='home')){history.replaceState(history.state,'','/horoscope');V.sec='horoscope';V.tab.horoscope='overview';return}
  V.sec=sec;V.tab[sec]=SECTIONS[sec].tabs.some(x=>x[0]===t)?t:landing(sec);V.q=q;
  if(sec==='horoscope'){V.period=PERIODS.some(p=>p[0]===q.period)?q.period:'daily';V.exploreSign=SIGNS.some(s=>s.id===q.sign)?q.sign:null;V.hcat=HCATS.some(c=>c[0]===q.cat)?q.cat:'overview'}
- if(sec==='tarot'&&q.k){V.jkey=q.k;V.jxk=q.k}if(sec==='tarot'&&q.m)V.jxm=q.m;if(sec==='discover'&&q.e)V.calRef=q.e;if(sec==='you'){if(q.p){V.mcP=q.p;V.cnPid=q.p}if(q.t)V.mcT=q.t}
+ if(sec==='elements'&&q.id)V.elId=q.id;if(sec==='tarot'&&q.k){V.jkey=q.k;V.jxk=q.k}if(sec==='tarot'&&q.m)V.jxm=q.m;if(sec==='discover'&&q.e)V.calRef=q.e;if(sec==='you'){if(q.p){V.mcP=q.p;V.cnPid=q.p}if(q.t)V.mcT=q.t}
  if(sec==='discover'){if(q.id){V.dreamId=q.id;V.ssId=q.id}if(q.k)V.ssPat=q.k;if(q.id)V.cnId=q.id;if(q.p)V.cnPid=q.p;if(q.r)V.rk=q.r;if(q.month)V.cal.month=q.month;if(q.view)V.cal.view=q.view;if(q.lib)V.lib.tab=q.lib}
 }
 // the query string mirrors the page's own choices, so a forecast, an entry or a month can be shared and reopened
 function viewQuery(){
  const t=tab();
  if(V.sec==='horoscope')return t==='sign'?{sign:V.exploreSign||S.sign,period:V.period!=='daily'?V.period:'',cat:V.hcat!=='overview'?V.hcat:''}:{period:V.period!=='daily'?V.period:''};
+ if(V.sec==='elements')return t==='item'?{id:V.elId}:{};
  if(V.sec==='tarot'&&t==='entry')return {k:V.jkey};
  if(V.sec==='tarot'&&t==='page')return {k:V.jxk};
  if(V.sec==='you'&&t==='placement')return {p:V.mcP};
@@ -293,7 +296,7 @@ history.scrollRestoration='manual';
 function newReading(){const T=V.tarot;T.stage='setup';T.q='';T.picks=[];T.drawn=null;T.ai='';T.aiState='';T.savedId=null;V.tpop=null}
 function go(sec,t,opt={}){
  if(sec==='discover'&&(!t||t==='home')){sec='horoscope';t=null}
- stopAudio();V.confirmDel=false;V.edit=null;V.tpop=null;V.cpEdit=false;V.spop=null;V.sheet=null;V.wpop=false;V.spk=false;V.jsub=null;V.insPop=false;V.letter=null;jLeave();jeLeave();
+ stopAudio();V.confirmDel=false;V.ask=null;V.edit=null;V.tpop=null;V.cpEdit=false;V.spop=null;V.sheet=null;V.wpop=false;V.spk=false;V.jsub=null;V.insPop=false;V.letter=null;jLeave();jeLeave();
  history.replaceState(Object.assign({},history.state,{scroll:scrollY}),'');
  if(sec==='tarot'&&t==='reading')newReading();
  if(sec==='discover')V.ns={};
@@ -530,15 +533,28 @@ views.welcome=()=>{
   <div class="ob2-ft"><button class="ob2-ns" data-act="bdayopen">Not sure of your sign?</button></div></div>${V.bdayOpen?bdayPop():''}</div>`;
  // When Were You Born? (optional): the birthday given on the zodiac page already in place, the time and place if known,
  // and the reader's choice to keep them in their account, as on the Profile; Skip for now leads straight in
- if(st==='birth'){const b=V.birthDraft||(V.birthDraft=Object.assign({},S.birth,!S.birth.date&&V.joinBirth?{date:V.joinBirth}:{}));
-  return `<div class="ob ob3 ob3-acct ob3-birth">${C.enabled?'':iconBtn('back','data-act="obstep" data-to="sign"','Back')}
-  <div class="ob3-head"><h1>When Were<br>You Born?</h1>${obRule()}<p class="ob3-lead">${firstName()?esc(firstName())+', your':'Your'} birth chart and cycles begin with this moment.</p></div>
-  <div class="ob3-panel">${C.enabled?'':nameField()}
+ // the four screens: Welcome, When were you born?, What shall we call you? (and the account), When does your day begin?
+ if(st==='birth'){const b=V.birthDraft||(V.birthDraft=Object.assign({},S.birth));
+  return `<div class="ob ob3 ob3-acct ob3-birth">${iconBtn('back','data-act="obstep" data-to="welcome"','Back')}
+  <div class="ob3-head"><p class="ob3-step">1 of 3</p><h1>When Were<br>You Born?</h1>${obRule()}<p class="ob3-lead">Every reading begins here.</p></div>
+  <div class="ob3-panel">
   <div class="field"><label for="bd">Date of birth</label><div class="inp">${IC.cal}<input type="date" id="bd" value="${esc(b.date)}"></div></div>
-  ${b.unk?'':`<div class="field"><label for="bt">Time of birth</label><div class="inp">${IC.history}<input type="time" id="bt" value="${esc(b.time)}"></div></div>`}
+  ${b.unk?'':`<div class="field"><label for="bt">Time of birth <span class="opt">optional, for your Rising and houses</span></label><div class="inp">${IC.history}<input type="time" id="bt" value="${esc(b.time)}"></div></div>`}
   <label class="row"><input type="checkbox" id="bu" ${b.unk?'checked':''} class="cb"> I don’t know my birth time</label>${placeField('birth',b)}
   <label class="row consent"><input type="checkbox" id="bcons" ${S.birthConsent?'checked':''} class="cb"> <span>Keep them in my account so they sync across my devices. Private to me.</span></label>
-  <button class="btn" data-act="obbirth">Continue →</button><p class="auth-alt"><button type="button" class="link" data-act="obskip">Skip for now</button></p></div></div>`}
+  <button class="btn" data-act="obb2">Continue →</button></div></div>`}
+ if(st==='you'){const id=V.joinSign,z=id?sg(id):null,acct=needAcct();
+  return `<div class="ob ob3 ob3-acct ob3-you">${iconBtn('back','data-act="obstep" data-to="birth"','Back')}
+  <div class="ob3-head"><p class="ob3-step">2 of 3</p><h1>What Shall<br>We Call You?</h1>${obRule()}${z?`<p class="ob3-lead ob3-wel">Welcome, ${z.name}.</p>`:''}</div>
+  ${acct?`<form id="authForm" class="ob3-panel" novalidate>${nameField()}<p class="ob3-note">Your sky is kept safe in your own account.</p><div class="field"><label for="em">Email address</label><div class="inp">${IC.mail}<input id="em" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="${esc(S.email)}" required></div></div>
+  ${pwField('pw','Create a password','At least 8 characters','new-password')}
+  <ul class="pw-rules" id="pwRules" aria-live="polite">${pwRules('').map(([ok,t])=>`<li class="${ok?'ok':''}">${t}</li>`).join('')}</ul>
+  <p class="auth-err" id="authErr" role="alert"></p><button class="btn" id="joinBtn" type="submit">Continue →</button></form>`
+  :`<div class="ob3-panel">${nameField()}<button class="btn" data-act="obyou">Continue →</button></div>`}</div>`}
+ if(st==='dawn'){const t=(S.settings.rit&&S.settings.rit.m)||'07:00';
+  return `<div class="ob ob3 ob3-acct ob3-dawn"><div class="ob3-head"><p class="ob3-step">3 of 3</p><h1>When Do<br>You Rise?</h1>${obRule()}<p class="ob3-lead">Your Whisper will wait for you.</p></div>
+  <div class="ob3-panel"><div class="field"><label for="obm">Morning ritual</label><div class="inp">${IC.history}<input type="time" id="obm" value="${esc(t)}"></div></div>
+  <button class="btn" data-act="obdawn" data-n="1">Allow a dawn Whisper</button><p class="auth-alt"><button type="button" class="link" data-act="obdawn" data-n="0">Not now</button></p></div></div>`}
  // Create Your Account and Welcome Back: the night paintings (acct-*, wb-*: their heads at the top, their dawns at the foot,
  // the night between) and the form on night glass framed in gold, as every page of the app
  if(st==='account')return `<div class="ob ob3 ob3-acct">${iconBtn('back','data-act="obstep" data-to="sign"','Back')}
@@ -558,10 +574,9 @@ views.welcome=()=>{
  // the welcome: the Sun and the crescent over the bay at night (ob-welcome2), the name and its promise in the sky, the
  // night button glowing over the water
  return `<div class="ob ob2 ob2-wel">${ui('ob-welcome2','ob2-bg','',true)}<div class="ob2-in">
-  <div class="ob2-hd"><h1 class="ob2-logo">Kosmia</h1><p class="ob2-tag">Your cosmic guide<br>for a more aligned you</p></div>
-  <div class="ob2-ft"><p class="ob2-tags">Astrology <i>✦</i> Tarot <i>✦</i> Guidance<br>Self discovery <i>✦</i> Cosmic connection</p>
-  <button class="ob2-btn ob2-begin" data-act="obnext" data-to="intro">Begin Your Journey <span aria-hidden="true">→</span></button>
-  ${C.enabled&&!C.user?'<p class="ob2-alt">Already have an account? <button class="link" data-act="obstep" data-to="signin">Sign in</button></p>':''}</div></div></div>`;
+  <div class="ob2-hd"><h1 class="ob2-logo">Kosmia</h1><p class="ob2-tag">Your sky, your rituals,<br>your story.</p></div>
+  <div class="ob2-ft"><button class="ob2-btn ob2-begin" data-act="obnext" data-to="birth">Begin <span aria-hidden="true">→</span></button>
+  ${C.enabled&&!C.user?'<p class="ob2-alt"><button class="link" data-act="obstep" data-to="signin">I already have an account</button></p>':''}</div></div></div>`;
 };
 views.join=views.welcome;
 views.reset=()=>`<div class="ob ob-paper ob-form ob-signin">${obBg(CROWN,SUNSET)}${obRule('lone')}<h1>Choose a New Password</h1><div class="ob-fields">${pwField('npw','New password','At least 8 characters','new-password')}<button class="btn" data-act="setpw">Save password</button></div></div>`;
@@ -569,7 +584,7 @@ views.reset=()=>`<div class="ob ob-paper ob-form ob-signin">${obBg(CROWN,SUNSET)
 // a wide cartouche (Cancer, Capricorn) takes a medallion painted to its own outline; the others the round one
 const signArt=id=>`<span class="sp-plate g-${id}">${ui('plate-'+id,'sign-plate',sg(id).name)}${Kit.size('atlas/sgmw-'+id)?ui('sgmw-'+id,'sp-gmw'):glyphMed(id,'sp-gm')}</span>`;
 function obValid(){
- const em=$('#em'),pw=$('#pw'),up=V.ob==='account';
+ const em=$('#em'),pw=$('#pw'),up=V.ob==='account'||V.ob==='you';
  const okEm=!!em&&/^\S+@\S+\.\S+$/.test(em.value.trim()),p=pw?pw.value:'';
  if(!up)return {ok:okEm&&p.length>=6};
  const rules=pwRules(p),n=rules.filter(r=>r[0]).length;
@@ -579,7 +594,7 @@ function syncJoin(){
  const b=$('#joinBtn');if(!b)return;const v=obValid();
  if(v.rules){$('#pwRules').innerHTML=v.rules.map(([ok,t])=>`<li class="${ok?'ok':''}">${t}</li>`).join('');
   const err=$('#authErr');if(err&&!V.busy)err.textContent=''}
- b.disabled=!v.ok||V.busy;b.textContent=V.busy?'One moment…':V.ob==='account'?'Continue →':'Sign in →';
+ b.disabled=!v.ok||V.busy;b.textContent=V.busy?'One moment…':V.ob==='account'||V.ob==='you'?'Continue →':'Sign in →';
 }
 const authMsg=x=>{const m=(x&&x.message)||'';
  if(/invalid login/i.test(m))return 'That email and password don’t match.';
@@ -610,13 +625,13 @@ async function submitJoin(e){
  const email=$('#em').value.trim(),pw=$('#pw').value,err=$('#authErr');
  V.busy=true;syncJoin();if(err)err.textContent='';
  try{
-  if(V.ob==='account'){
+  if(V.ob==='account'||V.ob==='you'){
    const nm=$('#obn').value.trim();if(nm)S.name=nm;
    S.email=email;S.sign=V.joinSign;save();
    const r=await C.signUp(email,pw,V.joinSign);
    // with email confirmation on, the account waits for its link; otherwise the reader is signed in and asked, if they
    // wish, when they were born
-   V.busy=false;V.obHold=true;V.ob=r.session?'birth':'verify';render();
+   V.busy=false;V.obHold=true;if(V.ob==='you'){if(r.session)syncProfile();V.ob=r.session?'dawn':'verify'}else V.ob=r.session?'birth':'verify';render();
   }else{if(S.email&&S.email.toLowerCase()!==email.toLowerCase()){const js=V.joinSign;try{localStorage.removeItem('kosmia.h')}catch(x){}S=fresh();KS.msgs=[];V.joinSign=js}await C.signIn(email,pw);S.email=email;save();V.busy=false}
   // signing in: the auth listener runs pullMerge, which opens Kosmia once the profile has a sign
  }catch(x){V.busy=false;syncJoin();if(err)err.textContent=authMsg(x)}
@@ -2653,7 +2668,7 @@ async function voiceRec(target){
 function kasStopRec(cancel){if(KS.rec&&KS.rec.state!=='inactive'){KS.cancel=!!cancel;KS.rec.stop()}KS.rec=null;clearTimeout(KS.timer)}
 
 /* ---------- Your Profile (from the avatar on Home): the account, sign, birth details, notifications, display, privacy and plan ---------- */
-const delBlock=()=>V.confirmDel?`<section class="yo-del"><h3>Delete ${C.user?'your account and ':''}everything</h3><p>This permanently removes ${C.user?'your account and ':''}all you have kept: journal pages, reflections, saved cards, readings, dreams and your birth details. It cannot be undone.</p>
+const delBlock=()=>false?`<section class="yo-del"><h3>Delete ${C.user?'your account and ':''}everything</h3><p>This permanently removes ${C.user?'your account and ':''}all you have kept: journal pages, reflections, saved cards, readings, dreams and your birth details. It cannot be undone.</p>
   <div class="field"><label for="delc">Type DELETE to confirm</label><input type="text" id="delc" autocomplete="off" autocapitalize="characters"></div>
   <div class="sx-acts"><button class="btn" data-act="canceldel">Keep it all</button><button class="btn ghost" data-act="delacct">Delete</button></div></section>`
  :`<button class="skd-m sky-cal yo-dl" data-act="askdel">Delete ${C.user?'my account and ':''}everything I have kept ${IC.chev}</button>`;
@@ -2674,7 +2689,7 @@ views.you=()=>{
   ${row('data-go="discover" data-t="profile"',ui('ic-birth','sky-i'),'Birth details','',miss||'Your day, time and place of birth')}</div>`}
  else if(yc==='circle')pg=`<p class="pg-in">Read for the people you love.</p><div class="sky-l sky-list or-list jn-list yo-list">${dr('people','ex-compat','My Relationships','','The people you have kept')}${dr('affinity','ex-compat','Two signs','','How your sign flows with theirs')}${dr('resonance','ex-resonance','Two names','','The numbers in both your names')}${dr('synastry','ex-chart','Two birth charts','','Your skies side by side')}${row('data-act="spkopen"',ui('ic-someone','sky-i'),'Someone else’s sky','','Read today for another sign')}</div>`;
  else pg=`<p class="yo-acct">${!C.enabled?'Kept on this device':C.user?'Signed in as '+esc(C.user.email||''):'Not signed in · kept on this device'}</p><div class="sky-l sky-list or-list jn-list yo-list">${sr('account','profile','Name and photo',esc(S.name||'Not set'))}${sr('notifications','bell','Notifications','Your daily horoscope, Whispers and events')}${sr('display','list','Display','Text size, motion, time zone and voice')}${sr('privacy','lock','Privacy and data','Consent, download and deletion')}${sr('subscription','star','Membership','Early access · everything is open')}</div>
-  ${C.user?'<button class="btn ghost yo-out" data-act="signout">Sign out</button>':C.enabled?'<button class="btn ghost yo-out" data-act="toauth">Sign in or create an account</button>':''}`;
+  ${C.user?'<button class="btn ghost yo-out" data-act="asksignout">Sign out</button>':C.enabled?'<button class="btn ghost yo-out" data-act="toauth">Sign in or create an account</button>':''}`;
  return `<div class="land hland hnight yland skyp pg pg-you"><header class="hl-top stay sk-head"><h1 class="pg-t">${nm?esc(nm):'You'}</h1><p class="pg-s">${esc(line)}</p>${pgStrip('you')}</header>
  <div class="sk-body pg-scroll"><div class="pg-page${pgDir()}">${pg}</div></div></div>${V.spk?signPick(S.sign):''}`;
 };
@@ -2705,7 +2720,7 @@ views.settings=()=>{
  ${acc(glyphMed(s.id),'Your sign',s.name,`${signGrid('My sign',S.sign)}`)}
  ${acc(ui('ne-free','th'),'Display name',esc(S.name||'Not set'),`<div class="field"><label for="nm">Display name</label><input type="text" id="nm" value="${esc(S.name)}"></div><button class="btn sm" data-act="savename">Save</button>`)}
  ${C.user?acc(ui('t-history','th'),'Password','Change your password',`<div class="field"><label for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" minlength="8"></div><button class="btn sm" data-act="setpw">Change password</button>`):''}
- </div>${C.user?'<button class="btn ghost" data-act="signout">Sign out</button>':''}</div></div>`;
+ </div>${C.user?'<button class="btn ghost" data-act="asksignout">Sign out</button>':''}</div></div>`;
 };
 /* ----- the profile's own pages: notifications, privacy and display ----- */
 function settingsPage(t){
@@ -2714,12 +2729,12 @@ function settingsPage(t){
  if(t==='privacy')return `<div class="stack"><h1>Privacy &amp; My Data</h1>
   ${panel(`<h3>What Kosmia keeps</h3><p>Your email, chosen sign and name; your Whispers, reflections, journal, readings, bookmarks and connections; and, only if you agree, your birth details. Everything is private to your account and protected so that only you can read it.</p><p class="muted small">AI features send only what they need: the tarot cards drawn, a forecast’s sign and period, or what you type to Kassandra. While personalisation is on, a short summary of the themes you have been writing about, with a few lines in your own words, is sent each day to write your message and to help Kassandra know you. It is never shared or used for anything else.</p>`)}
   ${panel(`<h3>Consent</h3><label class="row consent"><input type="checkbox" id="p_birth" ${S.birthConsent?'checked':''} class="cb"> <span>Keep my birth details in my account</span></label><label class="row consent"><input type="checkbox" id="p_pz" ${st.personal!==false?'checked':''} class="cb"> <span>Personalise my daily message, Whisper and Kassandra from what I write in my Journal, reflections, tarot questions and dreams</span></label><label class="row consent"><input type="checkbox" id="p_kas" ${st.kPersonal?'checked':''} class="cb"> <span>Let Kassandra see my sign, chart placements and numbers when I talk with her</span></label>`)}
-  ${panel(`<h3>Your data</h3><button class="btn ghost" data-act="export">Download my data</button><button class="btn ghost" data-act="delbirth">Delete my birth details</button><div class="rule"></div><h3>Delete account</h3><p class="muted small">This permanently removes your account and everything in it. It cannot be undone.</p>${V.confirmDel?`<div class="field"><label for="delc">Type DELETE to confirm</label><input type="text" id="delc" autocomplete="off"></div><div class="row"><button class="btn danger" data-act="delacct">Delete my account</button><button class="btn ghost" data-act="canceldel">Cancel</button></div>`:`<button class="btn ghost danger-t" data-act="askdel" ${C.user?'':'disabled'}>Delete my account</button>${C.user?'':'<p class="muted small">Sign in to manage an account.</p>'}`}`)}</div>`;
+  ${panel(`<h3>Your data</h3><button class="btn ghost" data-act="export">Download my data</button><button class="btn ghost" data-act="delbirth">Delete my birth details</button><div class="rule"></div><h3>Delete account</h3><p class="muted small">This permanently removes your account and everything in it. It cannot be undone.</p>${false?`<div class="field"><label for="delc">Type DELETE to confirm</label><input type="text" id="delc" autocomplete="off"></div><div class="row"><button class="btn danger" data-act="delacct">Delete my account</button><button class="btn ghost" data-act="canceldel">Cancel</button></div>`:`<button class="btn ghost danger-t" data-act="askdel" ${C.user?'':'disabled'}>Delete my account</button>${C.user?'':'<p class="muted small">Sign in to manage an account.</p>'}`}`)}</div>`;
  if(t==='display')return `<div class="stack"><h1>Display &amp; Accessibility</h1>${panel(`<label class="row"><input type="checkbox" id="d_rm" ${st.reduce?'checked':''} class="cb"> Reduce motion</label><label class="row"><input type="checkbox" id="d_lg" ${st.large?'checked':''} class="cb"> Larger text</label><label class="row"><input type="checkbox" id="d_hp" ${st.haptics!==false?'checked':''} class="cb"> Soft haptics (a light tap as you move)</label><p class="muted small">Kosmia also follows your device’s reduced-motion setting.</p>`)}${panel(`<h3>Time zone</h3><div class="field"><label for="d_tz">Days, weeks and events use</label><select id="d_tz"><option value="">This device (${esc(DEVICE_TZ)})</option>${(Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):[]).map(z=>`<option ${st.tz===z?'selected':''}>${z}</option>`).join('')}</select></div>`)}${panel(`<h3>Kassandra</h3><label class="row"><input type="checkbox" id="d_vo" ${st.voiceOut?'checked':''} class="cb"> Read Kassandra’s replies aloud</label>`)}</div>`;
  const acct=!C.enabled?'<h3>Local mode</h3><p class="muted">Accounts and sync are not configured for this build, so everything stays in this browser.</p>'
   :C.user?`<h3>Signed in</h3><p class="muted">${esc(C.user.email||'')} · synced across your devices.</p>`
   :`<h3>Not signed in</h3><p class="muted">Create an account or sign in to keep your universe in sync across devices.</p><button class="btn" data-act="toauth">Sign in or create an account</button>`;
- return `<div class="stack"><h1>Account</h1>${panel(acct)}${panel(`<h3>My sign</h3>${signGrid('My sign',S.sign)}<div class="field"><label for="nm">Display name</label><input type="text" id="nm" value="${esc(S.name)}"></div><button class="btn" data-act="savename">Save</button>`)}${C.user?panel(`<h3>Password</h3><div class="field"><label for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" minlength="6"></div><button class="btn ghost" data-act="setpw">Change password</button>`):''}${panel(`<button class="btn ghost" data-act="signout">Sign out${C.user?'':' and clear this device'}</button>`)}</div>`;
+ return `<div class="stack"><h1>Account</h1>${panel(acct)}${panel(`<h3>My sign</h3>${signGrid('My sign',S.sign)}<div class="field"><label for="nm">Display name</label><input type="text" id="nm" value="${esc(S.name)}"></div><button class="btn" data-act="savename">Save</button>`)}${C.user?panel(`<h3>Password</h3><div class="field"><label for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" minlength="6"></div><button class="btn ghost" data-act="setpw">Change password</button>`):''}${panel(`<button class="btn ghost" data-act="asksignout">Sign out${C.user?'':' and clear this device'}</button>`)}</div>`;
 }
 /* ---------- render + events ---------- */
 const onboarding=()=>['welcome','join','reset'].includes(V.sec);
@@ -2763,6 +2778,12 @@ function welcomeView(){
   <div class="wl-foot"><div class="wl-dots">${[0,1,2].map(x=>`<i class="${x===i?'on':''}"></i>`).join('')}</div>
   <div class="wl-acts">${i<2?'<button class="btn ghost" data-act="wlskip">Skip</button>':''}<button class="btn" data-act="wlnext">${i<2?'Next':'Begin'}</button></div></div></div></div>`;
 }
+/* ---------- leaving gently: one question in the app's own voice, Yes or No, nothing to hold anyone back ---------- */
+const ASK={del:['Return everything to the stars?','Your details, journal and readings are erased from this phone and from Kosmia, and cannot be brought back.','Yes, delete'],
+ out:['Leave for now?','Everything waits here for your return.','Yes, sign out'],
+ birth:['Release your birth details?','Your birth date, time and place are erased from this phone and your account. Readings will speak to your Sun sign alone.','Yes, release'],
+ cancel:['Shall this door close?','Your membership ends on the last day you paid for. Your journal and readings stay with you.','Yes, cancel']};
+const askPop=()=>{const q=ASK[V.ask];if(!q)return '';return `<div class="kask" role="alertdialog" aria-modal="true" aria-labelledby="kaskt" aria-describedby="kaskd"><div class="kask-card"><p class="kask-star" aria-hidden="true">✦</p><h2 id="kaskt">${q[0]}</h2><p id="kaskd">${q[1]}</p><div class="kask-acts"><button class="kask-yes" data-act="askyes">${q[2]}</button><button class="kask-no" data-act="askno" autofocus>No, stay</button></div></div></div>`};
 let ritAfter=()=>{};
 function render(){
  const ritY=(document.getElementById('rth')||{}).scrollTop||0;
@@ -2772,7 +2793,7 @@ function render(){
  // the notebook stays where it was on the screen while its pages turn (swapping the page in would scroll to the top)
  const keep=sec==='tarot'&&tab()==='notebook'?scrollY:null,y=scrollY,sc=scrollsOf(app);
  const mst=(app.querySelector('.mn-scroll')||{}).scrollTop||0;
- app.innerHTML=html+(V.share?sharePop():'')+welcomeView();V.prevSec=sec;
+ app.innerHTML=html+(V.share?sharePop():'')+(V.ask?askPop():'')+welcomeView();V.prevSec=sec;
  const scr=screenOf(app);
  render.keepMs=scr===render.scr?mst:0;
  if(scr===render.scr){window.scrollTo(0,y);app.querySelectorAll(SCROLLS).forEach((e,i)=>{const s=sc[i];if(s&&s[0]===e.className){e.scrollLeft=s[1];e.scrollTop=s[2]}})}
@@ -3085,6 +3106,12 @@ document.addEventListener('click',e=>{
  if(a==='enter')return enterApp();
  if(a==='bdayopen'||a==='bdayclose'){V.bdayOpen=a==='bdayopen';return render()}
  if(a==='obbirth'||a==='obskip')return obBirth(a==='obbirth');
+ if(a==='obb2'){readBirth();const b=V.birthDraft;if(!b.date)return toast('Add your date of birth to begin');
+  S.birth=Object.assign({},b,{time:b.unk?'':b.time});delete S.birth.name;S.birthConsent=$('#bcons').checked;V.joinSign=signFromDate(b.date);save();V.ob='you';render();return window.scrollTo(0,0)}
+ if(a==='obyou'){const n=$('#obn');if(n&&n.value.trim())S.name=n.value.trim();S.sign=V.joinSign;save();V.obHold=true;V.ob='dawn';render();return window.scrollTo(0,0)}
+ if(a==='obdawn'){const m=$('#obm');S.settings.rit=Object.assign({},S.settings.rit||{},{m:(m&&m.value)||'07:00'});
+  if(t.dataset.n==='1'){S.notif=Object.assign({},S.notif,{on:true,whisper:true,time:S.settings.rit.m});try{window.Notification&&Notification.permission==='default'&&Notification.requestPermission()}catch(x){}}
+  if(!S.sign)S.sign=V.joinSign;S.welcomed=true;V.birthDraft=null;save();syncProfile();return enterApp()}
  if(a==='pweye'){const i=$('#'+t.dataset.for);if(i){i.type=i.type==='password'?'text':'password';t.setAttribute('aria-label',i.type==='password'?'Show password':'Hide password')}return}
  if(a==='resend'){if(C.resend)C.resend(S.email).then(()=>toast('A new link is on its way.'),x=>toast(authMsg(x)));return}
  // Kassandra
@@ -3223,14 +3250,20 @@ document.addEventListener('click',e=>{
  if(a==='savenames'){S.fullName=$('#fn').value.trim();const an=$('#an'),ym=$('#ym');if(an)S.altName=an.value.trim();if(ym)S.settings.yMode=ym.value;save();syncProfile();if(!N.clean(S.fullName))toast('Enter your full name');return render()}
  // profile and account
  if(a==='savename'){S.name=$('#nm').value.trim();save();syncProfile();toast('Saved');return render()}
- if(a==='signout'){Promise.resolve(C.user&&C.signOut()).catch(()=>{});V.auth='in';V.ob='welcome';V.sec='welcome';history.replaceState(null,'','/');render();window.scrollTo(0,0);return toast('Signed out. Everything you have kept will be here when you return.')}
+ if(a==='signout')return doSignOut();
+ function doSignOut(){Promise.resolve(C.user&&C.signOut()).catch(()=>{});V.auth='in';V.ob='welcome';V.sec='welcome';history.replaceState(null,'','/');render();window.scrollTo(0,0);return toast('Signed out. Everything you have kept will be here when you return.')}
  if(a==='export')return exportData();
- if(a==='delbirth'){if(!confirm('Delete your birth details from this device and your account?'))return;S.birth=fresh().birth;S.birthConsent=false;V.birthDraft=null;save();syncProfile();toast('Birth details deleted');return render()}
- if(a==='askdel'){V.confirmDel=true;return render()}
+ if(a==='delbirth'){V.ask='birth';return render()}
+ function delBirth(){S.birth=fresh().birth;S.birthConsent=false;V.birthDraft=null;save();syncProfile();toast('Your birth details are released');return render()}
+ if(a==='askdel'){V.ask='del';return render()}
+ if(a==='asksignout'){V.ask='out';return render()}
+ if(a==='askno'){V.ask=null;return render()}
+ if(a==='askyes'){const k=V.ask;V.ask=null;if(k==='out')return doSignOut();if(k==='birth')return delBirth();if(k==='del')return delAll(t)}
  if(a==='canceldel'){V.confirmDel=false;return render()}
- if(a==='delacct'){if(($('#delc').value||'').trim().toUpperCase()!=='DELETE')return toast('Type DELETE to confirm');t.disabled=true;
-  if(!C.user){V.confirmDel=false;signOutLocal();return toast('Everything has been deleted from this device')}
-  C.deleteAccount().then(()=>{V.confirmDel=false;signOutLocal();toast('Your account has been deleted')},x=>{t.disabled=false;toast(/function|does not exist|schema/i.test(x.message||'')?'Account deletion is not available yet. Please try again later.':(x.message||'Could not delete the account'))});return}
+ if(a==='delacct')return delAll(t);
+ function delAll(t){
+  if(!C.user){V.confirmDel=false;signOutLocal();return toast('Everything has returned to the stars')}
+  C.deleteAccount().then(()=>{V.confirmDel=false;signOutLocal();toast('Everything has returned to the stars')},x=>{toast(/function|does not exist|schema/i.test(x.message||'')?'Account deletion is not available yet. Please try again later.':(x.message||'Could not delete the account'))});return}
  if(a==='toauth'){V.joinSign=S.sign;V.ob=S.email?'signin':'account';V.sec='welcome';render();return window.scrollTo(0,0)}
  if(a==='forgot'){const em=$('#em'),email=em?em.value.trim():'';
   if(!/^\S+@\S+\.\S+$/.test(email)){toast('Enter your email first');if(em)em.focus();return}
@@ -3399,6 +3432,57 @@ function reflectPop(){
   <button class="rit-hot" data-ract="skip" aria-label="Not tonight" ${uq(180,1370,152,48)} style="border-radius:24px"></button>`,'',rbar('data-ract="share" data-k="reflect"'));
 }
 const POPS=[horoPop,whisperPop,intentPop,unwindPop,reflectPop];
+/* ---------- the pop-ups on the Whisper's parchment (in the places' colour): each with its painted medallion, its words in
+   ink. Short ones hug their words, so the place stays in view above them ---------- */
+const PQA='/v22/a/';
+const pq=(id,label,art,title,sub,body,bar='')=>`<section class="rt pq" id="${id}" aria-label="${label}"><i class="mo-grip" aria-hidden="true"></i><div class="pq-sc">${art}<h2 class="pq-t">${title}</h2>${sub?`<p class="pq-s">${sub}</p>`:''}${body}</div>${bar}</section>`;
+const pqArt=(f,cls='')=>`<img class="pq-art${cls?' '+cls:''}" src="${PQA}${f}.webp" alt="">`;
+const pqBtn=(label,attr)=>`<button class="pq-btn" ${attr}>${label}</button>`;
+const pqCard=(h,body,cls='')=>`<div class="pq-card${cls?' '+cls:''}">${h?`<h3>${h}</h3>`:''}${body}</div>`;
+function pqFit(){document.querySelectorAll('#app .rt.pq').forEach(t=>{const sc=t.querySelector('.pq-sc');if(!sc)return;const r0=sc.getBoundingClientRect();let bot=0;
+ for(const c of sc.children){const r=c.getBoundingClientRect();if(r.height)bot=Math.max(bot,r.bottom)}
+ const need=bot-r0.top+sc.scrollTop+(r0.top-t.getBoundingClientRect().top)+44;
+ t.style.setProperty('--pqt',Math.round(Math.max(shTop(),Math.min(innerHeight-need,innerHeight*.4)))+'px')})}
+POPS[0]=function(){
+ const sign=sg(S.sign),h=horoscope(sign.id,'overview','daily'),fold=(c,t)=>{const x=horoscope(sign.id,c,'daily');
+  return `<button class="pq-fold" data-ract="fold"><h3>${t}<i aria-hidden="true"></i></h3><div class="more"><p>${esc(x.body)}</p></div></button>`};
+ const ch=myChart&&myChart(),pl=[];
+ if(ch){const p=n=>ch.pl.find(x=>x.n===n);const sun=p('Sun'),mo=p('Moon');
+  if(sun)pl.push(['Sun',sIdx(sun.sign)]);if(mo&&!ch.moonRange)pl.push(['Moon',sIdx(mo.sign)]);
+  if(ch.ang&&S.birth&&!S.birth.unk)pl.push(['Rising',sIdx(Math.floor(ch.ang.asc/30))])}
+ const plh=pl.length>1?pl.map(([n,x])=>`${n} in ${x.name}`).join(' · '):esc(sign.dates||'');
+ return pq('pqh',`Horoscope, your reading for today. ${sign.name}.`,pqArt('m1'),'Horoscope','Your Reading for Today',
+  `<div class="pq-who"><img src="${PQA}z-${sign.id}.webp" alt=""><div><b>${sign.name}</b><span>${plh}</span></div></div>
+  ${pqCard(esc(h.focus||'Today’s Guidance'),`<p>${esc(h.body)}</p>`)}
+  ${fold('love','Love &amp; Relationships')}${fold('career','Career &amp; Purpose')}${fold('health','Wellbeing')}
+  ${pqBtn('Carry This Wisdom','data-ract="done" data-i="0"')}`,rbar(`data-act="sharecard" data-k="horo" data-s="${sign.id}" data-cat="overview"`));
+};
+POPS[2]=function(){
+ const cur=(S.carry||{})[dkey()]||'';
+ return pq('pqi','Intention. Set your intention for the day.',pqArt('m3'),'Intention','Set Your Intention for the Day',
+  `<p class="pq-p">Choose what you wish to focus on, invite or embody today.</p>
+  <textarea id="riin" class="pq-in" maxlength="60" rows="2" placeholder="Write your intention..." aria-label="Write your intention">${esc(cur)}</textarea>
+  <div class="pq-chips">${CHIPS.map(([v])=>`<button class="pq-chip${v===cur?' on':''}" data-ract="chip" data-v="${v}"><img src="${R}ci-${v.toLowerCase()}.webp" alt=""><span>${v}</span></button>`).join('')}</div>
+  ${pqBtn('Set My Intention','data-ract="done" data-i="2" id="riset"')}`,rbar('data-ract="share" data-k="intent"'));
+};
+POPS[3]=function(){
+ const w=intentWords(),pill=!w?'This morning was yours, however it went.':w.short?`This morning you invited ${esc(w.q)}.`:'This morning you set an intention.',
+  q=!w?'Did today treat you gently?':w.short?`Did ${esc(w.q)} find you today?`:'Did your intention find you today?',a=(S.unwind||{})[dkey()];
+ return pq('pqu','A moment to unwind. You have done enough for today.',pqArt('m4','lg'),'A Moment to Unwind','You have done enough for today.',
+  `<div class="pq-pill">${pill}</div><p class="pq-q">${q}</p>
+  <div class="pq-picks">${[['Yes','fullmoon'],['Partly','moon'],['Not yet','o2-moon']].map(([v,im])=>`<button class="pq-pick${a===v?' on':''}" data-ract="pick" data-v="${v}"><img src="${PQA}${im}.webp" alt=""><span>${v}</span></button>`).join('')}</div>
+  <p class="pq-k">Optional</p>
+  ${pqBtn('Continue to Reflection','data-ract="done" data-i="3"')}`,rbar('data-ract="share" data-k="unwind"'));
+};
+POPS[4]=function(){
+ const cur=S.notes[dkey()]||'';
+ return pq('pqq','Your daily reflection. How did today make you feel?',pqArt('m5','lg'),'Your Daily Reflection','How did today make you feel?',
+  `<textarea id="rqin" class="pq-in tall" maxlength="600" placeholder="Write your thoughts here..." aria-label="How did today make you feel?">${esc(cur)}</textarea>
+  <div class="pq-chips q">${QS.map(([v])=>`<button class="pq-chip" data-ract="q" data-v="${v}"><span>${v}</span></button>`).join('')}</div>
+  <p class="pq-n">A gratitude reflection will also be saved to Journal, My Gratitude.</p>
+  ${pqBtn('Save Reflection','data-ract="done" data-i="4"')}<button class="pq-lk" data-ract="skip">Not tonight</button>`,rbar('data-ract="share" data-k="reflect"'));
+};
+TILES[0]='pqh';TILES[2]='pqi';TILES[3]='pqu';TILES[4]='pqq';
 
 // the menu of the five places: painted icons on a glowing golden arc, laid straight over each painting
 const KN=[['home','Ritual','ritual'],['horoscope','Sky','sky'],['tarot','Oracle','oracle'],['calendar','Calendar','calendar'],['journal','Journal','journal']];
@@ -3451,6 +3535,7 @@ function fit(){
    st.setProperty('--cl',(592-w)/2+'px');st.setProperty('--ct',250+Math.max(0,(ah-h)/2)+'px');st.setProperty('--cwd',w+'px');st.setProperty('--chd',h+'px');
    st.setProperty('--bl',(592-bw)/2+'px');st.setProperty('--bt',330+Math.max(0,(bb-330-bh)/2)+'px');st.setProperty('--bw',bw+'px');st.setProperty('--bh',bh+'px');
    t.dataset.cw=w;t.dataset.ch=h}}
+ pqFit();
  const msg=document.getElementById('rwmsg');if(msg){
   // measured against the card as it is once turned, so the words keep one size through the turn
   const tw=document.getElementById('rtw'),cw=+tw.dataset.cw||504,ch=+tw.dataset.ch||775,k=cw/504;
@@ -3497,9 +3582,9 @@ function act(t,e){
  if(a==='time'){V.ritEve=!isEve();V.rp=null;return render()}
  if(a==='flip')return flip();
  if(a==='fold')return t.classList.toggle('open');
- if(a==='chip'){document.querySelectorAll('#rti .rchip').forEach(x=>x.classList.toggle('on',x===t));document.getElementById('riin').value=t.dataset.v;return}
- if(a==='pick'){const on=!t.classList.contains('on');document.querySelectorAll('#rtu .rpick').forEach(x=>x.classList.toggle('on',x===t&&on));S.unwind=S.unwind||{};if(on)S.unwind[k]=t.dataset.v;else delete S.unwind[k];save();return}
- if(a==='q'){document.querySelectorAll('#rtq .rchip').forEach(x=>x.classList.toggle('on',x===t));const q=document.getElementById('rqin');q.placeholder=t.dataset.v;V.ritQ=t.dataset.v;q.focus();return}
+ if(a==='chip'){document.querySelectorAll('#rov .pq-chip').forEach(x=>x.classList.toggle('on',x===t));document.getElementById('riin').value=t.dataset.v;return}
+ if(a==='pick'){const on=!t.classList.contains('on');document.querySelectorAll('#rov .pq-pick').forEach(x=>x.classList.toggle('on',x===t&&on));S.unwind=S.unwind||{};if(on)S.unwind[k]=t.dataset.v;else delete S.unwind[k];save();return}
+ if(a==='q'){document.querySelectorAll('#rov .pq-chip').forEach(x=>x.classList.toggle('on',x===t));const q=document.getElementById('rqin');q.placeholder=t.dataset.v;V.ritQ=t.dataset.v;q.focus();return}
  if(a==='share'){const w=t.dataset.k,val=id=>((document.getElementById(id)||{}).value||'').trim();let txt='';
   if(w==='intent'){const v=val('riin');txt=v?`My intention for today: “${v}”. Set in my daily ritual with Kosmia ✦`:'Setting my intention for the day with Kosmia ✦'}
   if(w==='unwind')txt='You have done enough for today. A moment to unwind with Kosmia ✦';
@@ -3535,7 +3620,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',fit);
 // after every render the scales and the Whisper's words are fitted again; a re-render while a pop-up is open keeps it
 // still and keeps the manuscript where the reader was
-ritAfter=(y)=>{if(document.querySelector('.or0'))fit();if(V.sec==='home'){fit();const h=document.getElementById('rth');if(h&&y)h.scrollTop=y}else{V.rp=null;if(document.querySelector('.sky0')){fit();const t=document.querySelector('#rov .rt');if(t){t.classList.add('on');spFit();(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit();spFit()});if(V.skpIn)t.classList.add('in');else requestAnimationFrame(()=>requestAnimationFrame(()=>{t.classList.add('in');V.skpIn=true}))}}else V.skp=null}};
+ritAfter=(y)=>{if(document.querySelector('.or0'))fit();if(V.sec==='home'){fit();const h=document.querySelector('#rov .pq-sc');if(h&&y)h.scrollTop=y}else{V.rp=null;if(document.querySelector('.sky0')){fit();const t=document.querySelector('#rov .rt');if(t){t.classList.add('on');spFit();(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit();spFit()});if(V.skpIn)t.classList.add('in');else requestAnimationFrame(()=>requestAnimationFrame(()=>{t.classList.add('in');V.skpIn=true}))}}else V.skp=null}};
 views.home=view;
 // Sky: the painting of the heavens held between two hands, the reader's own sign at its heart. The Sun opens today's
 // Sun, the Moon the Moon of the day, each planet where the planets are now, and the sign the full horoscope
@@ -3755,8 +3840,7 @@ function ssHome(){
  return nightSub(`<div class="sub">${hdr('Signs &amp; Synchronicities',{sub:'Discover the meaning woven into everyday life.'})}
  <p class="ss-lead">Sometimes, the smallest things invite us to look a little deeper.</p>
  ${ssHead('What have you noticed?')}<div class="ss-pair">${ssTile('11','Sacred Numbers','Explore the numbers you keep seeing.','data-go="discover" data-t="numbers"')}${ssTile('✧','Synchronicities','Explore meaningful coincidences.','data-go="discover" data-t="sync"')}</div>
- <div class="ss-pair ss-two"><div>${ssHead('What keeps returning?')}${ssTile('⁂','Patterns','Discover what keeps returning.','data-go="discover" data-t="patterns"')}</div>
- <div>${ssHead('What lies within?')}${ssTile('9','Numerology','Discover the numbers within you.','data-go="discover" data-t="numerology"')}</div></div></div>`,'dj ss ssh');
+ ${ssHead('What keeps returning?')}<div class="ss-pair ss-one">${ssTile('⁂','Patterns','Discover what keeps returning.','data-go="discover" data-t="patterns"')}</div></div>`,'dj ss ssh');
 }
 function ssNumbersView(){
  const F=ssN();
@@ -5194,6 +5278,7 @@ function mcLights(){
  const c=myChart(),sun=c?mcSign(c,'Sun'):sg(S.sign),moon=c?mcSign(c,'Moon'):null,asc=mcAsc(c);
  return [['Sun','Your essence',sun,'sun'],['Moon','Your inner world',moon,c&&c.moonRange?'uncertain':'moon'],['Rising','Your outward presence',asc,'rising']];
 }
+mcLightsX=mcLights;
 function mcHome(){
  const nm=firstName()||S.name||'',L=mcLights(),miss=!hasBirthDate()||!mcAsc(myChart());
  return mcPage(`${hdr('My Cosmos',{back:false,sub:'Discover the universe within you.',right:'<button class="ibtn mc-x" data-mc="close" aria-label="Close My Cosmos">×</button>'})}
@@ -5386,8 +5471,8 @@ const mcPrivacyExtra=()=>{const st=S.settings,others=cnPeople().filter(p=>p.date
  if(t==='profile'){const h=vd();return h.replace(/(<\/div>)\s*$/,`${mbox(`<h3>Birth time certainty</h3><div class="field"><label for="b_cert" class="sr-only">How certain is your birth time?</label><select id="b_cert"><option value="exact" ${(S.birth.cert||'exact')==='exact'?'selected':''}>Exact, from a record</option><option value="approx" ${S.birth.cert==='approx'?'selected':''}>Approximate</option><option value="unknown" ${S.birth.cert==='unknown'?'selected':''}>Unknown</option></select></div><p class="muted small">Changing your birth details recalculates your chart, Three Lights, Cosmic Identity, Cosmic Cycles and Life Path. Readings you have already saved keep the details they were made with.</p>`)}$1`)}
  return vd()}}
 // the medallion opens My Cosmos over the place the reader was in; closing returns to that very scroll
-{const g0=go;go=(sec,t,o)=>{try{const inn=[...document.querySelectorAll('.mn-scroll,.pg-scroll,#rth,.sk-body')].map(e=>e.scrollTop);if(inn.some(Boolean))history.replaceState(Object.assign({},history.state,{inner:inn}),'')}catch(e){}return g0(sec,t,o)}}
-addEventListener('popstate',e=>{const inn=e.state&&e.state.inner;if(!inn)return;const put=()=>[...document.querySelectorAll('.mn-scroll,.pg-scroll,#rth,.sk-body')].forEach((el,i)=>{if(inn[i])el.scrollTop=inn[i]});requestAnimationFrame(()=>{put();setTimeout(put,120)})});
+{const g0=go;go=(sec,t,o)=>{try{const inn=[...document.querySelectorAll('.mn-scroll,.pg-scroll,#rov .pq-sc,.sk-body')].map(e=>e.scrollTop);if(inn.some(Boolean))history.replaceState(Object.assign({},history.state,{inner:inn}),'')}catch(e){}return g0(sec,t,o)}}
+addEventListener('popstate',e=>{const inn=e.state&&e.state.inner;if(!inn)return;const put=()=>[...document.querySelectorAll('.mn-scroll,.pg-scroll,#rov .pq-sc,.sk-body')].forEach((el,i)=>{if(inn[i])el.scrollTop=inn[i]});requestAnimationFrame(()=>{put();setTimeout(put,120)})});
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-mc]');if(!t)return;const a=t.dataset.mc,v=t.dataset.v;
  if(a==='close'){if(((history.state&&history.state.d)||0)>0)return history.back();return go('home')}
@@ -5690,10 +5775,58 @@ function sgLay(t,hr){
  t.style.setProperty('--img','none');
  return {ch:th,th};
 }
+/* ---------- the Sky's pages on the same parchment: the Moon, the Sun, each planet and the sign's horoscope ---------- */
+const pqX='<button class="pq-x" data-skx aria-label="Back to the Sky"></button>';
+const pqFacts=l=>`<div class="pq-facts">${l.filter(Boolean).map(([k,b,t])=>`<div>${k?`<i>${k}</i>`:''}<b>${b}</b>${t?`<span>${t}</span>`:''}</div>`).join('')}</div>`;
+const pqFour=(a,b,list,rit)=>pqCard('What’s Happening?',`<p>${a}</p>`)+pqCard('What It Means for You',`<p>${b}</p>`)+pqCard('What to Do',`<ul>${list.map(x=>`<li>${x}</li>`).join('')}</ul>`)+pqCard('Optional Ritual',`<p><b>${rit[0]}.</b> ${rit[1]}</p>`,'rtl');
+const pqFlow=k=>{const l=skFlowItems(k).filter(Boolean);return (l.length?`<nav class="pq-flow" aria-label="Continue">${l.map(([t,a])=>`<button ${a}>${t}</button>`).join('')}</nav>`:'')+PQCAL};
+const PQCAL=`<button class="pq-cal" data-go="discover" data-t="calendar">View Cosmic Calendar ›</button>`;
+const pqSign=si=>`<img class="pq-g" src="${PQA}z-${si.id}.webp" alt="">`;
+moonPop=function(){
+ const now=new Date(),m=K.moon(now),si=sIdx(m.sign),r=skyRel(m.sign),ph=MPH[m.name];
+ const nx=(K.lunarPhases(now,new Date(+now+40*DAY))||[]).find(e=>e.date>now&&!(m.name.startsWith(e.name.replace(' Moon','').split(' ')[0])&&m.name.includes(e.name.split(' ')[0])&&+e.date-now<4*DAY)),nn=nx?nx.name.replace(' Moon','').replace('New','New Moon').replace('Full','Full Moon'):'';
+ const nd=nx?nx.date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:TZ()}):'';
+ const k=m.ill,rx=Math.abs(1-2*k)*50,flip=(!m.waxing)!==SOUTH();
+ const shade=k>.97?'':`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="pqb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.4"/></filter></defs><path filter="url(#pqb)" transform="${flip?'translate(100 0) scale(-1 1)':''}" d="M50 0A50 50 0 0 0 50 100A${rx} 50 0 0 ${k<.5?0:1} 50 0Z" fill="rgba(64,40,16,.8)"/></svg>`;
+ return pq('pqm',`The Moon. ${m.name} in ${si.name}.`,`<div class="pq-moon"><img src="${PQA}fullmoon.webp" alt="">${shade}</div>`,'The Moon','Emotions · Needs · Rhythms',
+  `${pqFacts([['Current phase',m.name,`${Math.round(k*100)}% illuminated`],['Moon sign',`In ${si.name}`,MSG[si.id][0]],nn&&['Next phase',nn,nd]])}
+  ${pqFour(ph[0],`In ${si.name}, ${MSG[si.id][1]}. For you it falls ${REL_IN[r.rel]}, so your feelings gather around ${areaShort(r.area)}.`,ph[1],[ph[2],ph[3]])}${pqFlow('moon')}`,pqX);
+};
+sunPop=function(){
+ const now=new Date(),si=sIdx(K.signIdx(K.positions(now)[0].lon)),r=skyRel(SIGNS.indexOf(si)),me=sg(S.sign),x=SSG[si.id],rt=SRIT[si.el];
+ const seas=SEAS[(SIGNS.indexOf(si)+(SOUTH()?6:0))%12];
+ return pq('pqs',`The Sun in ${si.name}.`,pqArt('p-sun','lg'),'The Sun','Identity · Vitality · The Season',
+  `${pqFacts([['Current sign',si.name,si.dates],['The season',seas,x[0]]])}
+  ${pqFour(x[1],`For ${me.name}, the Sun is ${REL_IN[r.rel]}, lighting ${areaShort(r.area)}. For all signs, ${x[2]}`,x[3],rt)}${pqFlow('sun')}`,pqX);
+};
+planetPop=function(P){
+ if(!PLK[P])P='Jupiter';
+ const now=new Date(),k=P.toLowerCase(),sI=K.signIdx(K.lon(P,now)),si=sIdx(sI),r=skyRel(sI),me=sg(S.sign);
+ const rx=(K.retrogrades(now,new Date(+now+400*DAY))||[]).find(w=>w.planet===P&&(!w.start||w.start<=now)&&(!w.end||w.end>=now));
+ const [a,b]=plStay(P,now),sameY=a.getFullYear()===b.getFullYear();
+ const happen=`${P} is in ${si.name}, ${PLV[P]} ${SFL[si.id]}.${rx?` It is retrograde now, turning inward: a time to review rather than push.`:''}`;
+ const mean=`For ${me.name}, ${P} is ${REL_IN[r.rel]}, touching ${areaShort(r.area)}. ${PLM[P]}${RULER[S.sign]===P?` As your ruling planet, you feel it more than most.`:''}`;
+ const todo=rx?[PRX[P],...PLD[P].slice(1)]:PLD[P],title=s=>s.charAt(0)+s.slice(1).toLowerCase();
+ return pq('pqp',`${P} in ${si.name}.`,pqArt('p-'+k,'lg'+(k==='saturn'?' wide':'')),P,PLK[P].map(title).join(' · '),
+  `${pqFacts([['Current sign',si.name,`${fdate(a,!sameY)} – ${fdate(b,true)}`],['Motion',rx?'Retrograde':'Direct',rx?(rx.end?`Until ${fdate(rx.end,true)}`:'Retrograde now'):'Not retrograde']])}
+  ${pqFour(happen,mean,todo,PLR[P])}${pqFlow('pl:'+P)}`,pqX);
+};
+signPop=function(){
+ const id=V.exploreSign||S.sign,sn=sg(id),per=SGP.find(x=>x[0]===V.period)||SGP[0],pi=SGP.indexOf(per);
+ const ov=horoscope(id,'overview',per[0]);
+ const k5=x=>x.toLowerCase().replace(/[^a-z ]/g,'').split(' ').slice(0,5).join(' '),seen=new Set((String(ov.body||'').match(/[^.!?]+[.!?]+/g)||[]).map(x=>k5(x.trim())));
+ const rows=SGA.map(([c,ic,l])=>{const all=(String(horoscope(id,c,per[0]).body||'').replace(/\s+/g,' ').match(/[^.!?]+[.!?]+/g)||[]).map(x=>x.trim());
+  let pick=all.filter(x=>!seen.has(k5(x))).slice(0,2);if(!pick.length)pick=all.slice(0,2);pick.forEach(x=>seen.add(k5(x)));
+  return pqCard(l,`<p>${esc(pick.join(' '))}</p>`)}).join('');
+ return pq('pqg',`${sn.name}, ${per[2]}.`,pqArt('z-'+id,'glyph'),sn.name,esc(sn.dates||''),
+  `<button class="pq-lk" data-sga="pick">Read another sign</button>
+  <div class="pq-tabs" role="tablist">${SGP.map(([k,l],i)=>`<button role="tab" data-sgp="${k}" aria-selected="${i===pi}"${i===pi?' class="on"':''}>${l}</button>`).join('')}</div>
+  ${pqCard(per[2],`<p>${esc(ov.body)}</p>`)}${rows}${sgFlow().replace('class="sg-fl"','class="pq-flow"')}${PQCAL}`,pqX);
+};
 document.addEventListener('click',e=>{
  if(V.sec!=='horoscope'||V.skp!=='sign')return;
  const z=e.target.closest('.spk [data-act=tohoroscope]');if(z){e.stopImmediatePropagation();e.preventDefault();V.exploreSign=z.dataset.sign===S.sign?null:z.dataset.sign;V.spk=false;V.skpIn=true;return render()}
- const p=e.target.closest('[data-sgp]');if(p){e.stopImmediatePropagation();V.period=p.dataset.sgp;V.skpIn=true;const y=(document.querySelector('#rsg .rsc')||{}).scrollTop;render();const r=document.querySelector('#rsg .rsc');if(r&&y)r.scrollTop=y;return}
+ const p=e.target.closest('[data-sgp]');if(p){e.stopImmediatePropagation();V.period=p.dataset.sgp;V.skpIn=true;const y=(document.querySelector('#rov .pq-sc')||{}).scrollTop;render();const r=document.querySelector('#rov .pq-sc');if(r&&y)r.scrollTop=y;return}
  if(e.target.closest('[data-sga=pick]')){e.stopImmediatePropagation();V.spk=true;return render()}
 },true);
 // each line of words is fitted to its place in the painting
@@ -5918,7 +6051,7 @@ function sgName(){
   <button class="sg-lk" data-act="nsearch" data-k="nw">Someone else’s name</button>`);
 }
 {const SGV={signs:sgHome,numbers:sgNumbers,sync:sgSync,number:sgNumberReading,'sync-reading':sgSyncReading,patterns:sgPatterns,pattern:sgPattern,numerology:sgNumerology,'life-path':sgLifePath,'name-within':sgName};
- const vd=views.discover;views.discover=()=>{const f=SGV[tab()];const h=f&&f();return h||vd()}}
+ const vd=views.discover;views.discover=()=>{const f=window.KSG?SGV[tab()]:null;const h=f&&f();return h||vd()}}
 {const vh=views.horoscope;views.horoscope=()=>(!A||!K||tab()==='sign')?vh():skyHome()}
 {const vt=views.tarot;views.tarot=()=>tab()==='home'?oracleHome():vt()}
 SECTIONS.home.label='Ritual';SECTIONS.home.tabs=[['today','Ritual']];
@@ -5930,8 +6063,8 @@ fit();
 // came from is waiting underneath). A sideways swipe on a place moves to the place beside it, the one dissolving into the
 // other. The Ritual's pop-ups rise and fall the same way. Reduced motion keeps every move but without the animation.
 {
-const MAIN={'/':'home','/horoscope':'horoscope','/tarot':'tarot','/discover/calendar':'calendar','/tarot/journal':'journal','/you':'you'};
-const ORDER=['home','horoscope','tarot','calendar','journal'];
+const MAIN={'/':'home','/horoscope':'horoscope','/tarot':'tarot','/discover/calendar':'calendar','/tarot/journal':'journal','/you':'you','/elements':'elements'};
+const ORDER=['home','horoscope','tarot','elements','journal'];
 const BACK=['[data-act=back]','[data-ract=back]','[data-skx]','[data-act=skdx]','[data-act=tspreadback]','[data-act$=close]','.sg-bk','.hp-bk','.kz-back .ibtn','.tt-back'].join(',');
 const isMain=p=>p in MAIN;
 const still=()=>!!(S.settings&&S.settings.reduce)||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6041,7 +6174,7 @@ document.addEventListener('touchend',e=>{if(!g)return;const s=g;g=null;const t=e
    setTimeout(()=>{skip=true;s.c.click();setTimeout(()=>{skip=false;L.style.transition='';L.style.transform=''},700)},300)}
   else{L.style.transition='transform .3s '+EASE;L.style.transform='';setTimeout(()=>{L.style.transition='';document.body.classList.remove('mo-moving')},320)}
   return}
- if(s.side&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){const k=MAIN[location.pathname],i=ORDER.indexOf(k),n=k==='you'?null:ORDER[i+(dx<0?1:-1)];
+ if(s.side&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){const k=MAIN[location.pathname],i=ORDER.indexOf(k),n=k==='you'||i<0?null:ORDER[i+(dx<0?1:-1)];
   const b=n&&$(`#app [data-nav="${n}"]`);if(b)b.click()}},{passive:true});
 document.addEventListener('touchcancel',()=>{tl().forEach(x=>x.style.transform='');if(g&&g.drag&&g.layer){g.layer.style.transition='';g.layer.style.transform='';document.body.classList.remove('mo-moving')}g=null},{passive:true});
 // a tap on the dimmed place above a sheet lowers the sheet
@@ -6163,29 +6296,138 @@ if(DEEP&&V.sec!=='welcome')deepTap(DEEP);
    landing's own layer, whose painting is hidden while its pop-ups stay in view; every tap on the page runs the same
    thing here, so the pop-ups and the pages behind them are the app's own ---------- */
 {
-const P22=['ritual','sky','oracle','calendar','journal','cosmos'],F22={};let cur22=null;
+/* ---------- Elements: what the earth offers. Crystals, herbs for the fire, herbs for the cup, and the seven chakras.
+   Each list is a slide-up of names; each name opens its own small page. The words are Kosmia's own: tradition and
+   symbolism, offered for reflection, never as medicine ---------- */
+const EL={
+ crystals:{title:'Crystals',sub:'Stones for the day and its moods.',art:'e-stones',one:'stone',use:'How to keep it close',note:'Crystals are offered here as symbols and companions for reflection. They do not replace medical or professional care.',items:[
+  ['clear-quartz','Clear Quartz','Clarity','The stone of the clear mind. Tradition calls it the master stone, because it is said to brighten whatever intention is brought to it.','Hold it for a moment in the morning and name one thing you wish to see clearly today.','All signs · Crown'],
+  ['amethyst','Amethyst','Calm','A violet stone long kept for peace of mind. It is linked with quiet evenings, gentle sleep and a clearer inner voice.','Keep it by your bed, or hold it while you breathe slowly before sleep.','Pisces, Aquarius · Third Eye'],
+  ['rose-quartz','Rose Quartz','Tenderness','The soft pink stone of the heart. It stands for kindness towards others and, above all, towards yourself.','Rest it on your chest for a few breaths and say one kind thing to yourself.','Taurus, Libra · Heart'],
+  ['citrine','Citrine','Joy','A stone the colour of late sunlight. It is kept for optimism, confidence and a generous, open hand.','Place it where you work, or carry it on a day that needs a little light.','Leo, Gemini · Solar Plexus'],
+  ['black-tourmaline','Black Tourmaline','Protection','A dark, grounding stone. Tradition keeps it near the door as a guard for the home and for the heart.','Keep it by your entrance, or hold it when the day feels crowded with other people’s moods.','Capricorn, Scorpio · Root'],
+  ['selenite','Selenite','Stillness','Named for Selene, the Moon. Pale and silken, it is kept for peace, clear space and a fresh beginning.','Lay it on a windowsill, and rest your other stones beside it overnight.','Cancer, Taurus · Crown'],
+  ['labradorite','Labradorite','Intuition','Grey until the light finds it, then full of fire. It is the stone of the hidden gift and of trusting what you sense.','Turn it in your hand when you need to listen inward before you decide.','Scorpio, Sagittarius · Third Eye'],
+  ['moonstone','Moonstone','New beginnings','A stone with the Moon’s own glow. It is linked with cycles, feelings and the courage to begin again.','Hold it at the New Moon while you name one thing you wish to begin.','Cancer, Libra · Sacral'],
+  ['tigers-eye','Tiger’s Eye','Courage','Golden bands that move like an eye in the light. It is kept for steady nerve, focus and wise action.','Carry it in your pocket on a day that asks you to speak up or stand firm.','Leo, Capricorn · Solar Plexus'],
+  ['carnelian','Carnelian','Vitality','A warm orange stone of life and motion. Tradition gives it to makers, speakers and anyone starting something.','Keep it on your desk when you begin a piece of work you have been putting off.','Aries, Virgo · Sacral'],
+  ['lapis-lazuli','Lapis Lazuli','Truth','Deep blue flecked with gold, like the night sky. It stands for honesty, wisdom and a voice of your own.','Hold it before a conversation that matters, and decide what is true for you.','Sagittarius, Libra · Throat'],
+  ['green-aventurine','Green Aventurine','Good fortune','A soft green stone of growth. It is kept for luck, fresh chances and an easy heart.','Carry it when you try something new, or keep it with a plant you are tending.','Virgo, Taurus · Heart'],
+  ['smoky-quartz','Smoky Quartz','Release','Quartz the colour of smoke. It is linked with letting go, steady ground and patience on heavy days.','Hold it as you breathe out slowly, and let one worry go with the breath.','Capricorn, Sagittarius · Root'],
+  ['obsidian','Obsidian','Honesty','Volcanic glass, black and bright as a mirror. It is the stone of seeing yourself plainly and kindly.','Sit with it for a minute and ask what you already know but have not said.','Scorpio, Sagittarius · Root'],
+  ['amazonite','Amazonite','Balance','A calm blue-green stone, like still water. It is kept for even moods and for speaking with care.','Hold it when you feel pulled two ways, until your breathing settles.','Virgo, Aquarius · Throat'],
+  ['sodalite','Sodalite','Insight','Dark blue veined with white. It is the thinker’s stone, linked with order, study and calm reasoning.','Keep it beside your notebook when you plan, learn or write.','Sagittarius, Virgo · Throat'],
+  ['garnet','Garnet','Devotion','A deep red stone, kept since ancient times for loyalty, warmth and safe return.','Wear it or carry it as a reminder of what, and who, you are devoted to.','Capricorn, Aries · Root'],
+  ['fluorite','Fluorite','Focus','Bands of green and violet, clear as glass. It is kept for an ordered mind and one task at a time.','Set it in front of you while you work, and return to it when your thoughts scatter.','Pisces, Capricorn · Third Eye']]},
+ burn:{title:'Sacred Smoke',sub:'Herbs to burn and clear the air.',art:'e-bowl',one:'herb',use:'How to burn it',note:'Burn herbs in a fireproof dish with a window open, away from children and animals, and never leave them alight. Choose herbs that were gathered or grown with care.',items:[
+  ['rosemary','Rosemary','Clarity','The herb of remembrance. Its bright, green smoke is kept for a clear head and a fresh start.','Light the tip of a dried sprig, let it smoulder, and carry it once around the room.','Leo, Aries · Fire'],
+  ['lavender','Lavender','Peace','Soft and sweet, lavender is burned for rest, gentleness and an easy evening.','Burn a few dried flowers in a dish before bed, then let the room settle.','Virgo, Gemini · Air'],
+  ['garden-sage','Garden Sage','Cleansing','The common sage of kitchens and gardens, long burned to clear a room and mark a new chapter.','Open a window, light a dried bundle, and move slowly from the door around the room.','Sagittarius, Taurus · Air'],
+  ['cedar','Cedar','Protection','Warm and woody, cedar is kept for shelter, strength and blessing a home.','Burn a little dried cedar when you move, return from travel or simply wish to feel at home.','Capricorn, Taurus · Earth'],
+  ['juniper','Juniper','Renewal','Sharp and clean, juniper has been burned for centuries at the turning of the year.','Burn a pinch of dried needles or berries at a threshold: a new month, a new season, a new plan.','Sagittarius, Aries · Fire'],
+  ['mugwort','Mugwort','Dreams','The dreamer’s herb, linked with the Moon, intuition and vivid sleep.','Burn a small pinch in the evening and write down what you dream. Not for use in pregnancy.','Cancer, Pisces · Water'],
+  ['bay-leaf','Bay Leaf','Wishes','The laurel of victors and poets. A single leaf is burned to carry a wish.','Write one word on a dried leaf, light it over a dish, and let it burn away.','Leo, Gemini · Fire'],
+  ['frankincense','Frankincense','Stillness','A golden resin burned in temples for thousands of years. It slows the breath and quietens a room.','Place a few grains on a charcoal disc in a dish, and sit quietly while it rises.','Leo, Capricorn · Fire'],
+  ['myrrh','Myrrh','Healing','A dark, earthy resin, old as frankincense. It is kept for comfort, grief gently held, and endings.','Burn a grain or two with frankincense when you wish to honour something that has ended.','Scorpio, Pisces · Water']]},
+ drink:{title:'Herbal Cup',sub:'Herbs to drink, warm and slow.',art:'e-lily',one:'herb',use:'How to brew it',note:'Herbal teas are gentle but not for everyone. If you are pregnant, nursing, taking medicine or living with a condition, ask a doctor or pharmacist first.',items:[
+  ['chamomile','Chamomile','Rest','Small golden flowers with the scent of apples. The classic cup for the end of the day.','Steep a spoonful of flowers in hot water for five minutes. Drink it slowly, away from screens.','Leo, Cancer · Evening'],
+  ['peppermint','Peppermint','Freshness','Cool and bright. Peppermint is kept for a clear head and a light step after a meal.','Steep the leaves for five minutes, covered, so the scent stays in the cup.','Gemini, Virgo · Afternoon'],
+  ['lavender-tea','Lavender','Calm','A few flowers are enough. Lavender in the cup is kept for a quiet mind.','Steep half a teaspoon for four minutes; a little honey softens it.','Virgo, Gemini · Evening'],
+  ['lemon-balm','Lemon Balm','Lightness','A gentle, lemon-scented leaf, long called the gladdening herb.','Steep a spoonful of leaves for five to seven minutes. Lovely with a slice of lemon.','Cancer, Sagittarius · Any hour'],
+  ['rose','Rose','Tenderness','Rose petals make a soft, fragrant cup, kept for the heart and for self-kindness.','Steep a spoonful of dried petals for five minutes, and drink it somewhere beautiful.','Taurus, Libra · Evening'],
+  ['hibiscus','Hibiscus','Vitality','Deep red and pleasantly sharp. A cup that wakes the senses, hot or cold.','Steep the flowers for five minutes. Chill it with a little orange for a summer drink.','Scorpio, Aries · Morning'],
+  ['ginger','Ginger','Warmth','A warming root, kept for courage, comfort and cold mornings.','Simmer a few slices of fresh root for ten minutes. Add lemon and honey.','Aries, Leo · Morning'],
+  ['nettle','Nettle','Strength','Green and earthy, nettle is the cup of spring and of slow, steady renewal.','Steep a spoonful of dried leaf for ten minutes. It suits a little mint.','Capricorn, Aries · Morning'],
+  ['linden','Linden','Comfort','The honeyed blossom of the lime tree, a beloved bedtime cup across Europe.','Steep the blossoms for seven minutes, covered. Drink it warm before sleep.','Libra, Taurus · Evening'],
+  ['rooibos','Rooibos','Ease','A red bush tea from South Africa, naturally free of caffeine, round and sweet.','Steep for five to seven minutes. It takes milk well, like black tea.','Sagittarius, Taurus · Any hour'],
+  ['fennel','Fennel','Settling','Sweet, anise-scented seeds, long taken after a meal.','Lightly crush a teaspoon of seeds and steep them for seven minutes.','Virgo, Gemini · After a meal'],
+  ['lemon-verbena','Lemon Verbena','Clarity','The brightest of the lemon herbs. A clear, clean cup for a new beginning.','Steep a few leaves for five minutes. Good hot or over ice.','Gemini, Libra · Afternoon']]},
+ chakras:{title:'Chakras',sub:'The seven lights of the body.',art:'lotus',one:'chakra',use:'A way to tend it',note:'The chakras come from the yogic traditions of India. They are offered here as a map for reflection, not as a diagnosis.',items:[
+  ['root','Root','Muladhara · Safety','At the base of the spine, the colour of red earth. It is the seat of safety, belonging and trust in the ground beneath you.','Stand barefoot, feel your weight in your feet, and breathe slowly ten times.','Earth · Red · Garnet, Black Tourmaline'],
+  ['sacral','Sacral','Svadhisthana · Feeling','Below the navel, orange as a sunset. It is the seat of feeling, pleasure and the wish to create.','Move in a way you enjoy for a few minutes: sway, stretch, dance.','Water · Orange · Carnelian, Moonstone'],
+  ['solar-plexus','Solar Plexus','Manipura · Will','Above the navel, bright yellow. It is the seat of confidence, will and a healthy sense of self.','Sit tall, place a hand on your stomach, and name one thing you did well today.','Fire · Yellow · Citrine, Tiger’s Eye'],
+  ['heart','Heart','Anahata · Love','In the centre of the chest, green as new leaves. It is the seat of love, compassion and forgiveness.','Rest a hand on your chest and think of someone, or something, you are grateful for.','Air · Green · Rose Quartz, Green Aventurine'],
+  ['throat','Throat','Vishuddha · Truth','At the throat, sky blue. It is the seat of honest speech and of truly listening.','Hum softly for a minute, then say aloud one thing that is true for you today.','Ether · Blue · Lapis Lazuli, Amazonite'],
+  ['third-eye','Third Eye','Ajna · Insight','Between the brows, deep indigo. It is the seat of intuition, imagination and clear seeing.','Close your eyes, breathe slowly, and notice the first image or word that comes.','Light · Indigo · Amethyst, Labradorite'],
+  ['crown','Crown','Sahasrara · Wonder','At the top of the head, violet or white. It is the seat of wonder, meaning and belonging to something larger.','Sit in silence for three minutes. Nothing to do, nowhere to arrive.','Thought · Violet · Clear Quartz, Selenite']]}};
+// a stone for the reader's own sign, an herb for its element: the first thing offered on each list
+const EL_SIGN={aries:['carnelian','ginger','juniper'],taurus:['rose-quartz','rose','cedar'],gemini:['citrine','peppermint','bay-leaf'],cancer:['moonstone','chamomile','mugwort'],leo:['tigers-eye','ginger','frankincense'],virgo:['amazonite','fennel','lavender'],libra:['lapis-lazuli','linden','lavender'],scorpio:['obsidian','hibiscus','myrrh'],sagittarius:['labradorite','rooibos','juniper'],capricorn:['garnet','nettle','cedar'],aquarius:['amethyst','lemon-verbena','garden-sage'],pisces:['fluorite','lemon-balm','mugwort']};
+const elFind=id=>{for(const k in EL){const it=EL[k].items.find(x=>x[0]===id);if(it)return [k,it]}return null};
+SECTIONS.elements={label:'Elements',tabs:[['home','Elements'],['crystals','Crystals'],['burn','Sacred Smoke'],['drink','Herbal Cup'],['chakras','Chakras'],['item','Elements']]};
+['crystals','burn','drink','chakras'].forEach(k=>PARENT['elements/'+k]='elements/home');
+function elList(k){const L=EL[k],sign=sg(S.sign),pick=k==='chakras'?null:(EL_SIGN[S.sign]||[])[k==='crystals'?0:k==='drink'?1:2],mine=pick&&L.items.find(x=>x[0]===pick);
+ return `<div class="mnp el el-${k}">${mnHead(L.title)}<img class="el-art" src="/v22/a/${L.art}.webp" alt=""><p class="mn-sub">${L.sub}</p>
+  ${mine?`<button class="el-mine" data-el="${mine[0]}"><i>For ${sign.name}</i><b>${mine[1]}</b><span>${mine[2]} · open your ${L.one}</span></button>`:''}
+  <div class="el-grid${k==='chakras'?' one':''}">${L.items.map(([id,n,e])=>`<button class="el-tile" data-el="${id}"><b>${n}</b><span>${e}</span></button>`).join('')}</div>
+  <p class="el-note">${L.note}</p></div>`}
+function elItem(){const f=elFind(V.elId);if(!f)return elList('crystals');const [k,[id,n,e,txt,use,kin]]=f,L=EL[k],w=`data-flow="write" data-t="${esc(n)}" data-q="${esc(k==='chakras'?`What does my ${n.toLowerCase()} chakra need today?`:`What would I like ${n.toLowerCase()} to remind me of?`)}" data-src="elements"`;
+ return `<div class="mnp el el-item">${mnHead(n)}<img class="el-art" src="/v22/a/${L.art}.webp" alt=""><p class="mn-sub">${e}</p>
+  <section class="mbox"><p>${txt}</p></section>
+  <section class="mbox"><h3>${L.use}</h3><p>${use}</p></section>
+  <p class="el-kin">${kin}</p>
+  ${w?`<button class="btn" ${w}>Write about it</button>`:''}<button class="btn ghost" data-go="elements" data-t="${k}">All ${L.title.toLowerCase()}</button>
+  <p class="el-note">${L.note}</p></div>`}
+PARENT['elements/item']='elements/home';
+// the revised map's doors: kept readings and Kassandra's past conversations open from My Library; compatibility from My Relationships
+const addRow=(h,row)=>{const i=h.lastIndexOf('</div>');return i<0?h:h.slice(0,i)+row+h.slice(i)};
+{const vt=views.tarot;views.tarot=()=>{const h=vt();return tab()==='library'&&typeof h==='string'&&h.includes('class="mnp')?addRow(h,`<div class="el-links">${lrow('','Your Readings','Tarot, dreams, signs and connections you have kept.','data-go="discover" data-t="readings"')}${lrow('','Conversations with Kassandra','What she has told you before.','data-go="kassandra" data-t="history"')}</div>`):h}}
+{const vy=views.you;views.you=()=>{const h=vy();return tab()==='people'&&typeof h==='string'&&h.includes('class="mnp')?addRow(h,`<div class="el-links">${lrow('','Compatibility &amp; Connections','Zodiac compatibility, relationship insights and chart comparison.','data-go="discover" data-t="connections"')}</div>`):h}}
+views.elements=()=>{const t=tab();return t==='home'?`<div class="rit hp0 el0 kw" role="main" aria-label="Elements"><div class="rit-in"><div class="rit-sc"></div></div></div>`:t==='item'?elItem():elList(t)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-el]');if(!b||V.sec!=='elements')return;e.preventDefault();V.elId=b.dataset.el;go('elements','item')});
+const P22=['ritual','sky','calendar','oracle','elements','journal','cosmos'],F22={};let cur22=null;
 const box=document.createElement('div');box.id='v22';document.body.append(box);
 const st=document.createElement('style');st.textContent=`#v22{position:fixed;inset:0;z-index:34;pointer-events:none}
 #v22 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity .46s ease;background:#f6cfa2}
 #v22 iframe.on{opacity:1;pointer-events:auto}#v22 iframe.cold{transition:none}
+body.v22u #v22{z-index:29}#v22 iframe.un{opacity:1;pointer-events:none;transition:none}
 body.v22 #app>.rit{visibility:hidden}body.v22 #app>.rit :is(#rov.on,#hcsh.on,.cpop){visibility:visible}
 body.v22 #nav,body.v22 #t-back,body.v22 #t-front,body.v22 #kw,body.v22 #rtpill{visibility:hidden}`;document.head.append(st);
 const key=()=>{if(EMB||!S.sign||onboarding())return null;const t=tab();
  if(V.sec==='home')return S.welcomed?'ritual':null;if(V.sec==='horoscope')return t==='overview'?'sky':null;
  if(V.sec==='tarot')return t==='home'?'oracle':t==='journal'?'journal':null;if(V.sec==='discover')return t==='calendar'?'calendar':null;
+ if(V.sec==='elements')return t==='home'?'elements':null;
  if(V.sec==='you')return t==='home'?'cosmos':null;return null};
 const src=k=>{const sg=S.sign||'aries',r=V.ritState?V.ritState():{d:'00000',eve:false};
  return `/v22/${k}.html?live&embed&sign=${sg[0].toUpperCase()+sg.slice(1)}${k==='ritual'?`&${r.eve?'night':'day'}&done=${r.d}`:'&day'}`};
-const frame=k=>{let f=F22[k];if(!f){f=document.createElement('iframe');f.title=k;f.className='cold';box.append(f);F22[k]=f}const u=src(k);if(f.dataset.u!==u){f.dataset.u=u;f.src=u}return f};
+const frame=k=>{let f=F22[k];if(!f){f=document.createElement('iframe');f.title=k;f.className='cold';box.append(f);F22[k]=f;if(k==='cosmos')f.addEventListener('load',()=>sayProf())}const u=src(k);if(f.dataset.u!==u){f.dataset.u=u;f.src=u}return f};
 const say=(f,m)=>{try{f.contentWindow.postMessage(m,location.origin)}catch(e){}};
-function sync(){const k=key();document.body.classList.toggle('v22',!!k);
+// My Cosmos shows you first: your name, your three lights, your birth and your Life Path, sent to its painted page
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const prof=()=>{let L=[];try{L=mcLightsX?mcLightsX():[]}catch(e){}const nm=x=>x&&x.name||'',b=S.birth||{},has=hasBirthDate();
+ let lp='';try{if(has&&typeof N!=='undefined')lp=N.lifePath(b.date).r.n}catch(e){}
+ const d=has?`${+b.date.slice(8)} ${MON[+b.date.slice(5,7)-1]} ${b.date.slice(0,4)}`:'',pl=(b.place||'').split(',')[0].trim();
+ const rising=nm(L[2]&&L[2][2]);
+ return {name:firstName()||'',sun:nm(L[0]&&L[0][2])||nm(sg(S.sign)),moon:nm(L[1]&&L[1][2]),rising,born:[d,b.unk?'':b.time,pl].filter(Boolean).join(' · '),lp,
+  need:!has?'Add your birth details':!rising?'Add your birth time to reveal your Rising':''}};
+const sayProf=()=>{const f=F22.cosmos;if(f)say(f,{prof:prof()})};
+// the pages behind a place: its painting stays in view above the parchment sheet, with the same floating menu
+const UND={home:'ritual',horoscope:'sky',tarot:'oracle',elements:'elements',journal:'journal',you:'cosmos'};
+const PN=[['home','Ritual','ritual'],['horoscope','Sky','sky'],['tarot','Oracle','oracle'],['elements','Elements','el'],['journal','Journal','journal'],['you','My Cosmos','cos']];
+const pnav=document.createElement('nav');pnav.id='pnav';pnav.setAttribute('aria-label','Kosmia');document.body.append(pnav);
+function under(k){const ok=!k&&!EMB&&!!S.sign&&S.welcomed&&!onboarding()&&V.sec!=='welcome'&&V.sec!=='reset',u=ok?(V.sec==='discover'&&CPAGES.includes(tab())?'calendar':UND[navCur()]||'ritual'):null;
+ document.body.classList.toggle('v22u',!!u);document.documentElement.style.setProperty('--pk',Math.min(innerWidth,480)/390);
+ for(const n in F22)F22[n].classList.toggle('un',n===u);
+ if(u){const f=frame(u);f.classList.remove('cold');f.classList.add('un');const c=navCur();
+  if(pnav.dataset.c!==c){pnav.dataset.c=c;pnav.innerHTML=PN.map(([n,l,i])=>`<button data-nav="${n}"${n===c?' aria-current="page"':''}><img src="/v22/a/n-${i}.webp" alt="">${l}</button>`).join('')}}}
+// short pages are slide-ups: they hug their content, so the place stays in view above them; long reads and writing fill the page
+const FULL=new Set(['tarot/reading','tarot/entry','tarot/write','tarot/page','tarot/month','discover/dream','discover/new-dream','discover/birth-chart','you/chart','you/identity','you/cycles','you/zodiac','you/placement','you/transit','discover/life-path','discover/name-within','discover/cycles','discover/number','discover/sync-reading','discover/pattern','discover/conn-reading','discover/saved','discover/synastry','discover/resonance','discover/timeline','discover/library','discover/moon','discover/planets','discover/event','kassandra/chat','horoscope/sign']);
+let shY=null,shT=0;const sh0=window.kShTop;window.kShTop=()=>shY==null?sh0():shY;
+function shape(){const B=document.body,st=B.style,a=$('#app:not(.mo-under):not(.mo-old)'),L=a&&(a.matches('.mo-sh')?a:a.querySelector(':scope>.mo-sh'));
+ if(!L||!B.classList.contains('v22u')||!B.classList.contains('sheet')||B.classList.contains('sh-paint')){B.classList.remove('pfull');st.removeProperty('--sht');st.removeProperty('--sho');shY=null;return}
+ const sc=L.querySelector(':scope>.mn-scroll'),base=sh0(),H=innerHeight,foot=Math.round(70*Math.min(innerWidth,480)/390),off=Math.round(Math.min(innerWidth,520)*36/592);
+ let full=FULL.has(V.sec+'/'+tab())||!sc,top=base;
+ if(!full){let bot=0;for(const c of sc.children){const r=c.getBoundingClientRect();if(r.height)bot=Math.max(bot,r.bottom)}
+  const need=bot-L.getBoundingClientRect().top+sc.scrollTop+30+off,room=H-base-foot;
+  if(need>room*1.7)full=true;else top=Math.max(base,Math.min(H-foot-need,Math.round(H*.46)))}
+ if(full)top=0;B.classList.toggle('pfull',full);shY=top;st.setProperty('--sht',top+'px');st.setProperty('--sho',(full?0:off)+'px')}
+function sync(){const k=key();document.body.classList.toggle('v22',!!k);under(k);shape();clearTimeout(shT);shT=setTimeout(shape,450);
  if(k!==cur22){const a=cur22&&F22[cur22],f=k&&frame(k),dir=cur22&&k?Math.sign(P22.indexOf(k)-P22.indexOf(cur22)):0;
   if(a){a.classList.remove('on');if(dir)say(a,{leave:dir});setTimeout(()=>{if(cur22!==a.title)say(a,{pause:true})},500)}
   if(f){say(f,{pause:false});requestAnimationFrame(()=>{f.classList.remove('cold');f.classList.add('on')});if(dir)say(f,{enter:dir})}
   cur22=k;
   if(k&&!sync.warm){sync.warm=1;setTimeout(()=>P22.forEach(p=>{if(!F22[p]){const g=frame(p);g.addEventListener('load',()=>{if(cur22!==p)say(g,{pause:true})},{once:true})}}),2500)}}
  else if(k)frame(k)}
-{const r0=render;render=function(){r0.apply(this,arguments);sync()}}
+{const r0=render;render=function(){r0.apply(this,arguments);sync();if(cur22==='cosmos')sayProf()}}
 // a tap on a painted page: the same place, and the same pop-up, as the tap on the app's own landing
 addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||typeof e.data.kgo!=='string')return;
  const u=new URL(e.data.kgo,location.origin),op=u.searchParams.get('open'),[,s0='',t='']=u.pathname.split('/'),sec=s0||'home';

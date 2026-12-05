@@ -3,7 +3,7 @@
 <title>Kosmia Ritual</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Cormorant+SC:wght@500;600;700&display=swap">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#f6cfa2}
+:root{--sb:env(safe-area-inset-bottom,0px)}html,body{margin:0;height:100%;overflow:hidden;background:#f6cfa2}
 #scr{position:fixed;inset:0;overflow:hidden;max-width:560px;margin:0 auto}
 .L{position:absolute;inset:0}
 #parch{background:url(a/parch.webp) center/100% 100%}
@@ -36,10 +36,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f6cfa2}
 .tick.on{background:radial-gradient(circle,#c8943c 0 45%,transparent 52%)}
 #me{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:1.6px solid #3b2513;background:rgba(244,230,204,.85);display:grid;place-items:center}
 #me svg{width:62%;fill:#3b2513}
-.nv{transform:translate(-50%,0);display:grid;justify-items:center;gap:3px;font:500 11.8px/1 'EB Garamond',serif;color:#2f1d0e;white-space:nowrap;cursor:pointer}
-.nv img{height:27px;width:auto;display:block}
-.nv.on{font-size:13px;font-weight:600}
-.nv.on img{height:31px;filter:drop-shadow(0 0 5px rgba(246,196,100,.95)) drop-shadow(0 0 12px rgba(246,196,100,.6))}
+.nv{transform:translate(-50%,0);display:grid;justify-items:center;gap:2px;font:500 10.8px/1 'EB Garamond',serif;color:#2f1d0e;white-space:nowrap;cursor:pointer}
+.nv img{height:23px;width:auto;display:block}
+.nv.on{font-size:11.6px;font-weight:600}
+.nv.on img{height:26px;filter:drop-shadow(0 0 5px rgba(246,196,100,.95)) drop-shadow(0 0 12px rgba(246,196,100,.6))}
 .glow{border-radius:50%;background:radial-gradient(circle,rgba(255,226,160,.75),rgba(255,226,160,0) 70%);transform:translate(-50%,-50%)}
 /* night: lettering in moonlit cream and gold */
 .night .hd .t{color:#f3e2bb;text-shadow:0 0 10px rgba(8,14,40,.9)}
@@ -63,6 +63,7 @@ const C=(cx,cy,r)=>`M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2
 const spark=(x,y,s,c)=>`<path d="M${x} ${y-s}L${x+s*.22} ${y-s*.22}L${x+s} ${y}L${x+s*.22} ${y+s*.22}L${x} ${y+s}L${x-s*.22} ${y+s*.22}L${x-s} ${y}L${x-s*.22} ${y-s*.22}z" fill="${c}"/>`;
 const orn=(y,x0,x1,c,mid='star')=>{const cx=195;let s=`<svg style="left:0;top:${y-8}px" width="390" height="16" viewBox="0 ${y-8} 390 16"><path d="M${x0} ${y}H${cx-13}M${cx+13} ${y}H${x1}" stroke="${c}" stroke-width=".9"/>`;
  s+=mid==='star'?spark(cx,y,6,c):`<path d="M${cx+2} ${y-6}a6 6 0 1 0 0 12a4.8 4.8 0 1 1 0-12z" fill="${c}"/>`;return s+'</svg>'};
+const NAVH=52,NAVB=9,NAVTOP=NAVH+NAVB+9;
 function build(){
  const W=Math.min(innerWidth,560),H=innerHeight,fw=W/390,OPEN=NIGHT&&!(done[0]&&done[1]&&done[2]),need=k=>OPEN?276*fw+462*k:376*fw+338*k,k=Math.min(fw,OPEN?(H-276*fw)/462:(H-376*fw)/338),cw=390*k,ox=(W-cw)/2;
  const ink=NIGHT?'#e9c98a':'#6b4a22',line=NIGHT?'#d9b46a':'#7a5726';
@@ -71,7 +72,7 @@ function build(){
  base.src='a/base'+(NIGHT?'n':'')+'.webp';base.style.width=W+'px';base.style.height=bh+'px';{const f=H>bh-40*fw?'linear-gradient(#000 96.3%,transparent 98.2%)':'none';base.style.webkitMaskImage=f;base.style.maskImage=f}
  foot.src='a/foot'+(NIGHT?'n':'')+'.webp';foot.style.width=W+'px';foot.style.height=(W*368/899)+'px';foot.style.top=(H-W*368/899)+'px';
  const cs='',B=()=>'';
- $('top').innerHTML=`<div id="me" style="left:367px;top:24px"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.6"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg></div>`;
+ $('top').innerHTML='';
  $('top').style.transform=`scale(${fw})`;
  /* ---- the page ---- */
  const extra=Math.max(0,H-need(k)),oy0=196*fw-200*k,oy=oy0+extra*.4;
@@ -153,17 +154,14 @@ function build(){
  $('midb').innerHTML=mb;$('midb').style.width='390px';$('midb').style.transform=`translate(${ox}px,${oy}px) scale(${k})`;
  $('mid').innerHTML=m;$('mid').style.width='390px';
  $('mid').style.transform=`translate(${ox}px,${oy}px) scale(${k})`;
- /* ---- menu band at the foot ---- */
- const kn=fw,nb=98*kn,ny=H-nb;
- let n=`<svg style="left:-200px;top:0;filter:drop-shadow(0 -3px 5px ${NIGHT?'rgba(4,8,24,.5)':'rgba(70,42,12,.22)'})" width="790" height="110" viewBox="-200 0 790 110"><defs><pattern id="pp" patternUnits="userSpaceOnUse" width="390" height="110"><image href="a/parch.webp" x="0" y="-650" width="390" height="760" preserveAspectRatio="none"/></pattern></defs>
-  <path d="M-200 40Q195 -14 590 40V110H-200Z" fill="url(#pp)"/><path d="M-200 40Q195 -14 590 40" fill="none" stroke="#9a7432" stroke-width="1.1"/><path d="M-200 44Q195 -10 590 44" fill="none" stroke="#9a7432" stroke-width=".5"/></svg>`;
- n+=I('star',195,12,36,'filter:drop-shadow(0 0 5px rgba(255,214,130,.8))');
- const NAV=[['ritual','Ritual'],['sky','Sky'],['oracle','Oracle'],['cal','Calendar'],['journal','Journal'],['cos','My Cosmos']];
- NAV.forEach(([id,l],i)=>{const x=44+i*60.4;if(id==='ritual')n+=`<div class="glow" style="left:${x}px;top:44px;width:62px;height:52px"></div>`;
-  n+=`<div class="nv${id==='ritual'?' on':''}" style="left:${x}px;top:${id==='ritual'?22:26}px"><img src="a/n-${id}.webp" alt="">${l}</div>`});
+ /* ---- the menu: a slim parchment bar floating over the foot of the picture ---- */
+ const kn=fw,sb=Math.min(22,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb'))||0)*.6),ny=H-(NAVH+NAVB)*kn-sb;
+ let n=`<div style="position:absolute;left:10px;top:0;width:370px;height:${NAVH}px;box-sizing:border-box;border-radius:${NAVH/2}px;background:url(a/parch.webp) center/390px 760px;border:1px solid #a47c36;box-shadow:0 0 0 2.5px rgba(246,222,176,.9),0 0 0 3.2px rgba(154,116,50,.75),0 5px 12px ${NIGHT?'rgba(4,8,24,.55)':'rgba(70,42,12,.38)'}"></div>`;
+ const NAV=[['ritual','Ritual'],['sky','Sky'],['oracle','Oracle'],['el','Elements'],['journal','Journal'],['cos','My Cosmos']];
+ NAV.forEach(([id,l],i)=>{const x=46+i*59.6,on=id==='ritual';if(on)n+=`<div class="glow" style="left:${x}px;top:${NAVH/2-2}px;width:58px;height:46px"></div>`;
+  n+=`<div class="nv${on?' on':''}" style="left:${x}px;top:${on?7:9}px"><img src="a/n-${id}.webp" alt="">${l}</div>`});
  $('nav').innerHTML=n;$('nav').style.width='390px';
- $('nav').style.transform=`translate(0px,${ny-6*kn}px) scale(${kn})`;
- $('nav').querySelector('svg').style.transform=`scaleX(1)`;
+ $('nav').style.transform=`translate(0px,${ny}px) scale(${kn})`;
  if(!/[?&]live/.test(location.search))document.querySelectorAll('.tick').forEach(t=>t.onclick=()=>{const i=+t.dataset.i;done[i]=done[i]?0:1;try{localStorage.setItem('k22',JSON.stringify(done))}catch(e){}if(NIGHT&&i<3)build();else t.classList.toggle('on')});
 }
 function stars(W,H){

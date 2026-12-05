@@ -4372,3 +4372,23 @@ body.readmode #app .dr-text p{font-size:1.08rem;line-height:1.7}
 .ss-acts.flow .btn.ghost{flex-basis:140px}
 .jx-moons{margin-top:clamp(24px,10cqw,44px);justify-content:center}
 #app .jx-moons .fchip{border:1px solid rgba(233,201,133,.55);border-radius:999px;background:rgba(8,12,28,.6);padding:6px 14px}
+/* the four-screen welcome: the step it is, the sign revealed in gold, the quiet notes */
+.ob3-step{margin:calc(var(--u) * -40) 0 calc(var(--u) * 14);font:600 11px/1 var(--font-serif);letter-spacing:.28em;text-transform:uppercase;color:#E9C98A;text-shadow:0 1px 6px #000}
+.ob3-sign{display:grid;justify-items:center;gap:4px;margin:0 0 8px}
+.ob3-zm{width:58px;height:58px;filter:drop-shadow(0 0 10px rgba(246,196,100,.55))}
+.ob3-head .ob3-wel{color:#F2D28E}
+.ob3-note{margin:4px 0 10px;font:italic 15px/1.35 var(--font-serif);color:#F4E6C2;text-align:center}
+.field .opt{font-weight:400;font-style:italic;opacity:.78;margin-left:4px}
+.ob3-you .ob3-head h1,.ob3-dawn .ob3-head h1{font-size:calc(var(--u) * 42)}
+/* leaving gently: the one question, on parchment, No, stay the calm default */
+.kask{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;background:rgba(30,20,8,.28);animation:kaskIn .35s ease both}
+.kask-card{width:min(340px,100%);box-sizing:border-box;padding:26px 24px 22px;text-align:center;border-radius:14px;color:#3a2613;
+ background:url(/v22/a/parch.webp) center/cover,#f3e0bf;border:1px solid #a47c36;box-shadow:0 0 0 3px rgba(246,222,176,.9),0 0 0 4px rgba(154,116,50,.7),0 14px 34px rgba(40,24,8,.4)}
+.kask-star{margin:0 0 6px;color:#b5873a;font-size:18px;line-height:1}
+.kask-card h2{margin:0 0 10px;font:italic 600 25px/1.15 'EB Garamond',var(--font-serif),serif;color:#33200f;text-wrap:balance}
+.kask-card p{margin:0 0 20px;font:500 16.5px/1.4 'EB Garamond',var(--font-serif),serif;color:#3f2814}
+.kask-acts{display:grid;gap:10px}
+.kask-acts button{min-height:46px;border-radius:23px;font:italic 600 17px/1 'EB Garamond',var(--font-serif),serif;cursor:pointer}
+.kask-no{order:-1;border:1px solid #8a6324;color:#fbecc9;background:linear-gradient(180deg,#b88a3e,#8c6327)}
+.kask-yes{border:1px solid #a47c36;color:#4a3017;background:rgba(255,244,222,.55)}
+@keyframes kaskIn{from{opacity:0}to{opacity:1}}
