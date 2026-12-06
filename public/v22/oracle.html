@@ -82,29 +82,18 @@ function build(){
  const cs='',B=()=>'';
  $('top').innerHTML='';
  $('top').style.transform=`scale(${fw})`;
- /* ---- Oracle: the seer on her cloud floor, halo of moon and sun, the paths around her ---- */
- $('hdr').innerHTML=`<div class="hd" style="position:absolute;left:0;top:0"><div style="position:absolute;left:45px;top:74px;width:300px;height:110px;border-radius:50%;background:radial-gradient(ellipse,rgba(248,216,178,.9) 0,rgba(248,216,178,.55) 45%,rgba(248,216,178,0) 72%)"></div>`+T('k1s',195,116,'Oracle')+T('k3',195,160,'Guidance, insight and deeper<br>meaning for your journey.','font-size:13px;line-height:1.3;font-style:italic')+`</div>`+orn(139,140,250,'#9a6e2c');
- $('hdr').style.width='390px';$('hdr').style.transform=`scale(${fw})`;
- const u=.4338,top0=192*fw,M0=392,M1=1500,avail=H-98*fw-top0,kk=Math.min(1,avail/((M1-M0)*u*fw)),ex=Math.max(0,avail-(M1-M0)*u*fw*kk),gs=fw*u*kk,gy=top0+ex*.45-M0*gs,gx=W/2-449.5*gs;
- const gT=el=>{el.style.width='899px';el.style.transform=`translate(${gx}px,${gy}px) scale(${gs})`};
- const V='?v=3',at=(src,x,y,w,st='')=>`<img src="a/${src}.webp${V}" style="left:${x}px;top:${y}px;width:${w}px;${st}" alt="">`;
- const tl=(x,y,h,fs=35)=>`<div class="t" style="left:${x}px;top:${y}px;font:italic 600 ${fs}px/1.03 'EB Garamond',serif;color:#33200f;-webkit-text-stroke:.7px #33200f">${h}</div>`;
- // side clouds in the picture's own colours, under the painted plate; all of it stays behind the lilies
- const cl=(src,x,y,w,fl=0,o=1)=>`<img src="a/${src}.webp${V}" style="left:${x}px;top:${y}px;width:${w}px;opacity:${o};${fl?'transform:scaleX(-1)':''}" alt="">`;
- $('clg').innerHTML=cl('qLp',-170,330,560)+cl('qRp',509,330,560)+cl('qLp',-170,520,580)+cl('qRp',489,520,580)+cl('qSp',-170,680,510,1)+cl('qSp',560,680,509)+cl('qLp',-170,800,580)+cl('qRp',489,800,580)+cl('qLp',-170,960,580)+cl('qRp',489,960,580)+cl('qLp',-170,1110,560)+cl('qRp',509,1110,560)+cl('qSp',-120,1290,520)+cl('qSp',500,1290,520,1);gT($('clg'));$('clg').style.filter='none';
- $('arcg').innerHTML=at('o-plate',0,340,899);gT($('arcg'));
- {const bm=`url(a/pmask.png) 0 0/${W}px ${bh}px no-repeat`;$('behind').style.webkitMask=bm;$('behind').style.mask=bm;}
- // the foot clouds, as on the Sky, in this picture's warmer tone
- {const s=W/899,ft=H-368*s;foot.src='a/foot.webp';const d=Math.max(0,Math.min(84*fw,ft-1330*s)),f2=$('foot2');f2.src='a/foot.webp';f2.style.width=W+'px';f2.style.height=(368*s)+'px';f2.style.top=(ft-d)+'px';f2.style.display=d>2?'block':'none';
-  $('fr').innerHTML=`<img src="a/lil.webp" style="position:absolute;left:0;top:${960*s}px;width:${W}px" alt="">`}
- $('midb').innerHTML='';$('dome').innerHTML='';
- // separate layers lying exactly on the plate: sun, moon, doves, the seer, book, ball, cards
- let m=at('o2-sun',68,338,184)+at('o2-moon',670,356,144)+at('o2-doves',666,560,182)+at('o-seer',26,586,858)+at('o2-book',70,1172,240)+at('o2-ball',346,1172,202)+at('o2-cards',566,1184,258);
- // each path's name on a ribbon, the lettering following its curve
- let bi=0;const tb=Math.min(1.24,1/kk),bn=(x,y,txt,w=270,f=28)=>{w*=tb;f*=tb;const k=w/700,fv=f/k,dy=fv*.3,id='bp'+(bi++);return `<svg style="left:${x-w/2}px;top:${y-w*176/700*.36}px;overflow:visible;filter:drop-shadow(0 3px 4px rgba(70,42,12,.35))" width="${w}" height="${w*176/700}" viewBox="0 0 700 176"><image href="a/o-banner2.webp${V}" width="700" height="176"/><path id="${id}" d="M110 ${88+dy}A818 818 0 0 1 590 ${88+dy}" fill="none"/><text font-family="'EB Garamond',serif" font-style="italic" font-weight="600" font-size="${fv}" fill="#3a220c" stroke="#3a220c" stroke-width="${.5/k}" text-anchor="middle"><textPath href="#${id}" startOffset="50%">${txt}</textPath></text></svg>`};
- m+=bn(176,528,'Signs &amp; Synchronicity',310,23.5)+bn(744,512,'Dreams')+bn(450,1402,'Kassandra')+bn(716,1362,'Tarot');
- m+=hot(160,440,230,200)+hot(742,440,220,190)+hot(390,1290,290,280)+hot(700,1290,280,230);
- $('mid').innerHTML=m;gT($('mid'));
+ /* ---- Oracle: the painting itself is the whole screen, never stretched; only its painted menu is given back to the clouds ---- */
+ {const s=W/899,CUT=1512,NEED=1412,navTop=H-(NAVH+NAVB)*fw,dy=Math.max(0,Math.min(60*fw,NEED*s-navTop));
+  base.src='a/b-oracle.webp?v=3';base.style.top=(-dy)+'px';base.alt='Oracle';
+  const tall=H>bh-dy-2;{const f=tall?'linear-gradient(#000 93%,transparent 96.2%)':'none';base.style.webkitMaskImage=f;base.style.maskImage=f}
+  const fh=368*s,ft=H-fh,m=Math.max(0,(CUT+20)*s-dy-ft),show=fh-m>=80*fw;foot.src='a/f-oracle.webp?v=3';foot.style.display=show?'block':'none';
+  {const g=m>0?`linear-gradient(transparent ${m}px,#000 ${m+30*fw}px)`:'none';foot.style.webkitMaskImage=g;foot.style.maskImage=g}
+  $('foot2').style.display='none';
+  // on screens taller than the painting, banks of the same cloud carry it down to the foot
+  let bk='';if(tall)for(let y=bh*.93-dy-205*s;y<ft-20*fw;y+=44*fw)bk+=`<img src="${foot.src.replace('/f-','/b-').replace('.webp','-k.webp')}" style="position:absolute;left:0;top:${y}px;width:${W}px;height:${fh}px;-webkit-mask-image:linear-gradient(#000 60%,transparent 78%);mask-image:linear-gradient(#000 60%,transparent 78%)" alt="">`;
+  for(const id of['hdr','clg','arcg','midb','dome','fr'])$(id).innerHTML='';$('dome').innerHTML=bk;$('dome').style.transform='none';
+  $('behind').style.webkitMask='none';$('behind').style.mask='none';
+  const mid=$('mid');mid.innerHTML=hot(700,905,300,270)+hot(245,575,290,300)+hot(200,905,300,270)+hot(655,600,290,270);mid.style.width='899px';mid.style.transform=`translate(0px,${-dy}px) scale(${s})`;}
  /* ---- the menu: a slim parchment bar floating over the foot of the picture ---- */
  const kn=fw,sb=Math.min(22,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb'))||0)*.6),ny=H-(NAVH+NAVB)*kn-sb;
  let n=`<div style="position:absolute;left:10px;top:0;width:370px;height:${NAVH}px;box-sizing:border-box;border-radius:${NAVH/2}px;background:url(a/parch.webp) center/390px 760px;border:1px solid #a47c36;box-shadow:0 0 0 2.5px rgba(246,222,176,.9),0 0 0 3.2px rgba(154,116,50,.75),0 5px 12px ${NIGHT?'rgba(4,8,24,.55)':'rgba(70,42,12,.38)'}"></div>`;
