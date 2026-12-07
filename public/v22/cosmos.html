@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kosmia My Cosmos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Cormorant+SC:wght@500;600;700&display=swap">
+<style>
+:root{--sb:env(safe-area-inset-bottom,0px)}html,body{margin:0;height:100%;overflow:hidden;background:#f6cfa2}
+#scr{position:fixed;inset:0;overflow:hidden;max-width:560px;margin:0 auto}
+.L{position:absolute;inset:0}
+#parch{background:url(a/parch.webp) center/100% 100%}
+#frame,#frameb{background:url(a/frame.webp) center/100% 100%;pointer-events:none}
+/* the lilies again, in front of the clouds that cross the arch */
+#frameb{-webkit-mask-image:linear-gradient(transparent 21%,#000 23.5%);mask-image:linear-gradient(transparent 21%,#000 23.5%)}
+/* header sky: only inside the gold arch */
+#hsky{-webkit-mask:url(a/framemask.png) 0 0/100% 100% no-repeat;mask:url(a/framemask.png) 0 0/100% 100% no-repeat}
+#skyimg{position:absolute;left:50%;top:0;transform:translateX(-50%)}
+#navy{display:none;-webkit-mask:url(a/navymask2.png) 0 0/100% 100% no-repeat;mask:url(a/navymask2.png) 0 0/100% 100% no-repeat;
+ background:#12294a url(a/navy.webp) center/cover}
+#navy canvas{position:absolute;inset:0;width:100%;height:100%}
+.night #navy{display:block}
+.night #hsky{-webkit-mask-image:url(a/navymask2.png);mask-image:url(a/navymask2.png)}
+.g{position:absolute;left:0;top:0;transform-origin:0 0}
+.g>*{position:absolute}
+.t{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;color:#3b2513}
+.k1{font:500 30px/1 'EB Garamond',serif;letter-spacing:.24em;padding-left:.24em}
+.k2{font:italic 500 19.5px/1 'EB Garamond',serif}
+.k3{font:500 10.8px/1.35 'EB Garamond',serif;color:#3f2814}
+.k4{font:italic 500 21px/1 'EB Garamond',serif}
+.k5{font:italic 500 13.6px/1.02 'EB Garamond',serif}
+.k5s{font:italic 500 10.4px/1 'EB Garamond',serif}
+.k6{font:italic 500 18.5px/1 'EB Garamond',serif;color:#f4e2b8;text-shadow:0 0 8px rgba(10,16,44,.9)}
+.k7{font:italic 500 11px/1.35 'EB Garamond',serif;color:#efdcb4;text-shadow:0 0 6px rgba(10,16,44,.9)}
+.img{transform:translate(-50%,-50%)}
+.med{transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;filter:drop-shadow(0 1px 2px rgba(90,60,20,.25))}
+.tick{width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;border:1.2px solid #4a3017;box-sizing:border-box;cursor:pointer}
+.tick.s{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}
+.tick.on{background:radial-gradient(circle,#c8943c 0 45%,transparent 52%)}
+#me{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:1.6px solid #3b2513;background:rgba(244,230,204,.85);display:grid;place-items:center}
+#me svg{width:62%;fill:#3b2513}
+.nv{transform:translate(-50%,0);display:grid;justify-items:center;gap:2px;font:500 10.8px/1 'EB Garamond',serif;color:#2f1d0e;white-space:nowrap;cursor:pointer}
+.nv img{height:23px;width:auto;display:block}
+.nv.on{font-size:11.6px;font-weight:600}
+.nv.on img{height:26px;filter:drop-shadow(0 0 5px rgba(246,196,100,.95)) drop-shadow(0 0 12px rgba(246,196,100,.6))}
+.glow{border-radius:50%;background:radial-gradient(circle,rgba(255,226,160,.75),rgba(255,226,160,0) 70%);transform:translate(-50%,-50%)}
+/* night: lettering in moonlit cream and gold */
+.night .hd .t{color:#f3e2bb;text-shadow:0 0 10px rgba(8,14,40,.9)}
+.night .hd .k1{color:#e9c98a}
+.night .hd .k3{color:#e7d4aa}
+.night #me{background:rgba(20,32,68,.85);border-color:#ecd39c}.night #me svg{fill:#f1e0bb}
+.k1s{font:italic 500 33px/1 'EB Garamond',serif}
+.pl{font:500 12.5px/1 'EB Garamond',serif;color:#3b2513}
+.pz{font:italic 500 20px/1 'EB Garamond',serif;transform:translate(0,-50%);color:#3b2513}
+.orb{position:absolute;left:0;top:0;width:0;height:0;animation:orbSpin linear infinite}
+.ob{position:absolute;top:0;width:0;height:0;animation:orbSpin linear infinite reverse;cursor:pointer}
+.ob>*,.orb>*{position:absolute}
+@keyframes orbSpin{to{transform:rotate(360deg)}}
+.skyn .pl{color:#f3e2bb;text-shadow:0 0 6px rgba(8,14,40,.95)}
+</style><link rel="stylesheet" href="live.css"><script src="pre.js"></script></head>
+<body><div id="scr">
+ <img id="base" alt="" style="position:absolute;left:0;top:0"> <div id="behind" class="L"><div id="clg" class="g"></div><div id="arcg" class="g"></div><div id="midb" class="g"></div></div> <div id="dome" class="g"></div> <img id="foot2" alt="" style="position:absolute;left:0;-webkit-mask-image:linear-gradient(#000 88%,transparent 96%);mask-image:linear-gradient(#000 88%,transparent 96%)"> <img id="foot" alt="" style="position:absolute;left:0"> <div id="fr" class="L"></div> <div id="hdr" class="g"></div> <div id="mid" class="g"></div>
+ <div id="nav" class="g"></div>
+ <div id="top" class="g"></div>
+</div>
+<script>
+const NIGHT=false; /* Sky has no evening version */
+document.documentElement.classList.toggle('night',NIGHT);
+const done=(new URLSearchParams(location.search).get('done')||'00000').padEnd(5,'0').split('').map(Number);
+const $=id=>document.getElementById(id);
+const T=(cls,x,y,html,st='')=>`<div class="t ${cls}" style="left:${x}px;top:${y}px;${st}">${html}</div>`;
+const I=(src,x,y,w,st='',cls='img')=>`<img class="${cls}" src="a/${src}.webp" style="left:${x}px;top:${y}px;width:${w}px;${st}" alt="">`;
+const C=(cx,cy,r)=>`M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+const spark=(x,y,s,c)=>`<path d="M${x} ${y-s}L${x+s*.22} ${y-s*.22}L${x+s} ${y}L${x+s*.22} ${y+s*.22}L${x} ${y+s}L${x-s*.22} ${y+s*.22}L${x-s} ${y}L${x-s*.22} ${y-s*.22}z" fill="${c}"/>`;
+const orn=(y,x0,x1,c,mid='star')=>{const cx=195;let s=`<svg style="left:0;top:${y-8}px" width="390" height="16" viewBox="0 ${y-8} 390 16"><path d="M${x0} ${y}H${cx-13}M${cx+13} ${y}H${x1}" stroke="${c}" stroke-width=".9"/>`;
+ s+=mid==='star'?spark(cx,y,6,c):`<path d="M${cx+2} ${y-6}a6 6 0 1 0 0 12a4.8 4.8 0 1 1 0-12z" fill="${c}"/>`;return s+'</svg>'};
+const SIGN=(new URLSearchParams(location.search).get('sign'))||'Virgo';
+const NAVH=52,NAVB=9,NAVTOP=NAVH+NAVB+9;
+function build(){
+ const W=Math.min(innerWidth,560),H=innerHeight,fw=W/390,OPEN=NIGHT&&!(done[0]&&done[1]&&done[2]),need=k=>OPEN?276*fw+462*k:376*fw+338*k,k=Math.min(fw,OPEN?(H-276*fw)/462:(H-376*fw)/338),cw=390*k,ox=(W-cw)/2;
+ /* ---- the base: the painting itself, never stretched; its cloud foot rides up with the menu on short screens ---- */
+ const bh=W*1748/899,base=$('base'),foot=$('foot');
+ document.documentElement.classList.remove('night');document.documentElement.classList.toggle('skyn',NIGHT);base.src='a/base.webp';base.style.width=W+'px';base.style.height=bh+'px';{const f=H>bh-40*fw?'linear-gradient(#000 96.3%,transparent 98.2%)':'none';base.style.webkitMaskImage=f;base.style.maskImage=f}
+ foot.src='a/foot'+(NIGHT?'n':'')+'.webp';foot.style.width=W+'px';foot.style.height=(W*368/899)+'px';foot.style.top=(H-W*368/899)+'px';
+ const cs='',B=()=>'';
+ $('top').innerHTML='';
+ $('top').style.transform=`scale(${fw})`;
+ /* ---- My Cosmos: you first (your name, your three lights, your birth, edit), then your four doors, then your settings ---- */
+ const LIVEP=/[?&]live(?![a-z])/.test(location.search),PF=window.__P||(LIVEP?{sun:SIGN}:{name:'Sofia',sun:'Virgo',moon:'Cancer',rising:'Libra',born:'12 September 1994 · 14:30 · Lisbon',lp:7});
+ window.KPROF=window.KPROF||(p=>{window.__P=p;build()});
+ const s=W/899,menuTop=H-(NAVH+NAVB)*fw,rowB=1408,dd=Math.max(-70,Math.min(110,rowB-(menuTop-10*fw)/s)),V='?v=3',PT=-70;
+ const gT=el=>{el.style.width='899px';el.style.transform=`translate(0px,${-dd*s}px) scale(${s})`};
+ $('clg').innerHTML='';$('clg').style.filter='none';$('midb').innerHTML='';
+ $('arcg').innerHTML=`<img src="a/k-plate3.webp${V}" style="left:0;top:${PT}px;width:899px" alt="">`;gT($('arcg'));
+ {const bm=`url(a/k-mask2.png) 0 0/${W}px ${bh}px no-repeat`;$('behind').style.webkitMask=bm;$('behind').style.mask=bm;}
+ {const ft=H-368*s,show=ft>(1405-dd+20)*s,d2=Math.max(0,Math.min(84*fw,ft-1390*s)),f2=$('foot2');foot.style.display=show?'block':'none';f2.src='a/foot.webp';f2.style.width=W+'px';f2.style.height=(368*s)+'px';f2.style.top=(ft-d2)+'px';f2.style.display=show&&d2>2?'block':'none';
+  {const mk=d=>`linear-gradient(to ${d},transparent 0,transparent 6%,#000 13%,#000 34%,transparent 58%)`,cs=(l,flip,d)=>`position:absolute;left:${l}px;top:${ft-Math.max(d2,30*fw)+22*fw}px;width:${W}px;height:${368*s}px;${flip?'transform:scaleX(-1);':''}-webkit-mask:${mk(d)};mask:${mk(d)}`;
+   $('dome').style.transform='none';$('dome').innerHTML=show?`<img src="a/foot.webp" style="${cs(-.43*W,0,'left')}" alt=""><img src="a/foot.webp" style="${cs(.43*W,1,'left')}" alt="">`:''}
+  $('fr').innerHTML=`<img src="a/lil.webp" style="position:absolute;left:0;top:${960*s}px;width:${W}px" alt="">`}
+ // you, written into the night sky above her
+ const cream='#f7e9c8',glow='text-shadow:0 0 10px rgba(8,16,40,.95),0 0 3px rgba(8,16,40,.9)';
+ let lights=[PF.sun&&PF.sun+' Sun',PF.moon&&PF.moon+' Moon',PF.rising&&PF.rising+' Rising'].filter(Boolean).join('  ·  ');
+ if(lights.length>50)lights=[PF.sun&&'☉ '+PF.sun,PF.moon&&'☽ '+PF.moon,PF.rising&&'AC '+PF.rising].filter(Boolean).join('  ·  ');
+ const pneed=PF.need||(!PF.born?'Add your birth details':!PF.rising?'Add your birth time to reveal your Rising':'');
+ let h=`<div class="hd" style="position:absolute;left:0;top:0">`;
+ const y0=Math.max(30,Math.min(70,30-dd*s*.5));
+ h+=T('',195,y0,PF.name||'Your sky',`font:italic 500 31px/1 'EB Garamond',serif;color:${cream};${glow}`);
+ if(lights)h+=T('',195,y0+31,lights,`font:italic 500 15px/1 'EB Garamond',serif;color:${cream};${glow}`);
+ if(PF.born)h+=T('',195,y0+52,PF.born,`font:500 14px/1 'EB Garamond',serif;color:#eddcb6;${glow}`);
+ const ey=y0+(PF.born?79:56),el=pneed||'Edit my details';
+ h+=T('',195,ey,`<span style="color:#f2cf86">✦</span> ${el} <span style="color:#f2cf86">✦</span>`,`font:italic 600 15px/1 'EB Garamond',serif;color:#fbecc9;${glow};border-bottom:1px solid rgba(242,207,134,.75);padding:0 2px 3px`);
+ h+=`</div>`+hot(195,ey,Math.max(220,el.length*8.4),44,'22px');
+ $('hdr').innerHTML=h;$('hdr').style.width='390px';$('hdr').style.transform=`scale(${fw})`;
+ // the plates: four doors, then the settings, lettering large enough to read
+ const ink='#33200f',tt=(x,y,t,f=40)=>`<div class="t" style="left:${x}px;top:${y}px;font:italic 600 ${f}px/1 'EB Garamond',serif;color:${ink};-webkit-text-stroke:.6px ${ink}">${t}</div>`,
+  ts=(x,y,t)=>`<div class="t" style="left:${x}px;top:${y}px;font:italic 500 32px/1.12 'EB Garamond',serif;color:#3a2613;-webkit-text-stroke:.3px #3a2613">${t}</div>`,
+  pl=(src,x,y,w)=>`<img src="a/${src}.webp${V}" style="left:${x}px;top:${y+PT+130}px;width:${w}px" alt="">`,Y=y=>y+PT+130;
+ const svgI=(x,y,d,w=64)=>`<svg style="left:${x-w/2}px;top:${Y(y)-w/2}px;overflow:visible" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="#4a3017" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+ const IC={star:'<path d="M12 2.5l2.2 6.6 6.8.4-5.3 4.2 1.8 6.8L12 16.6 6.5 20.5l1.8-6.8L3 9.5l6.8-.4z"/>',acct:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2.2H4.4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',rit:'<circle cx="9" cy="10" r="3.6"/><path d="M9 3v1.6M9 15.4V17M2 10h1.6M14.4 10H16M4 5l1.1 1.1M12.9 13.9 14 15M4 15l1.1-1.1M12.9 6.1 14 5"/><path d="M20.5 15.5a4.2 4.2 0 1 1-4-5.5 3.3 3.3 0 0 0 4 5.5z"/>'};
+ const sg=(PF.sun||SIGN).toLowerCase();
+ let m=pl('k-c1b',38,742,314)+pl('k-c0',556,742,306)+pl('o3-plate',26,962,312)+pl('k-c2',562,962,312)+pl('o3-plate',26,1156,312)+pl('o3-plate',556,1156,316);
+ m+=`<img src="a/z-${sg}.webp${V}" style="left:${195-30}px;top:${Y(752)}px;width:60px;filter:brightness(.34) sepia(.5)" alt="">`;
+ m+=`<svg style="left:156px;top:${Y(968)}px;overflow:visible" width="52" height="52" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#4a3017" stroke-width="3"/><text x="32" y="44" text-anchor="middle" font-family="'EB Garamond',serif" font-style="italic" font-weight="600" font-size="36" fill="#4a3017">${PF.lp||'7'}</text></svg>`;
+ m+=tt(195,Y(852),'Who You Are')+ts(195,Y(905),'Your Sun, Moon<br>and Rising.')+tt(709,Y(852),'My Birth Chart')+ts(709,Y(905),'Your chart and<br>your cycles now.');
+ m+=tt(182,Y(1052),'My Numbers',38)+ts(182,Y(1104),'Life Path, name<br>and your year.')+tt(718,Y(1052),'My Relationships',36)+ts(718,Y(1104),'Your people and<br>how you meet.');
+ const srow=(cx,y,ic,t)=>svgI(cx-112,y,IC[ic],44)+`<div class="t" style="left:${cx-80}px;top:${Y(y)}px;transform:translate(0,-50%);text-align:left;font:italic 600 38px/1 'EB Garamond',serif;color:${ink};-webkit-text-stroke:.5px ${ink}">${t}</div>`;
+ const rule=(cx,y)=>`<div style="position:absolute;left:${cx-110}px;top:${Y(y)}px;width:220px;height:1.5px;background:linear-gradient(90deg,transparent,#9a6e2c 20%,#9a6e2c 80%,transparent)"></div>`;
+ m+=srow(182,1210,'star','Membership')+rule(182,1253)+srow(182,1296,'acct','Account')+srow(714,1210,'bell','Notifications')+rule(714,1253)+srow(714,1296,'rit','Ritual times');
+ m+=hot(195,Y(855),290,200,'38%')+hot(709,Y(855),290,200,'38%')+hot(182,Y(1060),290,180,'38%')+hot(718,Y(1060),290,180,'38%')+hot(182,Y(1210),290,84,'30px')+hot(182,Y(1296),290,84,'30px')+hot(714,Y(1210),290,84,'30px')+hot(714,Y(1296),290,84,'30px');
+ $('mid').innerHTML=m;gT($('mid'));
+ /* ---- the menu: a slim parchment bar floating over the foot of the picture ---- */
+ const kn=fw,sb=Math.min(22,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb'))||0)*.6),ny=H-(NAVH+NAVB)*kn-sb;
+ let n=`<div style="position:absolute;left:10px;top:0;width:370px;height:${NAVH}px;box-sizing:border-box;border-radius:${NAVH/2}px;background:url(a/parch.webp) center/390px 760px;border:1px solid #a47c36;box-shadow:0 0 0 2.5px rgba(246,222,176,.9),0 0 0 3.2px rgba(154,116,50,.75),0 5px 12px ${NIGHT?'rgba(4,8,24,.55)':'rgba(70,42,12,.38)'}"></div>`;
+ const NAV=[['ritual','Ritual'],['sky','Sky'],['oracle','Oracle'],['el','Elements'],['journal','Journal'],['cos','My Cosmos']];
+ NAV.forEach(([id,l],i)=>{const x=46+i*59.6,on=id==='cos';if(on)n+=`<div class="glow" style="left:${x}px;top:${NAVH/2-2}px;width:58px;height:46px"></div>`;
+  n+=`<div class="nv${on?' on':''}" style="left:${x}px;top:${on?7:9}px"><img src="a/n-${id}.webp" alt="">${l}</div>`});
+ $('nav').innerHTML=n;$('nav').style.width='390px';
+ $('nav').style.transform=`translate(0px,${ny}px) scale(${kn})`;
+}
+function stars(W,H){
+ const c=$('stars'),d=2;c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.scale(d,d);
+ let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<46;i++){const px=R()*W,py=R()*H*.9,r=40+R()*90,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(150,165,205,.10)');g.addColorStop(1,'rgba(150,165,205,0)');x.fillStyle=g;x.fillRect(px-r,py-r,2*r,2*r)}
+ for(let i=0;i<W*H/260;i++){const a=R()*.7+.15;x.fillStyle=`rgba(${R()<.5?'240,214,160':'220,226,240'},${a})`;x.beginPath();x.arc(R()*W,R()*H,R()*.8+.25,0,7);x.fill()}
+ for(let i=0;i<W*H/9000;i++){const px=R()*W,py=R()*H*.85,r=R()*4+2.5;x.fillStyle='rgba(238,200,120,.9)';x.beginPath();
+  x.moveTo(px,py-r);x.lineTo(px+r*.22,py-r*.22);x.lineTo(px+r,py);x.lineTo(px+r*.22,py+r*.22);x.lineTo(px,py+r);x.lineTo(px-r*.22,py+r*.22);x.lineTo(px-r,py);x.lineTo(px-r*.22,py-r*.22);x.fill()}
+}
+build();addEventListener('resize',build);
+</script><script src="live.js"></script></body></html>

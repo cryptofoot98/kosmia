@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kosmia Journal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Cormorant+SC:wght@500;600;700&display=swap">
+<style>
+:root{--sb:env(safe-area-inset-bottom,0px)}html,body{margin:0;height:100%;overflow:hidden;background:#f6cfa2}
+#scr{position:fixed;inset:0;overflow:hidden;max-width:560px;margin:0 auto}
+.L{position:absolute;inset:0}
+#parch{background:url(a/parch.webp) center/100% 100%}
+#frame,#frameb{background:url(a/frame.webp) center/100% 100%;pointer-events:none}
+/* the lilies again, in front of the clouds that cross the arch */
+#frameb{-webkit-mask-image:linear-gradient(transparent 21%,#000 23.5%);mask-image:linear-gradient(transparent 21%,#000 23.5%)}
+/* header sky: only inside the gold arch */
+#hsky{-webkit-mask:url(a/framemask.png) 0 0/100% 100% no-repeat;mask:url(a/framemask.png) 0 0/100% 100% no-repeat}
+#skyimg{position:absolute;left:50%;top:0;transform:translateX(-50%)}
+#navy{display:none;-webkit-mask:url(a/navymask2.png) 0 0/100% 100% no-repeat;mask:url(a/navymask2.png) 0 0/100% 100% no-repeat;
+ background:#12294a url(a/navy.webp) center/cover}
+#navy canvas{position:absolute;inset:0;width:100%;height:100%}
+.night #navy{display:block}
+.night #hsky{-webkit-mask-image:url(a/navymask2.png);mask-image:url(a/navymask2.png)}
+.g{position:absolute;left:0;top:0;transform-origin:0 0}
+.g>*{position:absolute}
+.t{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;color:#3b2513}
+.k1{font:500 30px/1 'EB Garamond',serif;letter-spacing:.24em;padding-left:.24em}
+.k2{font:italic 500 19.5px/1 'EB Garamond',serif}
+.k3{font:500 10.8px/1.35 'EB Garamond',serif;color:#3f2814}
+.k4{font:italic 500 21px/1 'EB Garamond',serif}
+.k5{font:italic 500 13.6px/1.02 'EB Garamond',serif}
+.k5s{font:italic 500 10.4px/1 'EB Garamond',serif}
+.k6{font:italic 500 18.5px/1 'EB Garamond',serif;color:#f4e2b8;text-shadow:0 0 8px rgba(10,16,44,.9)}
+.k7{font:italic 500 11px/1.35 'EB Garamond',serif;color:#efdcb4;text-shadow:0 0 6px rgba(10,16,44,.9)}
+.img{transform:translate(-50%,-50%)}
+.med{transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;filter:drop-shadow(0 1px 2px rgba(90,60,20,.25))}
+.tick{width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;border:1.2px solid #4a3017;box-sizing:border-box;cursor:pointer}
+.tick.s{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}
+.tick.on{background:radial-gradient(circle,#c8943c 0 45%,transparent 52%)}
+#me{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:1.6px solid #3b2513;background:rgba(244,230,204,.85);display:grid;place-items:center}
+#me svg{width:62%;fill:#3b2513}
+.nv{transform:translate(-50%,0);display:grid;justify-items:center;gap:2px;font:500 10.8px/1 'EB Garamond',serif;color:#2f1d0e;white-space:nowrap;cursor:pointer}
+.nv img{height:23px;width:auto;display:block}
+.nv.on{font-size:11.6px;font-weight:600}
+.nv.on img{height:26px;filter:drop-shadow(0 0 5px rgba(246,196,100,.95)) drop-shadow(0 0 12px rgba(246,196,100,.6))}
+.glow{border-radius:50%;background:radial-gradient(circle,rgba(255,226,160,.75),rgba(255,226,160,0) 70%);transform:translate(-50%,-50%)}
+/* night: lettering in moonlit cream and gold */
+.night .hd .t{color:#f3e2bb;text-shadow:0 0 10px rgba(8,14,40,.9)}
+.night .hd .k1{color:#e9c98a}
+.night .hd .k3{color:#e7d4aa}
+.night #me{background:rgba(20,32,68,.85);border-color:#ecd39c}.night #me svg{fill:#f1e0bb}
+.k1s{font:italic 500 33px/1 'EB Garamond',serif}
+.pl{font:500 12.5px/1 'EB Garamond',serif;color:#3b2513}
+.pz{font:italic 500 20px/1 'EB Garamond',serif;transform:translate(0,-50%);color:#3b2513}
+.orb{position:absolute;left:0;top:0;width:0;height:0;animation:orbSpin linear infinite}
+.ob{position:absolute;top:0;width:0;height:0;animation:orbSpin linear infinite reverse;cursor:pointer}
+.ob>*,.orb>*{position:absolute}
+@keyframes orbSpin{to{transform:rotate(360deg)}}
+.skyn .pl{color:#f3e2bb;text-shadow:0 0 6px rgba(8,14,40,.95)}
+</style><link rel="stylesheet" href="live.css"><script src="pre.js"></script></head>
+<body><div id="scr">
+ <img id="base" alt="" style="position:absolute;left:0;top:0"> <div id="behind" class="L"><div id="clg" class="g"></div><div id="arcg" class="g"></div><div id="midb" class="g"></div></div> <div id="dome" class="g"></div> <img id="foot2" alt="" style="position:absolute;left:0;-webkit-mask-image:linear-gradient(#000 88%,transparent 96%);mask-image:linear-gradient(#000 88%,transparent 96%)"> <img id="foot" alt="" style="position:absolute;left:0"> <div id="fr" class="L"></div> <div id="hdr" class="g"></div> <div id="mid" class="g"></div>
+ <div id="nav" class="g"></div>
+ <div id="top" class="g"></div>
+</div>
+<script>
+const NIGHT=false; /* Sky has no evening version */
+document.documentElement.classList.toggle('night',NIGHT);
+const done=(new URLSearchParams(location.search).get('done')||'00000').padEnd(5,'0').split('').map(Number);
+const $=id=>document.getElementById(id);
+const T=(cls,x,y,html,st='')=>`<div class="t ${cls}" style="left:${x}px;top:${y}px;${st}">${html}</div>`;
+const I=(src,x,y,w,st='',cls='img')=>`<img class="${cls}" src="a/${src}.webp" style="left:${x}px;top:${y}px;width:${w}px;${st}" alt="">`;
+const C=(cx,cy,r)=>`M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+const spark=(x,y,s,c)=>`<path d="M${x} ${y-s}L${x+s*.22} ${y-s*.22}L${x+s} ${y}L${x+s*.22} ${y+s*.22}L${x} ${y+s}L${x-s*.22} ${y+s*.22}L${x-s} ${y}L${x-s*.22} ${y-s*.22}z" fill="${c}"/>`;
+const orn=(y,x0,x1,c,mid='star')=>{const cx=195;let s=`<svg style="left:0;top:${y-8}px" width="390" height="16" viewBox="0 ${y-8} 390 16"><path d="M${x0} ${y}H${cx-13}M${cx+13} ${y}H${x1}" stroke="${c}" stroke-width=".9"/>`;
+ s+=mid==='star'?spark(cx,y,6,c):`<path d="M${cx+2} ${y-6}a6 6 0 1 0 0 12a4.8 4.8 0 1 1 0-12z" fill="${c}"/>`;return s+'</svg>'};
+const SIGN=(new URLSearchParams(location.search).get('sign'))||'Virgo';
+const NAVH=52,NAVB=9,NAVTOP=NAVH+NAVB+9;
+function build(){
+ const W=Math.min(innerWidth,560),H=innerHeight,fw=W/390,OPEN=NIGHT&&!(done[0]&&done[1]&&done[2]),need=k=>OPEN?276*fw+462*k:376*fw+338*k,k=Math.min(fw,OPEN?(H-276*fw)/462:(H-376*fw)/338),cw=390*k,ox=(W-cw)/2;
+ /* ---- the base: the painting itself, never stretched; its cloud foot rides up with the menu on short screens ---- */
+ const bh=W*1748/899,base=$('base'),foot=$('foot');
+ document.documentElement.classList.remove('night');document.documentElement.classList.toggle('skyn',NIGHT);base.src='a/base.webp';base.style.width=W+'px';base.style.height=bh+'px';{const f=H>bh-40*fw?'linear-gradient(#000 96.3%,transparent 98.2%)':'none';base.style.webkitMaskImage=f;base.style.maskImage=f}
+ foot.src='a/foot'+(NIGHT?'n':'')+'.webp';foot.style.width=W+'px';foot.style.height=(W*368/899)+'px';foot.style.top=(H-W*368/899)+'px';
+ const cs='',B=()=>'';
+ $('top').innerHTML='';
+ $('top').style.transform=`scale(${fw})`;
+ /* ---- Journal: the open book with its paper notes ---- */
+ $('hdr').innerHTML=`<div class="hd" style="position:absolute;left:0;top:0"><div style="position:absolute;left:45px;top:74px;width:300px;height:110px;border-radius:50%;background:radial-gradient(ellipse,rgba(248,216,178,.9) 0,rgba(248,216,178,.55) 45%,rgba(248,216,178,0) 72%)"></div>`+T('k1s',195,116,'Journal')+T('k3',195,160,'A personal space for reflection,<br>intention and discovery.','font-size:13px;line-height:1.3;font-style:italic')+`</div>`+orn(139,140,250,'#9a6e2c');
+ $('hdr').style.width='390px';$('hdr').style.transform=`scale(${fw})`;
+ const u=.4338,top0=176*fw,M0=366,M1=1408,avail=H-92*fw-top0,kk=Math.min(1,avail/((M1-M0)*u*fw)),ex=Math.max(0,avail-(M1-M0)*u*fw*kk),gs=fw*u*kk,gy=top0-M0*gs,gx=W/2-449.5*gs;
+ const gT=el=>{el.style.width='899px';el.style.transform=`translate(${gx}px,${gy}px) scale(${gs})`};
+ const V='?v=3',tb=Math.min(1.1,1/kk);
+ const tt=(x,y,h)=>`<div class="t" style="left:${x}px;top:${y}px;font:italic 600 ${37*Math.min(1.05,1/kk)}px/1 'EB Garamond',serif;color:#33200f;-webkit-text-stroke:.6px #33200f">${h}</div>`;
+ const ts=(x,y,h)=>`<div class="t" style="left:${x}px;top:${y}px;font:italic 500 ${23.5*tb}px/1.16 'EB Garamond',serif;color:#3a2613;-webkit-text-stroke:.25px #3a2613">${h}</div>`;
+ $('clg').innerHTML='';$('clg').style.filter='none';$('arcg').innerHTML='';$('midb').innerHTML='';
+ {const bm=`url(a/pmask.png) 0 0/${W}px ${bh}px no-repeat`;$('behind').style.webkitMask=bm;$('behind').style.mask=bm;}
+ {const s=W/899,ft=H-368*s;const d=Math.max(0,Math.min(84*fw,ft-1330*s)),f2=$('foot2');f2.src='a/foot.webp';f2.style.width=W+'px';f2.style.height=(368*s)+'px';f2.style.top=(ft-d)+'px';f2.style.display=d>2?'block':'none';
+  $('fr').innerHTML=`<img src="a/lil.webp" style="position:absolute;left:0;top:${960*s}px;width:${W}px" alt="">`}
+ // the book lies in front, as in the picture; its lettering is written on top
+ $('dome').innerHTML='';$('mid').innerHTML=`<img src="a/j-book.webp${V}" style="left:0;top:355px;width:899px;filter:drop-shadow(0 6px 10px rgba(70,42,12,.3))" alt="">`+tt(242,627,'Write')+ts(245,678,'Capture a thought,<br>a feeling.')+tt(692,634,'My Reflections')+ts(694,689,'Your moments<br>of understanding.')+tt(666,887,'My Gratitude')+ts(651,955,'The moments and<br>people you<br>appreciate.')+tt(277,997,'My Intentions')+ts(276,1053,'The things you<br>choose to nurture.')+tt(693,1113,'My Library')+ts(688,1180,'The words you<br>have chosen<br>to keep.')+hot(245,650,330,190,'18%')+hot(640,665,360,200,'18%')+hot(640,925,340,230,'18%')+hot(250,1022,320,180,'18%')+hot(640,1160,330,210,'18%')+`<div class="flame" style="left:115px;top:462px"></div>`;gT($('mid'));
+ /* ---- the menu: a slim parchment bar floating over the foot of the picture ---- */
+ const kn=fw,sb=Math.min(22,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb'))||0)*.6),ny=H-(NAVH+NAVB)*kn-sb;
+ let n=`<div style="position:absolute;left:10px;top:0;width:370px;height:${NAVH}px;box-sizing:border-box;border-radius:${NAVH/2}px;background:url(a/parch.webp) center/390px 760px;border:1px solid #a47c36;box-shadow:0 0 0 2.5px rgba(246,222,176,.9),0 0 0 3.2px rgba(154,116,50,.75),0 5px 12px ${NIGHT?'rgba(4,8,24,.55)':'rgba(70,42,12,.38)'}"></div>`;
+ const NAV=[['ritual','Ritual'],['sky','Sky'],['oracle','Oracle'],['el','Elements'],['journal','Journal'],['cos','My Cosmos']];
+ NAV.forEach(([id,l],i)=>{const x=46+i*59.6,on=id==='journal';if(on)n+=`<div class="glow" style="left:${x}px;top:${NAVH/2-2}px;width:58px;height:46px"></div>`;
+  n+=`<div class="nv${on?' on':''}" style="left:${x}px;top:${on?7:9}px"><img src="a/n-${id}.webp" alt="">${l}</div>`});
+ $('nav').innerHTML=n;$('nav').style.width='390px';
+ $('nav').style.transform=`translate(0px,${ny}px) scale(${kn})`;
+}
+function stars(W,H){
+ const c=$('stars'),d=2;c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.scale(d,d);
+ let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<46;i++){const px=R()*W,py=R()*H*.9,r=40+R()*90,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(150,165,205,.10)');g.addColorStop(1,'rgba(150,165,205,0)');x.fillStyle=g;x.fillRect(px-r,py-r,2*r,2*r)}
+ for(let i=0;i<W*H/260;i++){const a=R()*.7+.15;x.fillStyle=`rgba(${R()<.5?'240,214,160':'220,226,240'},${a})`;x.beginPath();x.arc(R()*W,R()*H,R()*.8+.25,0,7);x.fill()}
+ for(let i=0;i<W*H/9000;i++){const px=R()*W,py=R()*H*.85,r=R()*4+2.5;x.fillStyle='rgba(238,200,120,.9)';x.beginPath();
+  x.moveTo(px,py-r);x.lineTo(px+r*.22,py-r*.22);x.lineTo(px+r,py);x.lineTo(px+r*.22,py+r*.22);x.lineTo(px,py+r);x.lineTo(px-r*.22,py+r*.22);x.lineTo(px-r,py);x.lineTo(px-r*.22,py-r*.22);x.fill()}
+}
+build();addEventListener('resize',build);
+</script><script src="live.js"></script></body></html>
