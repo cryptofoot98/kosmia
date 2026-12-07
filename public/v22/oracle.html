@@ -82,18 +82,16 @@ function build(){
  const cs='',B=()=>'';
  $('top').innerHTML='';
  $('top').style.transform=`scale(${fw})`;
- /* ---- Oracle: the painting itself is the whole screen, never stretched; only its painted menu is given back to the clouds ---- */
- {const s=W/899,CUT=1512,NEED=1412,navTop=H-(NAVH+NAVB)*fw,dy=Math.max(0,Math.min(60*fw,NEED*s-navTop));
-  base.src='a/b-oracle.webp?v=3';base.style.top=(-dy)+'px';base.alt='Oracle';
-  const tall=H>bh-dy-2;{const f=tall?'linear-gradient(#000 93%,transparent 96.2%)':'none';base.style.webkitMaskImage=f;base.style.maskImage=f}
-  const fh=368*s,ft=H-fh,m=Math.max(0,(CUT+20)*s-dy-ft),show=fh-m>=80*fw;foot.src='a/f-oracle.webp?v=3';foot.style.display=show?'block':'none';
-  {const g=m>0?`linear-gradient(transparent ${m}px,#000 ${m+30*fw}px)`:'none';foot.style.webkitMaskImage=g;foot.style.maskImage=g}
-  $('foot2').style.display='none';
-  // on screens taller than the painting, banks of the same cloud carry it down to the foot
-  let bk='';if(tall)for(let y=bh*.93-dy-205*s;y<ft-20*fw;y+=44*fw)bk+=`<img src="${foot.src.replace('/f-','/b-').replace('.webp','-k.webp')}" style="position:absolute;left:0;top:${y}px;width:${W}px;height:${fh}px;-webkit-mask-image:linear-gradient(#000 60%,transparent 78%);mask-image:linear-gradient(#000 60%,transparent 78%)" alt="">`;
-  for(const id of['hdr','clg','arcg','midb','dome','fr'])$(id).innerHTML='';$('dome').innerHTML=bk;$('dome').style.transform='none';
-  $('behind').style.webkitMask='none';$('behind').style.mask='none';
-  const mid=$('mid');mid.innerHTML=hot(700,905,300,270)+hot(245,575,290,300)+hot(200,905,300,270)+hot(655,600,290,270);mid.style.width='899px';mid.style.transform=`translate(0px,${-dy}px) scale(${s})`;}
+ /* ---- Oracle: the shared page, sky and header of every place; the doors painted for this place lie in its middle ---- */
+ $('hdr').innerHTML=`<div class="hd" style="position:absolute;left:0;top:0"><div style="position:absolute;left:45px;top:74px;width:300px;height:110px;border-radius:50%;background:radial-gradient(ellipse,rgba(248,216,178,.9) 0,rgba(248,216,178,.55) 45%,rgba(248,216,178,0) 72%)"></div>`+T('k1s',195,116,'Oracle')+T('k3',195,160,'Guidance, insight and deeper<br>meaning for your journey.','font-size:13px;line-height:1.3;font-style:italic')+`</div>`+orn(139,140,250,'#9a6e2c');
+ $('hdr').style.width='390px';$('hdr').style.transform=`scale(${fw})`;
+ const u=.4338,top0=192*fw,M0=400,M1=1350,avail=H-98*fw-top0,kk=Math.min(1,avail/((M1-M0)*u*fw)),ex=Math.max(0,avail-(M1-M0)*u*fw*kk),gs=fw*u*kk,gy=top0+ex*.45-M0*gs,gx=W/2-449.5*gs;
+ const gT=el=>{el.style.width='899px';el.style.transform=`translate(${gx}px,${gy}px) scale(${gs})`};
+ const V='?v=3',at=(src,x,y,w,st='')=>`<img src="a/${src}.webp${V}" style="left:${x}px;top:${y}px;width:${w}px;${st}" alt="">`;
+ $('clg').innerHTML='';$('arcg').innerHTML='';$('midb').innerHTML='';$('dome').innerHTML='';
+ {const s=W/899,ft=H-368*s;foot.src='a/foot.webp';const d=Math.max(0,Math.min(84*fw,ft-1330*s)),f2=$('foot2');f2.src='a/foot.webp';f2.style.width=W+'px';f2.style.height=(368*s)+'px';f2.style.top=(ft-d)+'px';f2.style.display=d>2?'block':'none';
+  $('fr').innerHTML=`<img src="a/lil.webp" style="position:absolute;left:0;top:${960*s}px;width:${W}px" alt="">`}
+ $('mid').innerHTML=at('c-oracle',0,390,899)+hot(450,1110,340,240)+hot(450,590,340,250)+hot(215,850,250,300)+hot(682,850,250,300);gT($('mid'));
  /* ---- the menu: a slim parchment bar floating over the foot of the picture ---- */
  const kn=fw,sb=Math.min(22,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb'))||0)*.6),ny=H-(NAVH+NAVB)*kn-sb;
  let n=`<div style="position:absolute;left:10px;top:0;width:370px;height:${NAVH}px;box-sizing:border-box;border-radius:${NAVH/2}px;background:url(a/parch.webp) center/390px 760px;border:1px solid #a47c36;box-shadow:0 0 0 2.5px rgba(246,222,176,.9),0 0 0 3.2px rgba(154,116,50,.75),0 5px 12px ${NIGHT?'rgba(4,8,24,.55)':'rgba(70,42,12,.38)'}"></div>`;

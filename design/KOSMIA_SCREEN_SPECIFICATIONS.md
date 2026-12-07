@@ -1,0 +1,60 @@
+# Kosmia screen specifications
+
+Each place is defined in `public/k/pages.js` (labels, live illustrations, tap areas) on its scene, and wrapped by the
+shared shell (`public/k/shell.js`). Inside the app each place runs as a same-origin frame; a tap sends the app the route
+below and the app does what its own tap would do, so pop-ups, pages and saved data are the app's own.
+
+Common to all: header (KOSMIA, title, subtitle, divider), shared frame, shared navigation.
+
+## Ritual — The Sacred Sanctuary
+Subtitle: "A sacred rhythm for your day — to set, live, reflect and release."
+
+| Element | Opens |
+|---|---|
+| Daily Horoscope (scroll arch) | today's horoscope pop-up (`/?open=r0`) |
+| Whisper (card arch) | the Whisper (`/?open=r1`) |
+| Intention (lotus arch) | set your intention (`/?open=r2`) |
+| Unwind (bowl) | evening unwind (`/?open=r3`) |
+| Reflection (book and quill) | evening reflection (`/?open=r4`) |
+
+Completion: each of the five has a small gold ring on its plaque that fills with light when done, and a glow above it.
+The app passes today's progress (`done=`) and whether it is evening (`night`).
+
+## Sky — The Celestial Observatory
+Subtitle: "The universe right now, and what it means for you." Night scene; light text.
+
+Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune and Pluto each open their own pop-up
+(`/horoscope?open=sun|moon|pl-<Name>`). The right side shows the user's sign: its constellation (drawn live, twelve
+available), glyph, name and "Your cosmic sign", opening the sign's reading (`/horoscope?open=sign`). The Cosmic Calendar
+plaque opens `/discover/calendar`.
+
+Known limit: the bodies are about 27–35 points apart, under the 44-point target. Each tap area is the whole row
+(body and name, about 140 points wide). Spacing them further would change the approved composition.
+
+## Oracle — The Mystical Compass
+Subtitle: "Guidance, insight and deeper meaning for your journey."
+
+Dreams (moon) → `/discover/dreams` · Kassandra (crystal ball) → `/kassandra` · Synchronicity (white bird) →
+`/discover/signs` · Tarot (cards) → `/tarot/spreads`. Saved readings are reached from Journal's My Library.
+
+## Elements — The Botanical Temple
+Subtitle: "Stones, herbs and the lights within, gathered for your days."
+
+Crystals → `/elements/crystals` · Herbal Cup → `/elements/drink` · Sacred Smoke → `/elements/burn` · Chakras →
+`/elements/chakras`. Each alcove's whole column is the tap area.
+
+## Journal — The Sacred Manuscript
+Subtitle: "A personal space for reflection, intention and discovery."
+
+On the book: My Reflections (quill) → `/tarot/reflections` · My Gratitude (lotus) → `/tarot/gratitude` ·
+My Intentions (moon) → `/tarot/intentions` · My Library (books) → `/tarot/library`.
+Below the book: "Write in My Journal" → `/tarot/write`.
+
+## My Cosmos — The Personal Sanctuary
+Subtitle: "Your astrological world and personal insights."
+
+Who You Are → `/you/identity` · My Birth Chart → `/you/chart` · My Numbers → `/discover/numerology` ·
+My Relationships → `/you/people` · Settings ("Membership, account, notifications & ritual times.") → `/you/preferences`.
+
+Personal: when the app knows them, Who You Are shows the user's Sun, Moon and Rising, and My Numbers their Life Path.
+The seated woman is part of the landscape, never inside a tile. This is the only screen with a prominent figure.

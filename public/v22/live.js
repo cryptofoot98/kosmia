@@ -6,7 +6,7 @@ function lay(){
  const W=Math.min(innerWidth,560),fw=W/390,bh=W*1748/899,m=`url(a/navymask.png) 0 0/${W}px ${bh}px no-repeat`;
  live.style.width=W+'px';live.style.height=(168*fw)+'px';live.style.webkitMask=m;live.style.mask=m;live.style.setProperty('--w',(W+30)+'px');
  let h='';TW.forEach(([x,y,s,d])=>{h+=`<img class="tw" src="a/star.webp" style="left:${x*fw}px;top:${y*fw}px;width:${s*2.2*fw}px;animation-delay:${-d}s;animation-duration:${3.4+d*.5}s" alt="">`});
- if(!/cosmos/.test(location.pathname))[['w1',116,56,74,-12,1],['w2',44,46,44,-30,-1],['w2',82,84,60,-24,1],['w1',50,96,48,-6,-1],['w1',68,38,56,-44,-1],['w2',102,70,82,-60,-1],['w1',40,76,42,-20,1]].forEach(([s,w,y,t,d,f])=>{if(/oracle|elements/.test(location.pathname)){if(y>60)return;w*=.62;y=22+y*.42}h+=`<img class="cl" src="a/${s}.webp" style="top:${y*fw}px;width:${w*fw}px;--f:${f};animation-duration:${t}s;animation-delay:${d}s" alt="">`});
+ if(!/cosmos/.test(location.pathname))[['w1',116,56,74,-12,1],['w2',44,46,44,-30,-1],['w2',82,84,60,-24,1],['w1',50,96,48,-6,-1],['w1',68,38,56,-44,-1],['w2',102,70,82,-60,-1],['w1',40,76,42,-20,1]].forEach(([s,w,y,t,d,f])=>{h+=`<img class="cl" src="a/${s}.webp" style="top:${y*fw}px;width:${w*fw}px;--f:${f};animation-duration:${t}s;animation-delay:${d}s" alt="">`});
  live.innerHTML=h}
 lay();addEventListener('resize',lay);
 // press: the same gold breath on anything that can be tapped

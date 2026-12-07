@@ -6286,7 +6286,7 @@ const flowMount=async()=>{
 }
 // a link from the new place screens (?open=…) keeps its page and opens the same pop-up a tap there would
 const DEEP=new URLSearchParams(location.search).get('open');
-if(S.sign&&(!C.enabled||C.hasStoredSession())){applyLocation();if(DEEP){if(DEEP==='eve')V.ritEve=true;const u=new URLSearchParams(location.search);u.delete('open');history.replaceState(history.state,'',location.pathname+(u.toString()?'?'+u:''));if(V.q)delete V.q.open}else if(!EMB&&V.sec!=='home'&&!onboarding()){V.sec='home';V.tab.home='today';history.replaceState(history.state,'','/')}}   // opening the app always lands on Todayelse V.sec='welcome';
+if(S.sign&&(!C.enabled||C.hasStoredSession())){applyLocation();if(DEEP){if(DEEP==='eve'||DEEP==='r3'||DEEP==='r4')V.ritEve=true;const u=new URLSearchParams(location.search);u.delete('open');history.replaceState(history.state,'',location.pathname+(u.toString()?'?'+u:''));if(V.q)delete V.q.open}else if(!EMB&&V.sec!=='home'&&!onboarding()){V.sec='home';V.tab.home='today';history.replaceState(history.state,'','/')}}   // opening the app always lands on Todayelse V.sec='welcome';
 render();
 // the same tap a link names (?open=…): a step of the Ritual, the evening, Sky's Sun, Moon, planets and sign, a Calendar sheet
 const deepSel=op=>{const m=/^r([0-4])$/.exec(op||''),c=/^cal-(\w*)$/.exec(op||'');return m?`.rit-pan[data-p="${m[1]}"]`:c?`[data-cal="f"][data-v="${c[1]==='all'?'':c[1]}"]`:/^(sun|moon|sign)$/.test(op)?`[data-skp="${op}"]`:/^pl-[A-Z][a-z]+$/.test(op||'')?`[data-skp="pl:${op.slice(3)}"]`:''};
@@ -6388,7 +6388,7 @@ const key=()=>{if(EMB||!S.sign||onboarding())return null;const t=tab();
  if(V.sec==='elements')return t==='home'?'elements':null;
  if(V.sec==='you')return t==='home'?'cosmos':null;return null};
 const src=k=>{const sg=S.sign||'aries',r=V.ritState?V.ritState():{d:'00000',eve:false};
- return `/v22/${k}.html?live&embed&sign=${sg[0].toUpperCase()+sg.slice(1)}${k==='ritual'?`&${r.eve?'night':'day'}&done=${r.d}`:'&day'}`};
+ return `/${k==='calendar'?'v22':'k'}/${k}.html?live&embed&sign=${sg[0].toUpperCase()+sg.slice(1)}${k==='ritual'?`&${r.eve?'night':'day'}&done=${r.d}`:'&day'}`};
 const frame=k=>{let f=F22[k];if(!f){f=document.createElement('iframe');f.title=k;f.className='cold';box.append(f);F22[k]=f;if(k==='cosmos')f.addEventListener('load',()=>sayProf())}const u=src(k);if(f.dataset.u!==u){f.dataset.u=u;f.src=u}return f};
 const say=(f,m)=>{try{f.contentWindow.postMessage(m,location.origin)}catch(e){}};
 // My Cosmos shows you first: your name, your three lights, your birth and your Life Path, sent to its painted page
@@ -6432,7 +6432,7 @@ function sync(){const k=key();document.body.classList.toggle('v22',!!k);under(k)
 addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||typeof e.data.kgo!=='string')return;
  const u=new URL(e.data.kgo,location.origin),op=u.searchParams.get('open'),[,s0='',t='']=u.pathname.split('/'),sec=s0||'home';
  if(!SECTIONS[sec]&&sec!=='home')return;
- if(op==='eve')V.ritEve=true;if(op==='morn')V.ritEve=false;
+ if(op==='eve'||op==='r3'||op==='r4')V.ritEve=true;if(op==='morn')V.ritEve=false;
  if(sec==='tarot'&&t==='write'&&V.sec==='tarot'&&tab()==='journal'){V.jrOpen=true;render();const w=document.querySelector('[data-jx="write"]');if(w){w.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));return}}
  if(V.sec===sec&&tab()===(t||landing(sec)))render();else go(sec,t||undefined);
  deepTap(op,60)});
