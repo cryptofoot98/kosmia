@@ -20,6 +20,15 @@ Subtitle: "A sacred rhythm for your day — to set, live, reflect and release."
 Completion: each of the five has a small gold ring on its plaque that fills with light when done, and a glow above it.
 The app passes today's progress (`done=`) and whether it is evening (`night`).
 
+Sub-pages (one shared parchment, rising to just under KOSMIA; slide down to close):
+- **Whisper** — crown, title, the card (tap to flip; it grows to show the message), "Carry This With Me" once revealed.
+- **Horoscope** — sun and moons, title, medallion with the user's sign, Sun/Moon/Rising line, today's reading,
+  three folding sections (Love, Career, Wellbeing), "Carry This Wisdom", small moon at the foot.
+- **Intention** — crown, lotus, writing box with quill, six intention chips, "Set My Intention".
+- **Unwind** — crown, moon medallion, a line recalling the morning's intention, Yes / Partly / Not yet moons,
+  tea bowl, "Continue to Reflection" (opens Reflection).
+- **Reflection** — crown, writing box, mirror, four question chips, gratitude note, "Save Reflection", "Not tonight".
+
 ## Sky — The Celestial Observatory
 Subtitle: "The universe right now, and what it means for you." Night scene; light text.
 

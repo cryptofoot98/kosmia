@@ -3442,47 +3442,90 @@ const pqCard=(h,body,cls='')=>`<div class="pq-card${cls?' '+cls:''}">${h?`<h3>${
 function pqFit(){document.querySelectorAll('#app .rt.pq').forEach(t=>{const sc=t.querySelector('.pq-sc');if(!sc)return;const r0=sc.getBoundingClientRect();let bot=0;
  for(const c of sc.children){const r=c.getBoundingClientRect();if(r.height)bot=Math.max(bot,r.bottom)}
  const need=bot-r0.top+sc.scrollTop+(r0.top-t.getBoundingClientRect().top)+44;
- t.style.setProperty('--pqt',Math.round(Math.max(shTop(),Math.min(innerHeight-need,innerHeight*.4)))+'px')})}
+ t.style.setProperty('--pqt',shTop()+'px')})}
+/* ---------- the five Ritual pages, rebuilt from the user's designs (7 Dec 2026): one parchment for all five (/k/a/r: torn
+   top, seamless paper, vines and magnolias held to the foot), each page's own painted head, its words live. Every sheet
+   rises to the same line, just under KOSMIA ---------- */
+const RA='/k/a/r/';
+// a painted piece, sized in the design's own 850-wide pixels
+const rsA=(f,w,cls='',st='')=>`<img class="rs-a${cls?' '+cls:''}" src="${RA}${f}.webp" alt="" style="width:calc(var(--pw,100vw)*${w}/850*var(--rk,1))${st?';'+st:''}">`;
+// a separate painted layer, placed by the design's own 850-wide coordinates inside a head (x from the left edge, y from the head's top)
+const rsL=(f,x,y,w,cls='')=>`<img class="rs-a rs-ly${cls?' '+cls:''}" src="${RA}${f}.webp" alt="" style="left:calc(50% + var(--pw,100vw)*${(x-425).toFixed(1)}/850*var(--rk,1));top:calc(var(--pw,100vw)*${y}/850*var(--rk,1));width:calc(var(--pw,100vw)*${w}/850*var(--rk,1))">`;
+const rsH=(h,inner)=>`<div class="rs-head" style="height:calc(var(--pw,100vw)*${h}/850*var(--rk,1))">${inner}</div>`;
+const RCROWN=rsL('crown',73,1,703);
+// the light around the Whisper card: a soft glow and two rings of sparks, drawn (no image)
+const RHALO=(()=>{let o='';const sp=(x,y,r,a)=>`<path opacity="${a}" d="M${x} ${(y-r).toFixed(1)}l${(r*.22).toFixed(1)} ${(r*.78).toFixed(1)} ${(r*.78).toFixed(1)} ${(r*.22).toFixed(1)} ${(-r*.78).toFixed(1)} ${(r*.22).toFixed(1)} ${(-r*.22).toFixed(1)} ${(r*.78).toFixed(1)} ${(-r*.22).toFixed(1)} ${(-r*.78).toFixed(1)} ${(-r*.78).toFixed(1)} ${(-r*.22).toFixed(1)} ${(r*.78).toFixed(1)} ${(-r*.22).toFixed(1)}z"/>`;
+ [[205,150,26,0],[250,176,34,.5],[287,190,30,.25]].forEach(([rx,ry,n,ph],k)=>{for(let i=0;i<n;i++){const t=(i+ph)/n*Math.PI*2,x=295+rx*Math.cos(t),y=195+ry*Math.sin(t);if(Math.abs(x-295)<150)continue;
+  const big=(i*7+k*3)%5===0;o+=big?sp(x.toFixed(1),y,7.5-k,(.95-k*.15).toFixed(2)):`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2.6-k*.5).toFixed(1)}" opacity="${(.85-k*.15).toFixed(2)}"/>`}});
+ return `<svg class="rs-halo" viewBox="0 0 590 390" aria-hidden="true"><defs><radialGradient id="rsHg"><stop offset="0" stop-color="#FFF6DC" stop-opacity="1"/><stop offset=".6" stop-color="#FFF1CC" stop-opacity=".7"/><stop offset="1" stop-color="#FBE9BE" stop-opacity="0"/></radialGradient></defs><ellipse cx="295" cy="195" rx="290" ry="190" fill="url(#rsHg)"/><g fill="#C9973F">${o}</g></svg>`})();
+const rs=(id,label,inner,bar,cls='')=>`<section class="rt pq rs${cls?' '+cls:''}" id="${id}" aria-label="${label}"><div class="rs-paper" aria-hidden="true"></div><i class="mo-grip" aria-hidden="true"></i><div class="pq-sc">${inner}</div><div class="rs-vig" aria-hidden="true"></div>${bar}</section>`;
+const rsBtn=(label,attr)=>`<button class="pq-btn rs-btn" ${attr}><span>${label}</span></button>`;
+const RSTAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z"/></svg>';
+// the six small ink drawings on the intention buttons
+const RIC={Clarity:'<path d="M16 25c-3-3-4-7-0-12 4 5 3 9 0 12zM16 25c-4-1-8-4-9-9 5 0 8 3 9 9zM16 25c4-1 8-4 9-9-5 0-8 3-9 9zM16 25c-6 1-11-1-13-5 5-1 9 1 13 5zM16 25c6 1 11-1 13-5-5-1-9 1-13 5z"/>',
+ 'Self-Love':'<path d="M16 26C9 20 4 16 4 11a5.5 5.5 0 0 1 12-2 5.5 5.5 0 0 1 12 2c0 5-5 9-12 15z"/>',
+ Balance:'<path d="M15 28V14M15 19c-1-5-5-8-10-8 0 5 4 8 10 8zM15 15c1-5 5-8 10-8 0 5-4 8-10 8z"/>',
+ Productivity:'<circle cx="16" cy="16" r="5.5"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/>',
+ Peace:'<path d="M21 5a11 11 0 1 0 6 17A9 9 0 0 1 21 5z"/>',
+ Confidence:'<path d="M16 3l2 10.5L29 16l-11 2.5L16 29l-2-10.5L3 16l11-2.5z"/><path d="M8 8l6.5 6.5M24 8l-6.5 6.5M8 24l6.5-6.5M24 24l-6.5-6.5" stroke-width="1"/>'};
+const rsChip=(v,on)=>`<button class="pq-chip rs-chip${on?' on':''}" data-ract="chip" data-v="${v}"><svg viewBox="0 0 32 32" aria-hidden="true">${RIC[v]}</svg><span>${v}</span></button>`;
+POPS[1]=function(){
+ const k=dkey(),c=todayCard(),rev=!!S.revealed[k];
+ return rs('pqw','Whisper',`${rsH(87,RCROWN)}
+  <h2 class="pq-t rs-t">Whisper</h2><p class="rs-s sm">Your Daily Message</p><p class="rs-l rs-wl">A whisper, just for you.</p>
+  <div class="rs-cardbox">${RHALO}<div id="rcard" role="button" tabindex="0" data-ract="flip" aria-label="${rev?'Your Whisper: '+esc(c.title):'Tap the card to reveal your message'}"><div class="rflip"><div class="rface rbk"></div><div class="rface rfr"><span id="rwmsg">${esc(myWhisper(c))}</span></div></div></div></div>
+  <div id="rwhint"><svg class="rhand" viewBox="0 0 64 72" aria-hidden="true"><circle class="rr r1" cx="26" cy="13" r="7"/><circle class="rr r2" cx="26" cy="13" r="7"/><g class="rh"><path d="M22 46V14a4 4 0 0 1 8 0v16a4 4 0 0 1 8 0v2a4 4 0 0 1 8 0v2a4 4 0 0 1 8 0v16c0 10-6 17-16 17h-5c-6 0-10-3-13-8l-8-12a4 4 0 0 1 6.5-4.5z"/><path d="M30 30v8M38 32v7M46 34v6"/></g></svg><p class="rs-l">Tap the card to reveal your message.</p></div>
+  <div class="rs-wfoot">${rsBtn('Carry This With Me','data-ract="done" data-i="1"')}</div>`,rbar('data-act="sharecard" data-k="whisper"'),rev?'rev':'');
+};
 POPS[0]=function(){
  const sign=sg(S.sign),h=horoscope(sign.id,'overview','daily'),fold=(c,t)=>{const x=horoscope(sign.id,c,'daily');
-  return `<button class="pq-fold" data-ract="fold"><h3>${t}<i aria-hidden="true"></i></h3><div class="more"><p>${esc(x.body)}</p></div></button>`};
+  return `<button class="pq-fold rs-fold" data-ract="fold"><h3>${t}<i aria-hidden="true"></i></h3><div class="more"><p>${esc(x.body)}</p></div></button>`};
  const ch=myChart&&myChart(),pl=[];
  if(ch){const p=n=>ch.pl.find(x=>x.n===n);const sun=p('Sun'),mo=p('Moon');
   if(sun)pl.push(['Sun',sIdx(sun.sign)]);if(mo&&!ch.moonRange)pl.push(['Moon',sIdx(mo.sign)]);
   if(ch.ang&&S.birth&&!S.birth.unk)pl.push(['Rising',sIdx(Math.floor(ch.ang.asc/30))])}
  const plh=pl.length>1?pl.map(([n,x])=>`${n} in ${x.name}`).join(' · '):esc(sign.dates||'');
- return pq('pqh',`Horoscope, your reading for today. ${sign.name}.`,pqArt('m1'),'Horoscope','Your Reading for Today',
-  `<div class="pq-who"><img src="${PQA}z-${sign.id}.webp" alt=""><div><b>${sign.name}</b><span>${plh}</span></div></div>
-  ${pqCard(esc(h.focus||'Today’s Guidance'),`<p>${esc(h.body)}</p>`)}
+ return rs('pqh',`Horoscope, your reading for today. ${sign.name}.`,`${rsH(188,rsL('h-head',65,16,720))}
+  <h2 class="pq-t rs-t">Horoscope</h2><p class="rs-s">Your Reading for Today</p>
+  <div class="rs-med">${rsA('h-med',604)}<img class="rs-glyph" src="/v22/a/z-${sign.id}.webp" alt=""></div>
+  <h3 class="rs-sign">${sign.name}</h3><p class="rs-pl">${plh}</p>
+  <div class="rs-card"><i class="rs-o t">${RSTAR}</i><h3>${esc(h.focus||'Today’s Guidance')}</h3><p>${esc(h.body)}</p><i class="rs-o b">${RSTAR}</i></div>
   ${fold('love','Love &amp; Relationships')}${fold('career','Career &amp; Purpose')}${fold('health','Wellbeing')}
-  ${pqBtn('Carry This Wisdom','data-ract="done" data-i="0"')}`,rbar(`data-act="sharecard" data-k="horo" data-s="${sign.id}" data-cat="overview"`));
+  ${rsBtn('Carry This Wisdom','data-ract="done" data-i="0"')}
+  ${rsA('h-moon',200,'rs-foot')}`,rbar(`data-act="sharecard" data-k="horo" data-s="${sign.id}" data-cat="overview"`));
 };
 POPS[2]=function(){
  const cur=(S.carry||{})[dkey()]||'';
- return pq('pqi','Intention. Set your intention for the day.',pqArt('m3'),'Intention','Set Your Intention for the Day',
-  `<p class="pq-p">Choose what you wish to focus on, invite or embody today.</p>
-  <textarea id="riin" class="pq-in" maxlength="60" rows="2" placeholder="Write your intention..." aria-label="Write your intention">${esc(cur)}</textarea>
-  <div class="pq-chips">${CHIPS.map(([v])=>`<button class="pq-chip${v===cur?' on':''}" data-ract="chip" data-v="${v}"><img src="${R}ci-${v.toLowerCase()}.webp" alt=""><span>${v}</span></button>`).join('')}</div>
-  ${pqBtn('Set My Intention','data-ract="done" data-i="2" id="riset"')}`,rbar('data-ract="share" data-k="intent"'));
+ return rs('pqi','Intention. Set your intention for the day.',`${rsH(394,RCROWN+rsL('i-lotus',78,78,691))}
+  <h2 class="pq-t rs-t">Intention</h2><p class="rs-s">Set Your Intention for the Day</p>
+  <p class="rs-p">Choose what you wish to focus on, invite or embody today.</p>
+  <div class="rs-ta">${rsA('i-feather',122,'rs-fe')}<textarea id="riin" class="pq-in" maxlength="60" rows="2" placeholder="Write your intention..." aria-label="Write your intention">${esc(cur)}</textarea></div>
+  <div class="pq-chips rs-chips">${CHIPS.map(([v])=>rsChip(v,v===cur)).join('')}</div>
+  ${rsBtn('Set My Intention','data-ract="done" data-i="2" id="riset"')}
+  <svg class="rs-orn" viewBox="0 0 160 40" aria-hidden="true"><g class="ln"><circle cx="4" cy="20" r="1.2"/><circle cx="12" cy="20" r="1.2"/><circle cx="148" cy="20" r="1.2"/><circle cx="156" cy="20" r="1.2"/><circle cx="26" cy="20" r="2"/><circle cx="134" cy="20" r="2"/></g><path class="mo" d="M44 11a9.5 9.5 0 1 0 0 18a7.5 7.5 0 1 1 0-18zM116 11a9.5 9.5 0 1 1 0 18a7.5 7.5 0 1 0 0-18z"/><path class="st" d="M80 3l3.2 13.8L97 20l-13.8 3.2L80 37l-3.2-13.8L63 20l13.8-3.2z"/></svg>`,rbar('data-ract="share" data-k="intent"'));
 };
 POPS[3]=function(){
  const w=intentWords(),pill=!w?'This morning was yours, however it went.':w.short?`This morning you invited ${esc(w.q)}.`:'This morning you set an intention.',
   q=!w?'Did today treat you gently?':w.short?`Did ${esc(w.q)} find you today?`:'Did your intention find you today?',a=(S.unwind||{})[dkey()];
- return pq('pqu','A moment to unwind. You have done enough for today.',pqArt('m4','lg'),'A Moment to Unwind','You have done enough for today.',
-  `<div class="pq-pill">${pill}</div><p class="pq-q">${q}</p>
-  <div class="pq-picks">${[['Yes','fullmoon'],['Partly','moon'],['Not yet','o2-moon']].map(([v,im])=>`<button class="pq-pick${a===v?' on':''}" data-ract="pick" data-v="${v}"><img src="${PQA}${im}.webp" alt=""><span>${v}</span></button>`).join('')}</div>
-  <p class="pq-k">Optional</p>
-  ${pqBtn('Continue to Reflection','data-ract="done" data-i="3"')}`,rbar('data-ract="share" data-k="unwind"'));
+ return rs('pqu','A moment to unwind. You have done enough for today.',`${rsH(280,RCROWN+rsL('u-medal',115,97,609))}
+  <h2 class="pq-t rs-t long">A Moment to Unwind</h2><p class="rs-s">You have done enough for today.</p>
+  <div class="pq-pill rs-pill">${pill}</div><p class="rs-q">${q}</p>
+  <div class="pq-picks rs-picks">${[['Yes','u-yes',130],['Partly','u-partly',113],['Not yet','u-notyet',130]].map(([v,im,wd])=>`<button class="pq-pick${a===v?' on':''}" data-ract="pick" data-v="${v}">${rsA(im,wd)}<span>${v}</span></button>`).join('')}</div>
+  <div class="rs-opt"><i></i><span>Optional</span><i></i></div><svg class="rs-opt2" viewBox="0 0 150 16" aria-hidden="true"><path class="ln" d="M0 8h62M88 8h62"/><path class="st" d="M75 0l1.8 6.2L83 8l-6.2 1.8L75 16l-1.8-6.2L67 8l6.2-1.8z"/></svg>
+  ${rsA('u-bowl',512,'rs-bowl')}
+  ${rsBtn('Continue to Reflection','data-ract="done" data-i="3"')}`,rbar('data-ract="share" data-k="unwind"'));
 };
 POPS[4]=function(){
  const cur=S.notes[dkey()]||'';
- return pq('pqq','Your daily reflection. How did today make you feel?',pqArt('m5','lg'),'Your Daily Reflection','How did today make you feel?',
-  `<textarea id="rqin" class="pq-in tall" maxlength="600" placeholder="Write your thoughts here..." aria-label="How did today make you feel?">${esc(cur)}</textarea>
-  <div class="pq-chips q">${QS.map(([v])=>`<button class="pq-chip" data-ract="q" data-v="${v}"><span>${v}</span></button>`).join('')}</div>
-  <p class="pq-n">A gratitude reflection will also be saved to Journal, My Gratitude.</p>
-  ${pqBtn('Save Reflection','data-ract="done" data-i="4"')}<button class="pq-lk" data-ract="skip">Not tonight</button>`,rbar('data-ract="share" data-k="reflect"'));
+ return rs('pqq','Your daily reflection. How did today make you feel?',`${rsH(108,RCROWN)}
+  <h2 class="pq-t rs-t long">Your Daily Reflection</h2><p class="rs-s">How did today make you feel?</p>
+  <div class="rs-ta tall">${rsA('q-fl-l',100,'rs-fl l')}${rsA('q-fl-r',116,'rs-fl r')}<textarea id="rqin" class="pq-in tall" maxlength="600" placeholder="Write your thoughts here..." aria-label="How did today make you feel?">${esc(cur)}</textarea></div>
+  ${rsA('q-mirror',538,'rs-mirror')}
+  <div class="pq-chips q rs-chips">${QS.map(([v])=>`<button class="pq-chip rs-chip" data-ract="q" data-v="${v}"><span>${v}</span></button>`).join('')}</div>
+  <p class="rs-n">A gratitude reflection will also be saved to Journal, My Gratitude.</p>
+  ${rsBtn('Save Reflection','data-ract="done" data-i="4"')}<button class="pq-lk rs-lk" data-ract="skip">Not tonight</button>`,rbar('data-ract="share" data-k="reflect"'));
 };
-TILES[0]='pqh';TILES[2]='pqi';TILES[3]='pqu';TILES[4]='pqq';
+TILES[0]='pqh';TILES[1]='pqw';TILES[2]='pqi';TILES[3]='pqu';TILES[4]='pqq';
 
 // the menu of the five places: painted icons on a glowing golden arc, laid straight over each painting
 const KN=[['home','Ritual','ritual'],['horoscope','Sky','sky'],['tarot','Oracle','oracle'],['calendar','Calendar','calendar'],['journal','Journal','journal']];
@@ -3507,13 +3550,13 @@ function view(){
 }
 
 // where every sheet and pop-up comes to rest: just under the moon phases of the header (66 of the 390 points of width)
-const shTop=window.kShTop=()=>Math.round(Math.min(innerWidth,520)*66/390);
+const shTop=window.kShTop=()=>Math.round(Math.min(innerWidth,520)*.054);
 // the scales: the painting fills the phone's width (and its height, above the menu); each pop-up fills the screen
 function fit(){
  const r=document.documentElement.style,W=Math.min(innerWidth,520),H=innerHeight,nh=W*86/390;
  const s=Math.max(W/1024,H/2192);
  r.setProperty('--rw',W+'px');r.setProperty('--rs',s);r.setProperty('--rx',(W-1024*s)/2+'px');r.setProperty('--rnh',nh+'px');
- r.setProperty('--pw',W+'px');r.setProperty('--sht',shTop()+'px');
+ r.setProperty('--pw',W+'px');r.setProperty('--sht',shTop()+'px');r.setProperty('--rh',H+'px');r.setProperty('--rk',Math.max(.8,Math.min(1,(H-250)/594)).toFixed(3));
  const o=document.querySelector('.or0');if(o){const sc=o.querySelector('.or-sc');if(sc&&sc.dataset.k!==W+'x'+H)return render()}
  for(const id in PANE){const t=document.getElementById(id);if(!t)continue;
   const H=innerHeight-shTop();
@@ -3536,11 +3579,14 @@ function fit(){
    st.setProperty('--bl',(592-bw)/2+'px');st.setProperty('--bt',330+Math.max(0,(bb-330-bh)/2)+'px');st.setProperty('--bw',bw+'px');st.setProperty('--bh',bh+'px');
    t.dataset.cw=w;t.dataset.ch=h}}
  pqFit();
+ {const w=document.getElementById('pqw');if(w){const box=w.querySelector('.rs-cardbox'),wl=w.querySelector('.rs-wl'),ft=w.querySelector('#rwhint'),bt=w.querySelector('.rs-wfoot');
+  const up=wl.offsetHeight+parseFloat(getComputedStyle(wl).marginTop||0),room=box.offsetHeight+up+ft.offsetHeight-bt.offsetHeight-8;
+  w.style.setProperty('--rup',up+'px');w.style.setProperty('--rv',Math.max(1,Math.min(1.4,room/box.offsetHeight)).toFixed(3))}}
  const msg=document.getElementById('rwmsg');if(msg){
   // measured against the card as it is once turned, so the words keep one size through the turn
-  const tw=document.getElementById('rtw'),cw=+tw.dataset.cw||504,ch=+tw.dataset.ch||775,k=cw/504;
-  const m=document.createElement('div');m.style.cssText="position:absolute;visibility:hidden;left:-9999px;width:"+(cw*.68)+"px;font:italic 600 "+Math.round(40*k)+"px/1.2 'Cormorant Garamond',serif;text-align:center";m.textContent=msg.textContent;document.body.append(m);
-  let f=Math.round(40*k);while(m.offsetHeight>ch*.28&&f>12){f-=.5;m.style.fontSize=f+'px'}m.remove();msg.style.fontSize=f+'px'}
+  const rc=document.getElementById('rcard'),cw=rc&&rc.offsetWidth||504,ch=rc&&rc.offsetHeight||775,k=cw/504;
+  const m=document.createElement('div');m.style.cssText="position:absolute;visibility:hidden;left:-9999px;width:"+(cw*.62)+"px;font:italic 600 "+Math.round(40*k)+"px/1.2 'Cormorant Garamond',serif;text-align:center";m.textContent=msg.textContent;document.body.append(m);
+  let f=Math.round(40*k);while(m.offsetHeight>ch*.28&&f>9){f-=.5;m.style.fontSize=f+'px'}m.remove();msg.style.fontSize=f+'px'}
 }
 
 function wheel(){const n=count(),nx=nextUndone();
@@ -3571,7 +3617,7 @@ function complete(i,msg,to){
 function flip(){
  const k=dkey();if(S.revealed[k])return;
  S.days[k]=todayCard().id;S.revealed[k]=true;save();syncFortune(k);
- const t=document.getElementById('rtw'),c=document.getElementById('rcard');t.classList.remove('now');t.classList.add('rev');
+ const t=document.getElementById(TILES[1]),c=document.getElementById('rcard');t.classList.remove('now');t.classList.add('rev');
  c.classList.add('shim');setTimeout(()=>c.classList.remove('shim'),1300);
  c.setAttribute('aria-label','Your Whisper: '+todayCard().title);
 }
@@ -6418,7 +6464,7 @@ function shape(){const B=document.body,st=B.style,a=$('#app:not(.mo-under):not(.
  let full=FULL.has(V.sec+'/'+tab())||!sc,top=base;
  if(!full){let bot=0;for(const c of sc.children){const r=c.getBoundingClientRect();if(r.height)bot=Math.max(bot,r.bottom)}
   const need=bot-L.getBoundingClientRect().top+sc.scrollTop+30+off,room=H-base-foot;
-  if(need>room*1.7)full=true;else top=Math.max(base,Math.min(H-foot-need,Math.round(H*.46)))}
+  if(need>room*1.7)full=true}
  if(full)top=0;B.classList.toggle('pfull',full);shY=top;st.setProperty('--sht',top+'px');st.setProperty('--sho',(full?0:off)+'px')}
 function sync(){const k=key();document.body.classList.toggle('v22',!!k);under(k);shape();clearTimeout(shT);shT=setTimeout(shape,450);
  if(k!==cur22){const a=cur22&&F22[cur22],f=k&&frame(k),dir=cur22&&k?Math.sign(P22.indexOf(k)-P22.indexOf(cur22)):0;

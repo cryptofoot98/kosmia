@@ -38,6 +38,35 @@ The references could not be supplied as layers, so each layer was repainted from
 
 Regenerating any of these changes approved artwork: do it only when asked.
 
+## Ritual sub-pages (`public/k/a/r/`, approved 8 December 2026)
+
+One parchment shared by Whisper, Horoscope, Intention, Unwind and Reflection, rising to just under KOSMIA (styles in
+`public/k/rs.css`). Every element is its own transparent layer, newly repainted from the owner's five page designs; all
+words, the sign glyph and the completion state are live.
+
+| File | What it is | Used on |
+|---|---|---|
+| `rp-top.webp` | Torn top edge of the parchment | all five |
+| `rp-tile.webp` | Seamless paper with the straight gold side line, repeated down the page | all five |
+| `rp-bot.webp` | Vines and magnolia foot, held to the bottom | all five |
+| `crown.webp` | Eight-pointed star with two thin gold arcs | Whisper, Intention, Unwind, Reflection |
+| `h-head.webp` | Sun with three crescents on each side | Horoscope |
+| `h-med.webp` | Empty night-sky medallion with clouds and flowers (live sign glyph on top) | Horoscope |
+| `h-moon.webp` | Small moon with a cloud | Horoscope foot |
+| `i-lotus.webp` | Lotus in a gold bowl between two candles | Intention |
+| `i-feather.webp` | Quill in the writing box | Intention |
+| `u-medal.webp` | Moon medallion in clouds | Unwind |
+| `u-yes.webp`, `u-partly.webp`, `u-notyet.webp` | The three answer moons | Unwind |
+| `u-bowl.webp` | Tea bowl, candle and lavender | Unwind |
+| `q-mirror.webp` | Moonlit mirror with lilies | Reflection |
+| `q-fl-l.webp`, `q-fl-r.webp` | Faint sprigs in the writing box | Reflection |
+| `w-card.webp` | Back of the Whisper card | Whisper |
+
+The light around the Whisper card, the chip icons and the small ornaments are code (SVG/CSS). The paper's edge
+darkening is a CSS layer so all five pages share one tone. Made with `tools/kosmia-art/ritual-pages/`:
+`6-repaint-layers.py` (each element repainted alone on a flat ground), `7-key-layers.py` (keyed to transparency,
+toned with `col.py`), `8-parchment.py` (the three paper layers).
+
 ## Earlier assets still in use
 
 `public/v22/` (the previous parchment screens) still serves the Cosmic Calendar landing and the art used by pop-ups and
