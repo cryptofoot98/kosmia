@@ -3553,6 +3553,7 @@ function view(){
 const shTop=window.kShTop=()=>Math.round(Math.min(innerWidth,520)*.054);
 // the scales: the painting fills the phone's width (and its height, above the menu); each pop-up fills the screen
 function fit(){
+ try{skcSize()}catch(e){}
  const r=document.documentElement.style,W=Math.min(innerWidth,520),H=innerHeight,nh=W*86/390;
  const s=Math.max(W/1024,H/2192);
  r.setProperty('--rw',W+'px');r.setProperty('--rs',s);r.setProperty('--rx',(W-1024*s)/2+'px');r.setProperty('--rnh',nh+'px');
@@ -5828,22 +5829,71 @@ const pqFour=(a,b,list,rit)=>pqCard('What’s Happening?',`<p>${a}</p>`)+pqCard(
 const pqFlow=k=>{const l=skFlowItems(k).filter(Boolean);return (l.length?`<nav class="pq-flow" aria-label="Continue">${l.map(([t,a])=>`<button ${a}>${t}</button>`).join('')}</nav>`:'')+PQCAL};
 const PQCAL=`<button class="pq-cal" data-go="discover" data-t="calendar">View Cosmic Calendar ›</button>`;
 const pqSign=si=>`<img class="pq-g" src="${PQA}z-${si.id}.webp" alt="">`;
+/* the Sky's sub-pages (the Moon, the Sun, each planet) on Ritual's parchment: one composition for all, only the body in the
+   night-sky arch changes. Painted layers in /k/a/s; every word, sign, date and the Moon's shadow are live. */
+const SA='/k/a/s/';
+const skL=(f,x,y,w,cls='')=>`<img class="sk-ly${cls?' '+cls:''}" src="${SA}${f}.webp" alt="" style="left:calc(50% + var(--d)*${(x-425).toFixed(1)});top:calc(var(--d)*${y});width:calc(var(--d)*${w})">`;
+const SKORN=`<img class="sk-orn" src="${SA}orn.webp" alt="">`;
+const SKIC={dir:'<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="8.5"/><path d="M5 27 27 5"/></svg>',
+ rx:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 27V6h7a5.5 5.5 0 0 1 0 11H9M15 17l10 11M25 19l-8 9"/></svg>',
+ moon:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M21 5a11 11 0 1 0 6 17A9 9 0 0 1 21 5z"/></svg>',
+ next:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10"/><path d="M16 6a10 10 0 0 1 0 20"/></svg>',
+ seas:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28V13M16 19c-1-5-5-8-10-8 0 5 4 8 10 8zM16 14c1-5 5-8 10-8 0 5-4 8-10 8z"/></svg>',
+ cal:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="22" height="20" rx="3"/><path d="M5 13h22M11 4v5M21 4v5M16 16.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/></svg>',
+ leaf:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27c3-9 9-15 20-20-1 11-6 17-16 18M5 27l9-9M7 12c4 0 6 2 7 6M19 26c-1-3 0-6 3-8"/></svg>',
+ lotus:`<svg viewBox="0 0 32 32" aria-hidden="true">${RIC.Clarity}</svg>`,
+ star:'<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 0l3.7 12.8 8.6-6.7-6.7 8.6L44 22l-16.4 3.9 6.7 8.6-8.6-6.7L22 44l-3.7-12.8-8.6 6.7 6.7-8.6L0 22l16.4-3.9-6.7-8.6 8.6 6.7z"/></svg>',
+ lt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>',gt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>'};
+const skSign=si=>`<img class="sk-gl" src="${PQA}z-${si.id}.webp" alt="">`;
+const skFacts=l=>{l=l.filter(Boolean);return `<div class="sk-facts n${l.length}">${l.map(([k,ic,b,t])=>`<div><i>${k}</i><b${String(b).length>14?' class="lg"':''}>${ic||''}<span>${b}</span></b>${t?`<em>${t}</em>`:''}</div>`).join('')}</div>`};
+// three painted tiles laid like steps: the open one on top, a neighbour behind at each side. Left to right: What to Do,
+// What's Happening?, What It Means for You; the page opens on the middle one and "next" reads on in order, round and round
+const skTiles=(a,b,list)=>{const cur=V.skc==null?1:((V.skc|0)%3+3)%3,T=[['What to Do','book',`<ul>${list.map(x=>`<li>${x}</li>`).join('')}</ul>`],['What’s Happening?','land',`<p>${a}</p>`],['What It Means for You','arm',`<p>${b}</p>`]];
+ return `<div class="sk-car" role="group" aria-roledescription="carousel" aria-label="What’s happening, what it means for you, what to do">
+  <div class="sk-tiles">${T.map(([h,art,body],j)=>`<article class="sk-tile sk-a-${art}" data-p="${(j-cur+3)%3}" data-j="${j}"${j===cur?'':' aria-hidden="true"'}><img class="sk-tp" src="${SA}p-${art}.webp" alt=""><img class="sk-ts" src="${SA}t-star.webp" alt=""><div class="sk-tx"><h3>${h}</h3>${body}</div></article>`).join('')}</div>
+  <button class="sk-ar l" data-skc="prev" aria-label="Previous">${SKIC.lt}</button><button class="sk-ar r" data-skc="next" aria-label="Next">${SKIC.gt}</button>
+ </div><div class="sk-dots">${T.map(([h],j)=>`<button data-skc="${j}" aria-label="${h}"${j===cur?' class="on" aria-current="true"':''}></button>`).join('')}</div>`};
+const skRitual=rit=>`<div class="sk-rit"><h3>${SKIC.lotus}<span>Optional Ritual</span></h3><p><b style="font-weight:700!important">${rit[0]}.</b> ${rit[1]}</p><img src="${SA}bowl.webp" alt=""></div>`;
+const skFlowN=k=>{const l=skFlowItems(k).filter(Boolean);return (l.length?`<nav class="sk-flow" aria-label="Continue">${l.map(([t,a],i)=>`<button ${a}>${i?SKIC.leaf:SKIC.cal}<span>${t}</span></button>`).join('')}</nav>`:'')+`<button class="pq-lk rs-lk sk-cal" data-go="discover" data-t="calendar">View Cosmic Calendar</button>`};
+const skPage=(id,label,cls,body,title,sub,facts,four,rit,flow,share)=>rs(id,label,`<div class="sk-top">${skL('arch',146,-8,560)}${skL('br-l',8,-6,250)}${skL('br-r',592,-6,250)}<div class="sk-orb ${cls}">${body}</div></div>
+  <h2 class="pq-t rs-t sk-t">${title}</h2><p class="rs-s sk-s">${sub}</p>${SKORN}
+  ${skFacts(facts)}${skTiles(four[0],four[1],four[2])}${skRitual(rit)}${skFlowN(flow)}`,
+  `${pqX}<button class="rbar rsh" data-sksh="${esc(share)}" aria-label="Share">${ICS}</button>`,'sk');
+// the words of each tile are fitted to its painted sky, above its picture
+function skcSize(){document.querySelectorAll('#rov .sk-tx').forEach(x=>{let k=1;x.style.setProperty('--tf',k);while(x.scrollHeight>x.clientHeight+1&&k>.72){k-=.03;x.style.setProperty('--tf',k.toFixed(2))}})}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>skcSize());
+function skcSet(i){const c=document.querySelector('#rov .sk-car');if(!c)return;i=((i%3)+3)%3;V.skc=i;
+ c.querySelectorAll('.sk-tile').forEach((t,j)=>{const p=(j-i+3)%3;t.dataset.p=p;if(p)t.setAttribute('aria-hidden','true');else t.removeAttribute('aria-hidden')});
+ document.querySelectorAll('#rov .sk-dots button').forEach((d,j)=>{d.classList.toggle('on',j===i);if(j===i)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')});skcSize()}
+document.addEventListener('click',e=>{
+ if(V.sec!=='horoscope'||!V.skp)return;
+ const b=e.target.closest('[data-skc]');if(b){e.stopPropagation();const v=b.dataset.skc,c=V.skc==null?1:V.skc|0;return skcSet(v==='prev'?c-1:v==='next'?c+1:+v)}
+ const t=e.target.closest('.sk-tile');if(t&&t.dataset.p!=='0'){e.stopPropagation();return skcSet(+t.dataset.j)}
+ const sh=e.target.closest('[data-sksh]');if(sh){e.stopPropagation();const txt=sh.dataset.sksh;
+  if(navigator.share)return navigator.share({title:'Kosmia',text:txt,url:location.origin}).catch(()=>{});
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Copied'),()=>{})}
+},true);
+{let sx=0,sy=0,on=false;
+ document.addEventListener('touchstart',e=>{on=!!(e.target.closest&&e.target.closest('#rov .sk-car'))&&e.touches.length===1;if(on){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
+ document.addEventListener('touchend',e=>{if(!on)return;on=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)*1.3)skcSet((V.skc==null?1:V.skc|0)+(dx<0?1:-1))},{passive:true});
+ document.addEventListener('keydown',e=>{if(V.sec==='horoscope'&&V.skp&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&document.querySelector('#rov .sk-car'))skcSet((V.skc==null?1:V.skc|0)+(e.key==='ArrowRight'?1:-1))})}
 moonPop=function(){
  const now=new Date(),m=K.moon(now),si=sIdx(m.sign),r=skyRel(m.sign),ph=MPH[m.name];
  const nx=(K.lunarPhases(now,new Date(+now+40*DAY))||[]).find(e=>e.date>now&&!(m.name.startsWith(e.name.replace(' Moon','').split(' ')[0])&&m.name.includes(e.name.split(' ')[0])&&+e.date-now<4*DAY)),nn=nx?nx.name.replace(' Moon','').replace('New','New Moon').replace('Full','Full Moon'):'';
  const nd=nx?nx.date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:TZ()}):'';
  const k=m.ill,rx=Math.abs(1-2*k)*50,flip=(!m.waxing)!==SOUTH();
  const shade=k>.97?'':`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="pqb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.4"/></filter></defs><path filter="url(#pqb)" transform="${flip?'translate(100 0) scale(-1 1)':''}" d="M50 0A50 50 0 0 0 50 100A${rx} 50 0 0 ${k<.5?0:1} 50 0Z" fill="rgba(64,40,16,.8)"/></svg>`;
- return pq('pqm',`The Moon. ${m.name} in ${si.name}.`,`<div class="pq-moon"><img src="${PQA}fullmoon.webp" alt="">${shade}</div>`,'The Moon','Emotions · Needs · Rhythms',
-  `${pqFacts([['Current phase',m.name,`${Math.round(k*100)}% illuminated`],['Moon sign',`In ${si.name}`,MSG[si.id][0]],nn&&['Next phase',nn,nd]])}
-  ${pqFour(ph[0],`In ${si.name}, ${MSG[si.id][1]}. For you it falls ${REL_IN[r.rel]}, so your feelings gather around ${areaShort(r.area)}.`,ph[1],[ph[2],ph[3]])}${pqFlow('moon')}`,pqX);
+ const mean=`In ${si.name}, ${MSG[si.id][1]}. For you it falls ${REL_IN[r.rel]}, so your feelings gather around ${areaShort(r.area)}.`;
+ return skPage('pqm',`The Moon. ${m.name} in ${si.name}.`,'moon',`<div class="pq-moon"><img src="${SA}b-moon.webp" alt="">${shade}</div>`,'The Moon','Emotions · Needs · Rhythms',
+  [['Current phase',SKIC.moon,m.name,`${Math.round(k*100)}% illuminated`],['Moon sign',skSign(si),si.name,MSG[si.id][0]],nn&&['Next phase',SKIC.next,nn,nd]],
+  [ph[0],mean,ph[1]],[ph[2],ph[3]],'moon',`The Moon is ${m.name} in ${si.name}. ${ph[0]}`);
 };
 sunPop=function(){
  const now=new Date(),si=sIdx(K.signIdx(K.positions(now)[0].lon)),r=skyRel(SIGNS.indexOf(si)),me=sg(S.sign),x=SSG[si.id],rt=SRIT[si.el];
  const seas=SEAS[(SIGNS.indexOf(si)+(SOUTH()?6:0))%12];
- return pq('pqs',`The Sun in ${si.name}.`,pqArt('p-sun','lg'),'The Sun','Identity · Vitality · The Season',
-  `${pqFacts([['Current sign',si.name,si.dates],['The season',seas,x[0]]])}
-  ${pqFour(x[1],`For ${me.name}, the Sun is ${REL_IN[r.rel]}, lighting ${areaShort(r.area)}. For all signs, ${x[2]}`,x[3],rt)}${pqFlow('sun')}`,pqX);
+ return skPage('pqs',`The Sun in ${si.name}.`,'sun',`<img src="${SA}b-sun.webp" alt="">`,'The Sun','Identity · Vitality · The Season',
+  [['Current sign',skSign(si),si.name,si.dates],['The season',SKIC.seas,seas,x[0]]],
+  [x[1],`For ${me.name}, the Sun is ${REL_IN[r.rel]}, lighting ${areaShort(r.area)}. For all signs, ${x[2]}`,x[3]],rt,'sun',`The Sun is in ${si.name}. ${x[1]}`);
 };
 planetPop=function(P){
  if(!PLK[P])P='Jupiter';
@@ -5853,9 +5903,9 @@ planetPop=function(P){
  const happen=`${P} is in ${si.name}, ${PLV[P]} ${SFL[si.id]}.${rx?` It is retrograde now, turning inward: a time to review rather than push.`:''}`;
  const mean=`For ${me.name}, ${P} is ${REL_IN[r.rel]}, touching ${areaShort(r.area)}. ${PLM[P]}${RULER[S.sign]===P?` As your ruling planet, you feel it more than most.`:''}`;
  const todo=rx?[PRX[P],...PLD[P].slice(1)]:PLD[P],title=s=>s.charAt(0)+s.slice(1).toLowerCase();
- return pq('pqp',`${P} in ${si.name}.`,pqArt('p-'+k,'lg'+(k==='saturn'?' wide':'')),P,PLK[P].map(title).join(' · '),
-  `${pqFacts([['Current sign',si.name,`${fdate(a,!sameY)} – ${fdate(b,true)}`],['Motion',rx?'Retrograde':'Direct',rx?(rx.end?`Until ${fdate(rx.end,true)}`:'Retrograde now'):'Not retrograde']])}
-  ${pqFour(happen,mean,todo,PLR[P])}${pqFlow('pl:'+P)}`,pqX);
+ return skPage('pqp',`${P} in ${si.name}.`,k,`<img src="${SA}b-${k}.webp" alt="">`,P,PLK[P].map(title).join(' · '),
+  [['Current sign',skSign(si),si.name,`${fdate(a,!sameY)} – ${fdate(b,true)}`],['Motion',rx?SKIC.rx:SKIC.dir,rx?'Retrograde':'Direct',rx?(rx.end?`Until ${fdate(rx.end,true)}`:'Retrograde now'):'Not retrograde']],
+  [happen,mean,todo],PLR[P],'pl:'+P,happen);
 };
 signPop=function(){
  const id=V.exploreSign||S.sign,sn=sg(id),per=SGP.find(x=>x[0]===V.period)||SGP[0],pi=SGP.indexOf(per);
@@ -5879,7 +5929,7 @@ document.addEventListener('click',e=>{
 function spFit(){document.querySelectorAll('.spx[data-f]').forEach(e=>{const d=e.style.display;e.style.display='block';let f=+e.dataset.f;e.style.fontSize=f+'px';while((e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1)&&f>11){f-=.5;e.style.fontSize=f+'px'}e.style.display=d})}
 document.addEventListener('click',e=>{
  if(V.sec!=='horoscope')return;
- const o=e.target.closest('[data-skp]');if(o){V.skp=o.dataset.skp;V.skpIn=false;V.spo={};return render()}
+ const o=e.target.closest('[data-skp]');if(o){V.skp=o.dataset.skp;V.skpIn=false;V.spo={};V.skc=1;return render()}
  if(e.target.closest('[data-skx]')){V.exploreSign=null;const t=document.querySelector('#rov .rt');if(t)t.classList.remove('in');const ov=document.getElementById('rov');if(ov)ov.classList.remove('on');setTimeout(()=>{V.skp=null;render()},500)}
 });
 document.addEventListener('keydown',e=>{if(V.sec==='horoscope'&&V.skp&&e.key==='Escape'){V.skp=null;render()}});

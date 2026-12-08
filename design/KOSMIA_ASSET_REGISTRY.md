@@ -67,6 +67,24 @@ darkening is a CSS layer so all five pages share one tone. Made with `tools/kosm
 `6-repaint-layers.py` (each element repainted alone on a flat ground), `7-key-layers.py` (keyed to transparency,
 toned with `col.py`), `8-parchment.py` (the three paper layers).
 
+## Sky sub-pages (`public/k/a/s/`, approved 8 December 2026)
+
+Model: `design/reference/sky-body-page.png` (Mercury). One composition for the Moon, the Sun and the eight planets, on
+the Ritual parchment; only the body in the arch changes. Every layer is a new painting keyed to transparency.
+
+| File | What it is |
+|---|---|
+| `arch.webp` | Night-sky arch with orbits, stars and clouds (the clouds fade into the paper with a CSS mask) |
+| `br-l.webp`, `br-r.webp` | Magnolia branches either side of the arch |
+| `b-moon.webp`, `b-sun.webp`, `b-mercury.webp` … `b-pluto.webp` | The ten bodies (the Moon's phase shadow is drawn live over it) |
+| `orn.webp` | Divider: moons, star and tapering lines |
+| `p-land.webp`, `p-book.webp`, `p-arm.webp` | The three carousel panels: What's Happening?, What to Do, What It Means for You |
+| `t-star.webp` | Gold star at the top of each panel |
+| `bowl.webp` | Candle bowl with flowers in the Optional Ritual box |
+
+Boxes, buttons, arrows, dots and icons are code (CSS/SVG, `public/k/sk.css`). Made with `tools/kosmia-art/sky-pages/`:
+`9-` and `10-` repaint each element alone on a flat ground (bodies on magenta), `11-` and `12-` key them to transparency.
+
 ## Earlier assets still in use
 
 `public/v22/` (the previous parchment screens) still serves the Cosmic Calendar landing and the art used by pop-ups and

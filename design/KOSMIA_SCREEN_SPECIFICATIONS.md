@@ -40,6 +40,16 @@ plaque opens `/discover/calendar`.
 Known limit: the bodies are about 27–35 points apart, under the 44-point target. Each tap area is the whole row
 (body and name, about 140 points wide). Spacing them further would change the approved composition.
 
+### Sky sub-pages (the Moon, the Sun, each planet)
+
+Model: `design/reference/sky-body-page.png`. Each rises on the Ritual parchment to just under KOSMIA and closes by
+swiping down or tapping the grip. Top to bottom: the body in the night-sky arch, share button (top right), name, three
+keywords, divider, fact boxes (two; three for the Moon), a three-tile carousel laid like steps (What to Do · What's
+Happening? · What It Means for You; opens on the middle tile; arrows, dots, side-tile tap, swipe and arrow keys), the
+Optional Ritual box in a more golden shade of the paper, two onward buttons (next event; how it touches you) and the
+"View Cosmic Calendar" link. All text is live and follows the model's sizes (about 13px); long tile text shrinks to fit
+the painted sky.
+
 ## Oracle — The Mystical Compass
 Subtitle: "Guidance, insight and deeper meaning for your journey."
 
