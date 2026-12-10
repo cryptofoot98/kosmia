@@ -1,0 +1,78 @@
+/* KOSMIA — Oracle's pages (Dreams, Synchronicity, Tarot), rising to just under KOSMIA.
+   Each page is ONE continuous painting (/k/a/o/*-page.webp: parchment, scene, flowers, clouds, empty boxes, landscape);
+   every word and every tap is live, placed on it in the painting's 880-wide pixels (--u). The sheet's torn top is Ritual's.
+   Source: tools/kosmia-art/oracle-pages/or.css.src ("body.v22u #app#app#app>.mo-sh.orx:not(.rit)" is the page's root selector); built by build-css.py. Palette: tokens.css. */
+body.v22u.oxp #t-back{background:none!important;filter:none!important}
+body.v22u.oxp #t-back::before,body.v22u.oxp #t-back::after{display:none!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit){bottom:0!important;--u:calc(var(--pw,100vw)/880);--ox-ink:#2f2213;background:none!important;box-shadow:none!important;padding:0!important;gap:0!important;filter:drop-shadow(0 -4px 9px rgba(56,45,32,.3))}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit)::after{content:'';position:absolute;z-index:6;left:50%;top:0;width:var(--pw,100vw);height:calc(var(--pw,100vw)*130/960);transform:translateX(-50%);background:url(/k/a/r/rp-top.webp) 50% 0/100% auto no-repeat;-webkit-mask-image:linear-gradient(#000 calc(var(--pw,100vw)*40/960),transparent calc(var(--pw,100vw)*92/960));mask-image:linear-gradient(#000 calc(var(--pw,100vw)*40/960),transparent calc(var(--pw,100vw)*92/960));opacity:.8;pointer-events:none}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit)>.mo-grip{left:50%!important;top:calc(var(--pw,100vw)*58/960)!important;z-index:8;width:calc(var(--u)*84)!important;height:5px!important;margin-left:calc(var(--u)*-42)!important;background:rgba(104,74,34,.66)!important;box-shadow:0 1px 0 rgba(255,246,226,.5)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit)>.mn-hd{position:absolute!important;visibility:hidden!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit)>.mn-sub,body.v22u #app#app#app>.mo-sh.orx:not(.rit) .mn-scroll>.mn-sub{display:none!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit)>.mn-scroll{margin:0!important;padding:0!important;overflow-x:hidden!important;
+ -webkit-mask-image:url(/k/a/r/rp-top.webp),linear-gradient(#000,#000);mask-image:url(/k/a/r/rp-top.webp),linear-gradient(#000,#000);-webkit-mask-size:var(--pw,100vw) auto,100% 100%;mask-size:var(--pw,100vw) auto,100% 100%;-webkit-mask-position:50% 0,0 calc(var(--pw,100vw)*150/960);mask-position:50% 0,0 calc(var(--pw,100vw)*150/960);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .sub{padding:0!important;margin:0!important;background:#D9AB5F}
+/* one painting per page; live words and taps sit on it, placed in the painting's 880-wide pixels (--u) */
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox{position:relative;flex:none;width:var(--pw,100vw);margin:0 auto;font-family:'EB Garamond',Georgia,serif;color:var(--ox-ink)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-sl{position:relative;background-repeat:no-repeat;background-size:100% auto}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-a{position:absolute!important;margin:0!important}
+/* titles */
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-t{z-index:3;left:0;right:0;text-align:center;font:italic 500 calc(var(--u)*88)/1 'EB Garamond',Georgia,serif!important;letter-spacing:-.3px;color:var(--ox-ink)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-t.ox-caps{top:calc(var(--u)*62);font:500 calc(var(--u)*52)/1 'EB Garamond',Georgia,serif!important;letter-spacing:.2em!important;text-indent:.2em;text-transform:uppercase!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-t.ox-sky{top:calc(var(--u)*168);font-size:calc(var(--u)*100)!important;color:#FFF4DF!important;-webkit-text-fill-color:#FFF4DF!important;text-shadow:0 1px 3px rgba(14,22,52,.6)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-sh{all:unset;position:absolute;z-index:4;right:calc(var(--u)*58);top:calc(var(--u)*60);width:calc(var(--u)*68);height:calc(var(--u)*68);cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-sh::after{content:'';position:absolute;inset:-8px}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-sh svg{display:block;width:100%;height:100%;fill:none;stroke:#3a2a16;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-lead{left:calc(var(--u)*150);right:calc(var(--u)*150);text-align:center;font:italic 500 calc(var(--u)*33)/1.22 'EB Garamond',Georgia,serif!important;color:var(--ox-ink)!important;text-wrap:balance}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-k{font:italic 500 calc(var(--u)*38)/1.15 'EB Garamond',Georgia,serif!important;color:var(--ox-ink)!important;text-align:left;white-space:nowrap}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-k.ox-kq{font-style:normal!important;font-size:calc(var(--u)*35)!important}
+/* tiles: the box, its circle and its flowers are painted; the button holds the words */
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-tile,body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-door{all:unset;box-sizing:border-box;display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-tile:active,body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-door:active,body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-btn:active{transform:scale(.985)}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-tile{flex-direction:column;--g:60;padding:calc(var(--u)*17) calc(var(--u)*14) 0;text-align:center}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-g{display:grid;place-items:center;flex:none;width:calc(var(--u)*var(--g));height:calc(var(--u)*var(--g));font:500 calc(var(--u)*var(--g)*.5)/1 'EB Garamond',Georgia,serif!important;color:#2c1b09!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) :is(.ox-tile,.ox-door) strong{font:500 calc(var(--u)*38)/1.1 'EB Garamond',Georgia,serif!important;color:#2c1b09!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-ln{font:500 calc(var(--u)*27)/1.22 'EB Garamond',Georgia,serif!important;color:var(--ox-ink)!important;text-wrap:balance}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-dr .ox-tile strong{margin-top:calc(var(--u)*18)}body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-dr .ox-tile .ox-ln{margin-top:calc(var(--u)*6);font-size:calc(var(--u)*26)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-sy .ox-tile{--g:84;padding-top:calc(var(--u)*16)}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-sy .ox-tile strong{margin-top:calc(var(--u)*34);font-size:calc(var(--u)*40)!important}body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-sy .ox-tile .ox-ln{margin-top:calc(var(--u)*8);max-width:calc(var(--u)*290)}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-sy .ox-tile.ox-wide{--g:90;padding-top:calc(var(--u)*20)}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-wide strong{margin-top:calc(var(--u)*30)!important;font-size:calc(var(--u)*52)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-wide .ox-ln{font-size:calc(var(--u)*30)!important;max-width:none!important}
+/* Dreams */
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-write{box-sizing:border-box;padding:calc(var(--u)*26) calc(var(--u)*36) 0!important;border:0!important;border-radius:calc(var(--u)*56)!important;background:none!important;box-shadow:none!important}
+html body.tp.tp.tp #app#app#app>.mo-sh.orx .ox-write textarea,body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-write textarea{display:block;width:100%!important;height:calc(var(--u)*166)!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important;resize:none;
+ font:italic 500 calc(var(--u)*34)/1.4 'EB Garamond',Georgia,serif!important;color:var(--ox-ink)!important;-webkit-text-fill-color:var(--ox-ink)!important}
+html body.tp.tp.tp #app#app#app>.mo-sh.orx .ox-write textarea::placeholder,body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-write textarea::placeholder{color:var(--ox-ink)!important;-webkit-text-fill-color:var(--ox-ink)!important;opacity:.9}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-write .dr-mic{position:absolute!important;right:calc(var(--u)*28)!important;bottom:calc(var(--u)*10)!important;left:auto!important;top:auto!important;box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;gap:calc(var(--u)*12);width:calc(var(--u)*183)!important;height:calc(var(--u)*80)!important;min-height:0!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:calc(var(--u)*40)!important;background:none!important;box-shadow:none!important;font:500 calc(var(--u)*31)/1 'EB Garamond',Georgia,serif!important;color:var(--ox-ink)!important;white-space:nowrap}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-write .dr-mic svg{width:calc(var(--u)*34)!important;height:calc(var(--u)*34)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-write .dr-mic.on{background:rgba(196,150,62,.34)!important;font-size:calc(var(--u)*24)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-chips{display:flex!important;flex-wrap:wrap;gap:calc(var(--u)*9) calc(var(--u)*7)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-chips .fchip{box-sizing:border-box;min-height:calc(var(--u)*58)!important;height:auto!important;padding:0 calc(var(--u)*30)!important;border:1px solid rgba(150,108,44,.6)!important;border-radius:calc(var(--u)*8)!important;background:rgba(255,244,216,.3)!important;box-shadow:none!important;
+ font:500 calc(var(--u)*22.5)/1 'EB Garamond',Georgia,serif!important;letter-spacing:.17em!important;text-transform:uppercase;color:var(--ox-ink)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-chips .fchip[aria-checked=true]{border-color:#7f5a20!important;background:rgba(190,142,56,.5)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-btn{box-sizing:border-box;display:grid!important;place-items:center;min-height:0!important;padding:0!important;border:0!important;border-radius:calc(var(--u)*48)!important;background:none!important;box-shadow:none!important;font:500 calc(var(--u)*31)/1 'EB Garamond',Georgia,serif!important;letter-spacing:.21em!important;text-indent:.21em;text-transform:uppercase;color:#FFF4DF!important;-webkit-text-fill-color:#FFF4DF!important;text-shadow:0 1px 2px rgba(50,30,6,.55)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-later{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*26)}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-later>i{position:relative;flex:1;height:1px;background:linear-gradient(90deg,transparent,#9c7430)}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-later>i:last-child{background:linear-gradient(270deg,transparent,#9c7430)}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-later>i::after{content:'✦';position:absolute;right:calc(var(--u)*-6);top:50%;transform:translateY(-52%);font:calc(var(--u)*24)/1 serif;color:#9c7430}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-later>i:last-child::after{right:auto;left:calc(var(--u)*-6)}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-later .dr-link,body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-link{all:unset;cursor:pointer;margin:0!important;padding:calc(var(--u)*8) 0!important;font:italic 500 calc(var(--u)*32)/1.1 'EB Garamond',Georgia,serif!important;color:var(--ox-ink)!important;text-decoration:underline!important;text-decoration-thickness:1px!important;text-underline-offset:calc(var(--u)*7)!important;text-decoration-color:rgba(96,68,28,.8)!important;white-space:nowrap}
+/* Tarot */
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-door{gap:calc(var(--u)*30);--g:114;padding:0 calc(var(--u)*36) 0 calc(var(--u)*28);text-align:left}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-door .ox-g{font-size:calc(var(--u)*48)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-dt{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--u)*4)}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-door .ox-ln{text-wrap:wrap;line-height:1.26!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-ch{flex:none;display:grid;place-items:center;transition:transform .25s}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-ch svg{width:calc(var(--u)*34);height:calc(var(--u)*34);stroke:#3a2a16}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-ch{transform:none!important}body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-ch.tt-chev svg{transform:rotate(90deg)!important;transition:transform .25s}body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-ch.tt-chev.up svg{transform:rotate(-90deg)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-gap{position:relative;margin-top:-1px;padding:calc(var(--u)*6) calc(var(--u)*48) calc(var(--u)*40);background:url(/k/a/o/tt-gap.webp) 0 0/100% auto repeat-y}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-gap::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*60);background:url(/k/a/o/tt-gap.webp) 0 100%/100% auto no-repeat;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000);pointer-events:none}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-open{position:relative;z-index:1}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-open .ss-k{position:static!important;margin:calc(var(--u)*8) calc(var(--u)*12) calc(var(--u)*16)!important;font:italic 500 calc(var(--u)*36)/1.15 'EB Garamond',Georgia,serif!important;color:var(--ox-ink)!important;text-align:left}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-open .list{display:grid!important;gap:calc(var(--u)*18)!important;margin:0!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-link.ox-a{left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*14);width:max-content;text-decoration:none!important;font-size:calc(var(--u)*38)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-link span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:calc(var(--u)*8);text-decoration-color:rgba(96,68,28,.8)}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-link svg{width:calc(var(--u)*30);height:calc(var(--u)*30)}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .ox-link.tt-resume{font-size:calc(var(--u)*30)!important}

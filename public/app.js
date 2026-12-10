@@ -3883,11 +3883,27 @@ const ssGlyph=(g,cls='')=>`<span class="ss-g ${cls}" aria-hidden="true">${g}</sp
 const ssHead=(k)=>`<p class="ss-k">${k}</p>`;
 const ssDoor=(g,title,line,attrs,cls='')=>`<button class="lrow ss-door ${cls}" ${attrs}><span class="lr-i">${ssGlyph(g)}</span><span class="lr-t"><strong>${title}</strong><span>${line}</span></span><span class="lr-c">${IC.chev}</span></button>`;
 const ssTile=(g,title,line,attrs)=>`<button class="ss-tile" ${attrs}>${ssGlyph(g)}<strong>${title}</strong><span>${line}</span></button>`;
+// ---- Oracle's pages (Dreams, Synchronicity, Tarot) on the ivory parchment: each scene is built from its own painted layers
+// (/k/a/o), placed in the approved design's 850-wide pixels (--d); every word and every action is live. Styles: /k/or.css
+const OA='/k/a/o/';
+const oxA=(x,y,w,h)=>`style="left:calc(var(--u)*${x});top:calc(var(--u)*${y})${w?`;width:calc(var(--u)*${w})`:''}${h?`;height:calc(var(--u)*${h})`:''}"`;
+const oxSl=(f,y,h,inner,px=0)=>`<div class="ox-sl" style="height:calc(var(--u)*${h}${px?' + 1px':''});${px?'margin-top:-1px;':''}background-image:url(${OA}${f}.webp);background-position:0 calc(var(--u)*${-y}${px?' + 1px':''})">${inner}</div>`;
+const oxTile=(g,title,line,attrs,pos,cls='')=>`<button class="ox-tile ox-a${cls?' '+cls:''}" ${pos} ${attrs}><span class="ox-g" aria-hidden="true">${g}</span><strong>${title}</strong><span class="ox-ln">${line}</span></button>`;
+const oxShare=t=>`<button class="ox-sh" data-oxsh="${esc(t)}" aria-label="Share">${ICS}</button>`;
+const oxDoor=(g,title,line,attrs,pos,chev='')=>`<button class="ox-door ox-a" ${pos} ${attrs}><span class="ox-g" aria-hidden="true">${g}</span><span class="ox-dt"><strong>${title}</strong><span class="ox-ln">${line}</span></span><span class="ox-ch${chev}">${IC.chev}</span></button>`;
+document.addEventListener('click',e=>{const sh=e.target.closest('[data-oxsh]');if(!sh)return;e.stopPropagation();const txt=sh.dataset.oxsh;
+ if(navigator.share)return navigator.share({title:'Kosmia',text:txt,url:location.origin}).catch(()=>{});
+ if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Copied'),()=>{})},true);
 function ssHome(){
- return nightSub(`<div class="sub">${hdr('Signs &amp; Synchronicities',{sub:'Discover the meaning woven into everyday life.'})}
- <p class="ss-lead">Sometimes, the smallest things invite us to look a little deeper.</p>
- ${ssHead('What have you noticed?')}<div class="ss-pair">${ssTile('11','Sacred Numbers','Explore the numbers you keep seeing.','data-go="discover" data-t="numbers"')}${ssTile('✧','Synchronicities','Explore meaningful coincidences.','data-go="discover" data-t="sync"')}</div>
- ${ssHead('What keeps returning?')}<div class="ss-pair ss-one">${ssTile('⁂','Patterns','Discover what keeps returning.','data-go="discover" data-t="patterns"')}</div></div>`,'dj ss ssh');
+ return nightSub(`<div class="sub">${hdr('Synchronicity',{sub:'Discover the meaning woven into everyday life.'})}
+ <div class="ox ox-sy">${oxSl('sy-page',0,1780,`
+ <p class="ox-t ox-a" style="top:calc(var(--u)*98)" role="heading" aria-level="1">Synchronicity</p>${oxShare('Sometimes, the smallest things invite us to look a little deeper. Synchronicity, in Kosmia.')}
+ <p class="ox-lead ox-a" style="top:calc(var(--u)*272)">Sometimes, the smallest things invite us to look a little deeper.</p>
+ <p class="ox-k ox-a" ${oxA(78,786)}>What have you noticed?</p>
+ ${oxTile('11','Sacred Numbers','Explore the numbers you keep seeing.','data-go="discover" data-t="numbers"',oxA(62,845,366,300))}${oxTile('✧','Synchronicities','Explore meaningful coincidences.','data-go="discover" data-t="sync"',oxA(452,845,366,300))}
+ <p class="ox-k ox-a" ${oxA(78,1168)}>What keeps returning?</p>
+ ${oxTile('⁂','Patterns','Discover what keeps returning.','data-go="discover" data-t="patterns"',oxA(52,1227,760,313),'ox-wide')}`)}
+ </div></div>`,'dj ss ssh orx');
 }
 function ssNumbersView(){
  const F=ssN();
@@ -4060,14 +4076,15 @@ function drHome(){
  if(SV)return nightSub(`<div class="sub">${H}${drReading(SV,true)}<button class="dr-link dr-new" data-dr="new">Record another dream ${IC.chev}</button>${drDoors()}</div>`,'dj ss dr');
  if(P)return nightSub(`<div class="sub">${H}${drReading(P,false)}<button class="dr-link dr-new" data-dr="new">Record another dream ${IC.chev}</button>${drDoors()}</div>`,'dj ss dr');
  const D=drDraft(),rec=KS.state!=='idle'&&KS.target==='dream';
- return nightSub(`<div class="sub">${H}
- <p class="ss-lead dr-ask">What do you remember from your dreams?</p>
- <div class="field dr-parch"><label for="dt" class="sr-only">Tell me your dream</label><textarea id="dt" maxlength="1000" rows="${D.text?7:4}" placeholder="Tell me your dream… Describe the places, people, feelings or moments you remember. Even the smallest detail is welcome.">${esc(D.text)}</textarea>
-  <button class="dr-mic${rec?' on':''}" data-dr="mic" aria-label="${rec?'Finish speaking':'Speak your dream'}">${IC.mic}<span>${rec?(KS.state==='listening'?'Listening… tap to finish':'Writing it down…'):'Speak'}</span></button></div>
- ${ssHead('How did you feel when you woke up? · Optional')}<div class="fchips ss-chips">${DR_MOODS.map(([k,l])=>`<button class="fchip" role="radio" aria-checked="${D.mood===k}" data-dr="mood" data-v="${k}">${l}</button>`).join('')}</div>
- <button class="btn" data-dr="go">Explore My Dream</button>
- <button class="dr-link dr-later" data-dr="later">Save without interpreting</button>
- ${drDoors()}</div>`,'dj ss dr');
+ return nightSub(`<div class="sub">${H}<div class="ox ox-dr">${oxSl('dr-page',0,1920,`
+ <p class="ox-t ox-caps ox-a" role="heading" aria-level="1">Dreams</p>${oxShare('Explore the world that unfolds while you sleep. Dreams, in Kosmia.')}
+ <div class="field dr-parch ox-write ox-a" ${oxA(68,630,750,285)}><label for="dt" class="sr-only">Tell me your dream</label><textarea id="dt" maxlength="1000" rows="3" placeholder="Tell me your dream… Describe the places, people, feelings or moments you remember. Even the smallest detail is welcome.">${esc(D.text)}</textarea>
+  <button class="dr-mic${rec?' on':''}" data-dr="mic" aria-label="${rec?'Finish speaking':'Speak your dream'}">${IC.mic}<span>${rec?(KS.state==='listening'?'Listening…':'Writing…'):'Speak'}</span></button></div>
+ <p class="ox-k ox-kq ox-a" ${oxA(72,934)}>How did you feel when you woke up? · Optional</p><div class="fchips ss-chips ox-chips ox-a" ${oxA(68,990,750)}>${DR_MOODS.map(([k,l])=>`<button class="fchip" role="radio" aria-checked="${D.mood===k}" data-dr="mood" data-v="${k}">${l}</button>`).join('')}</div>
+ <button class="btn ox-btn ox-a" ${oxA(143,1222,590,96)} data-dr="go">Explore My Dream</button>
+ <p class="ox-later ox-a" ${oxA(96,1330,688)}><i aria-hidden="true"></i><button class="dr-link dr-later" data-dr="later">Save without interpreting</button><i aria-hidden="true"></i></p>
+ ${oxTile('⁂','Dream Patterns','Symbols that return to you','data-go="discover" data-t="dream-patterns"',oxA(45,1398,380,214))}${oxTile('❦','Dream Archive','Revisit your dreams','data-go="discover" data-t="dream-journal"',oxA(452,1398,381,214))}`)}
+ </div></div>`,'dj ss dr orx');
 }
 // a saved dream, read again in the same layout: add forgotten details, read it again, keep it out of patterns, or delete it
 function drOpen(){
@@ -4514,12 +4531,14 @@ const ttKasQ=d=>{const cards=(d.cards||d.drawn||[]).map(c=>`${ttCard(c.id).name}
 const ttPage=h=>nightSub(`<div class="sub">${h}</div>`,'dj ss tt');
 function ttHome(){
  const T=ttX(),open=V.ttOpen,resume=T&&!T.res&&T.kind!=='daily'&&(T.drawn.length||T.stage!=='prep'||T.q);
- return ttPage(`${hdr('Tarot',{sub:'Discover what the cards invite you to see.'})}
- ${resume?`<button class="dr-link tt-resume" data-tt="resume">Continue your ${esc(TT[T.kind].n)} reading · ${T.drawn.length} of ${TT[T.kind].p.length} cards ${IC.chev}</button>`:''}
- <div class="list tt-doors">${ssDoor('3','Ask the Tarot','Explore a question or situation on your mind. Three cards.','data-tt="start" data-k="ask"','big')}
- <button class="lrow ss-door big" data-tt="spreads" aria-expanded="${!!open}"><span class="lr-i">${ssGlyph('✶')}</span><span class="lr-t"><strong>Tarot Spreads</strong><span>Explore a particular area of your life in greater depth. 3 to 10 cards.</span></span><span class="lr-c tt-chev${open?' up':''}">${IC.chev}</span></button></div>
- ${open?`${ssHead('Choose your tarot spread')}<div class="list">${TT_SPREADS.map(k=>{const s=TT[k];return `<details class="acc tt-sp"${V.ttSp===k?' open':''} data-k="${k}"><summary><span class="lr-t"><strong>${s.n}</strong><span>${s.s}</span></span><span class="lr-m">${s.p.length} cards</span><span class="lr-c">${IC.chev}</span></summary><div class="acc-b"><p class="tt-pos-h">Card positions</p><ol class="tt-pos">${s.p.map(p=>`<li>${esc(p)}</li>`).join('')}</ol><button class="btn" data-tt="start" data-k="${k}">Begin this reading</button></div></details>`}).join('')}</div>`:''}
- <button class="dr-link" data-act="libgo" data-tab="tarot">Explore the Deck · all 78 cards ${IC.chev}</button>`);
+ return nightSub(`<div class="sub">${hdr('Tarot',{sub:'Discover what the cards invite you to see.'})}<div class="ox ox-tt">${oxSl('tt-page',0,1335,`
+ <p class="ox-t ox-sky ox-a" role="heading" aria-level="1">Tarot</p>
+ ${resume?`<button class="dr-link tt-resume ox-link ox-a" style="top:calc(var(--u)*900)" data-tt="resume"><span>Continue your ${esc(TT[T.kind].n)} reading · ${T.drawn.length} of ${TT[T.kind].p.length} cards</span> ${IC.chev}</button>`:''}
+ ${oxDoor('3','Ask the Tarot','Explore a question or situation on your mind. Three cards.','data-tt="start" data-k="ask"',oxA(48,960,784,166))}
+ ${oxDoor('✶','Tarot Spreads','Explore a particular area of your life in greater depth. 3 to 10 cards.',`data-tt="spreads" aria-expanded="${!!open}"`,oxA(48,1152,784,166),' tt-chev'+(open?' up':''))}`)}
+ ${open?`<div class="ox-gap"><div class="ox-open">${ssHead('Choose your tarot spread')}<div class="list">${TT_SPREADS.map(k=>{const s=TT[k];return `<details class="acc tt-sp"${V.ttSp===k?' open':''} data-k="${k}"><summary><span class="lr-t"><strong>${s.n}</strong><span>${s.s}</span></span><span class="lr-m">${s.p.length} cards</span><span class="lr-c">${IC.chev}</span></summary><div class="acc-b"><p class="tt-pos-h">Card positions</p><ol class="tt-pos">${s.p.map(p=>`<li>${esc(p)}</li>`).join('')}</ol><button class="btn" data-tt="start" data-k="${k}">Begin this reading</button></div></details>`}).join('')}</div></div></div>`:''}
+ ${oxSl('tt-page',1335,585,`<button class="dr-link ox-link ox-deck ox-a" style="top:calc(var(--u)*22)" data-act="libgo" data-tab="tarot"><span>Explore the Deck · all 78 cards</span> ${IC.chev}</button>`,1)}
+ </div></div>`,'dj ss tt orx');
 }
 function ttPrep(T){
  const s=TT[T.kind];
@@ -6509,13 +6528,14 @@ function under(k){const ok=!k&&!EMB&&!!S.sign&&S.welcomed&&!onboarding()&&V.sec!
 const FULL=new Set(['tarot/reading','tarot/entry','tarot/write','tarot/page','tarot/month','discover/dream','discover/new-dream','discover/birth-chart','you/chart','you/identity','you/cycles','you/zodiac','you/placement','you/transit','discover/life-path','discover/name-within','discover/cycles','discover/number','discover/sync-reading','discover/pattern','discover/conn-reading','discover/saved','discover/synastry','discover/resonance','discover/timeline','discover/library','discover/moon','discover/planets','discover/event','kassandra/chat','horoscope/sign']);
 let shY=null,shT=0;const sh0=window.kShTop;window.kShTop=()=>shY==null?sh0():shY;
 function shape(){const B=document.body,st=B.style,a=$('#app:not(.mo-under):not(.mo-old)'),L=a&&(a.matches('.mo-sh')?a:a.querySelector(':scope>.mo-sh'));
- if(!L||!B.classList.contains('v22u')||!B.classList.contains('sheet')||B.classList.contains('sh-paint')){B.classList.remove('pfull');st.removeProperty('--sht');st.removeProperty('--sho');shY=null;return}
+ if(!L||!B.classList.contains('v22u')||!B.classList.contains('sheet')||B.classList.contains('sh-paint')){B.classList.remove('pfull','oxp');st.removeProperty('--sht');st.removeProperty('--sho');shY=null;return}
  const sc=L.querySelector(':scope>.mn-scroll'),base=sh0(),H=innerHeight,foot=Math.round(70*Math.min(innerWidth,480)/390),off=Math.round(Math.min(innerWidth,520)*36/592);
  let full=FULL.has(V.sec+'/'+tab())||!sc,top=base;
  if(!full){let bot=0;for(const c of sc.children){const r=c.getBoundingClientRect();if(r.height)bot=Math.max(bot,r.bottom)}
   const need=bot-L.getBoundingClientRect().top+sc.scrollTop+30+off,room=H-base-foot;
   if(need>room*1.7)full=true}
- if(full)top=0;B.classList.toggle('pfull',full);shY=top;st.setProperty('--sht',top+'px');st.setProperty('--sho',(full?0:off)+'px')}
+ const ox=L.classList.contains('orx');if(ox){full=false;top=Math.round(Math.min(innerWidth,520)*119/960)}B.classList.toggle('oxp',ox);
+ if(full)top=0;B.classList.toggle('pfull',full);shY=top;st.setProperty('--sht',top+'px');st.setProperty('--sho',(full||ox?0:off)+'px')}
 function sync(){const k=key();document.body.classList.toggle('v22',!!k);under(k);shape();clearTimeout(shT);shT=setTimeout(shape,450);
  if(k!==cur22){const a=cur22&&F22[cur22],f=k&&frame(k),dir=cur22&&k?Math.sign(P22.indexOf(k)-P22.indexOf(cur22)):0;
   if(a){a.classList.remove('on');if(dir)say(a,{leave:dir});setTimeout(()=>{if(cur22!==a.title)say(a,{pause:true})},500)}

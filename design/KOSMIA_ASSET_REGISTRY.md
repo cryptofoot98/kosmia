@@ -85,6 +85,26 @@ the Ritual parchment; only the body in the arch changes. Every layer is a new pa
 Boxes, buttons, arrows, dots and icons are code (CSS/SVG, `public/k/sk.css`). Made with `tools/kosmia-art/sky-pages/`:
 `9-` and `10-` repaint each element alone on a flat ground (bodies on magenta), `11-` and `12-` key them to transparency.
 
+## Oracle sub-pages (`public/k/a/o/`, approved 10 December 2026)
+
+Models: `design/reference/oracle-dreams-page.jpg`, `oracle-synchronicity-page.jpg`, `oracle-tarot-page.jpg`. Each page is
+ONE continuous painting, 880 pixels wide: the parchment with its darker edges, the scene, flowers, vines, clouds, the
+empty boxes, tiles and button, and the closing landscape are painted together, so nothing is joined. No words are painted.
+
+| File | What it is |
+|---|---|
+| `dr-page.webp` | Dreams: moonlit window, writing box, crescents, button in its clouds, two tiles, sunset landscape |
+| `sy-page.webp` | Synchronicity: open book and armillary sphere, climbing vines, two tiles, the Patterns cloudscape, lilies |
+| `tt-page.webp` | Tarot: night-sky scene with the three cards, two doors, moon phases, landscape |
+| `tt-gap.webp` | A strip of Tarot's own parchment (mirrored rows), repeated behind the spreads list when it opens |
+
+Live on top (`public/k/or.css`, placed in the painting's pixels): titles, share button, lead lines, labels, the dream
+text and Speak button, the mood chips (drawn in CSS), all tile and door text, glyphs, links and arrows. The sheet's
+torn top is Ritual's (`/k/a/r/rp-top.webp`, used as a mask). Made with `tools/kosmia-art/oracle-pages/`:
+`13-paint-pages.py` (each model repainted whole, without text, header or frame), `14-repaint-dreams.py` (Dreams
+repainted from a re-spaced layout). The gold star at the foot of Synchronicity was removed by a masked repaint, since
+it would sit half behind the menu bar. `or.css.src` is the stylesheet's source; `build-css.py` builds `or.css`.
+
 ## Earlier assets still in use
 
 `public/v22/` (the previous parchment screens) still serves the Cosmic Calendar landing and the art used by pop-ups and

@@ -56,6 +56,22 @@ Subtitle: "Guidance, insight and deeper meaning for your journey."
 Dreams (moon) → `/discover/dreams` · Kassandra (crystal ball) → `/kassandra` · Synchronicity (white bird) →
 `/discover/signs` · Tarot (cards) → `/tarot/spreads`. Saved readings are reached from Journal's My Library.
 
+### Oracle sub-pages (Dreams, Synchronicity, Tarot)
+
+Models: `design/reference/oracle-*-page.jpg`. Each rises to just under KOSMIA as one painted sheet that runs beneath
+the menu bar, and closes by swiping down or tapping the grip. Kassandra's page is still to come.
+
+- **Dreams** (`/discover/dreams`): title in capitals below the grip, share button, the writing box ("Tell me your
+  dream…", with Speak), "How did you feel when you woke up? · Optional" and six mood chips, "Explore My Dream",
+  "Save without interpreting", then Dream Patterns and Dream Archive.
+- **Synchronicity** (`/discover/signs`): title, share button, lead line, "What have you noticed?" with Sacred Numbers
+  and Synchronicities, "What keeps returning?" with Patterns.
+- **Tarot** (`/tarot/spreads`): title written on the painted sky, the link to continue an unfinished reading (when there
+  is one), Ask the Tarot, Tarot Spreads (opens its list in place; its arrow points down, then up), "Explore the Deck".
+
+Known limits: the header keeps Oracle's daytime sky (the models show night) because the header is shared; the paper is
+the models' golden parchment, deeper than the ivory of the Ritual and Sky sub-pages.
+
 ## Elements — The Botanical Temple
 Subtitle: "Stones, herbs and the lights within, gathered for your days."
 
