@@ -97,12 +97,14 @@ empty boxes, tiles and button, and the closing landscape are painted together, s
 | `sy-page.webp` | Synchronicity: open book and armillary sphere, climbing vines, two tiles, the Patterns cloudscape, lilies |
 | `tt-page.webp` | Tarot: night-sky scene with the three cards, two doors, moon phases, landscape |
 | `tt-gap.webp` | A strip of Tarot's own parchment (mirrored rows), repeated behind the spreads list when it opens |
+| `kx-page.webp` | Kassandra (model `oracle-kassandra-page.png`): night sky, Kassandra at her table with the crystal ball, parchment, sunrise landscape; the shared frame and KOSMIA are laid over it |
+| `kx-gap.webp` | A strip of Kassandra's parchment (mirrored rows), repeated behind the conversation as it grows |
 
 Live on top (`public/k/or.css`, placed in the painting's pixels): titles, share button, lead lines, labels, the dream
 text and Speak button, the mood chips (drawn in CSS), all tile and door text, glyphs, links and arrows. The sheet's
 torn top is Ritual's (`/k/a/r/rp-top.webp`, used as a mask). Made with `tools/kosmia-art/oracle-pages/`:
 `13-paint-pages.py` (each model repainted whole, without text, header or frame), `14-repaint-dreams.py` (Dreams
-repainted from a re-spaced layout). The gold star at the foot of Synchronicity was removed by a masked repaint, since
+repainted from a re-spaced layout). `15-paint-kassandra.py` (Kassandra's page). The gold star at the foot of Synchronicity was removed by a masked repaint, since
 it would sit half behind the menu bar. `or.css.src` is the stylesheet's source; `build-css.py` builds `or.css`.
 
 ## Earlier assets still in use

@@ -59,7 +59,7 @@ Dreams (moon) → `/discover/dreams` · Kassandra (crystal ball) → `/kassandra
 ### Oracle sub-pages (Dreams, Synchronicity, Tarot)
 
 Models: `design/reference/oracle-*-page.jpg`. Each rises to just under KOSMIA as one painted sheet that runs beneath
-the menu bar, and closes by swiping down or tapping the grip. Kassandra's page is still to come.
+the menu bar, and closes by swiping down or tapping the grip. Kassandra's page fills the whole screen (see below).
 
 - **Dreams** (`/discover/dreams`): title in capitals below the grip, share button, the writing box ("Tell me your
   dream…", with Speak), "How did you feel when you woke up? · Optional" and six mood chips, "Explore My Dream",
@@ -68,6 +68,13 @@ the menu bar, and closes by swiping down or tapping the grip. Kassandra's page i
   and Synchronicities, "What keeps returning?" with Patterns.
 - **Tarot** (`/tarot/spreads`): title written on the painted sky, the link to continue an unfinished reading (when there
   is one), Ask the Tarot, Tarot Spreads (opens its list in place; its arrow points down, then up), "Explore the Deck".
+- **Kassandra** (`/kassandra`): a full page that still rises from Oracle and swipes down back to it. One painting
+  with the shared frame, crescent and KOSMIA over it; the swipe line under KOSMIA fades once scrolled. History button
+  (top right) → Past Conversations; title, divider, "Your guide for insight, clarity and deeper understanding.";
+  "Speak to Kassandra…" with microphone and send. Signed out: a line and "Sign in to speak". Below the box: two
+  suggested questions (before a conversation), the conversation itself on the parchment (it grows), Keep this
+  conversation · Write about it, Begin a new conversation, and the advice note. Her personal greeting opens the
+  conversation once the reader writes.
 
 Known limits: the header keeps Oracle's daytime sky (the models show night) because the header is shared; the paper is
 the models' golden parchment, deeper than the ivory of the Ritual and Sky sub-pages.

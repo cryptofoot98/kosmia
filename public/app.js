@@ -2620,24 +2620,32 @@ function kasVeil(open){
  let v=$('#kzveil');if(v)v.remove();v=document.createElement('div');v.id='kzveil';v.className='kz-fog in';v.setAttribute('aria-hidden','true');v.innerHTML='<i></i><i></i><i></i><i></i><i></i><em class="kz-shim"></em><u class="kz-wisp a"></u><u class="kz-wisp b"></u>'+Array.from({length:130},()=>{const r=Math.random,big=r()<.22;return `<b style="left:${(r()*100).toFixed(1)}%;top:${(r()*100).toFixed(1)}%;--s:${(big?14+r()*16:3+r()*6).toFixed(1)}px;--d:${(r()*2.2).toFixed(2)}s;--t:${(1.2+r()*1.6).toFixed(2)}s;--x:${((r()-.5)*60).toFixed(0)}px;--y:${(-20-r()*70).toFixed(0)}px" class="${big?'st':''}"></b>`}).join('');document.body.appendChild(v);
  setTimeout(()=>{V.kasFogged=true;open();requestAnimationFrame(()=>{v.className='kz-fog out';setTimeout(()=>v.remove(),3400)})},1300)}
 function kasScene(){
- const signed=!!C.user,rec=KS.state,has=KS.msgs.length>0,on=KS.target==='kas',fog=V.prevSec!=='kassandra'&&(V.kasFogged?(V.kasFogged=false,'veil'):true),[greet,prs]=kasGreet();V.kasGreet=greet;
- const words=greet.split(' ').map((w,i)=>`<span style="--d:${(fog?3.1:.2)+i*.07}s">${esc(w)}</span>`).join(' ');
- return `<div class="kz${fog?' fog':''}"><div class="kz-sky" aria-hidden="true"></div><div class="kz-box" aria-hidden="true">${ui('kas-scene2','kz-img','',true)}<i class="kz-glow"></i><i class="kz-sweep"></i></div>
- ${fog===true?'<div class="kz-fog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>':''}
- <div class="kz-back">${iconBtn('back','data-act="back"','Back')}</div><div class="kz-corner">${iconBtn('history','data-go="kassandra" data-t="history"','Past conversations')}${jdoor()}${avatar()}</div>
- <div class="kz-talk"><div class="kz-card">
-  <div class="kz-thread" id="kthread" aria-live="polite"><p class="kz-say">${words}</p>${KS.msgs.map(m=>`<div class="kas-m ${m.role}">${esc(m.content).replace(/\n+/g,'<br>')}</div>`).join('')}${KS.busy?'<div class="kas-m assistant kz-wait">Kassandra gazes into the crystal…</div>':''}</div>
-  ${signed?`${has?'':`<div class="kz-pr" style="--d:${fog?4.2:1}s">${prs.map((p,i)=>i===2&&/^(Something|I need guidance)/.test(p)?`<button class="pill-b" data-act="kasfocus">${esc(p)}</button>`:`<button class="pill-b" data-act="kasask" data-q="${esc(p)}">${esc(p)}</button>`).join('')}</div>`}
-  <form id="kas-f" class="kas-f kz-f"><label class="sr-only" for="kas-in">Your question for Kassandra</label><input type="text" id="kas-in" placeholder="Speak to Kassandra…" maxlength="600" ${rec!=='idle'?'disabled':''}>
-   <button type="button" class="kz-mic${on&&rec==='listening'?' on':''}" data-act="kasmic" aria-label="${on&&rec==='listening'?'Stop recording':'Ask with your voice'}" ${rec==='processing'||KS.busy?'disabled':''}>${on&&rec==='listening'?IC.stop:IC.mic}</button>
-   <button type="submit" class="kas-send" aria-label="Send" ${KS.busy||rec!=='idle'?'disabled':''}>${IC.send}</button></form>
-  ${on&&rec!=='idle'?`<p class="kz-note">${rec==='listening'?'Listening… tap again when you have finished.':'Hearing your question…'}</p>`:''}
-  ${has&&!KS.busy?`<div class="kz-next"><button class="pill-b" data-flow="kaskeep">${S.kcurId?'Kept in Your Readings ✓':'Keep this conversation'}</button><button class="pill-b" data-flow="kaswrite">Write about it</button></div>`:''}
-  ${has?'<button class="link kz-new" data-act="kasnew">Begin a new conversation</button>':''}`
-  :`<p class="kz-in">${firstName()?esc(firstName())+', she':'She'} speaks with those she knows. Sign in, and she will remember you, your sign and what you have told her.</p><button class="btn" data-act="toauth">Sign in to speak</button>`}
-  <p class="kz-note">Kassandra speaks in symbols, not certainties. She cannot give medical, legal or financial advice.</p>
- </div></div></div>`;
+ const signed=!!C.user,rec=KS.state,has=KS.msgs.length>0,on=KS.target==='kas',[greet,prs]=kasGreet();V.kasGreet=greet;
+ const sl=(y,h,inner,px=0)=>`<div class="ox-sl" style="height:calc(var(--u)*${h}${px?' + 1px':''});${px?'margin-top:-1px;':''}background-image:url(/k/a/o/kx-page.webp);background-position:0 calc(var(--u)*${-y}${px?' + 1px':''})">${inner}</div>`;
+ const orn='<svg class="kx-orn ox-a" viewBox="0 0 300 28" aria-hidden="true"><path d="M0 14H126M174 14H300" stroke="#B88A40" stroke-width="1.6" fill="none"/><path d="M150 0l3.4 10.6L164 14l-10.6 3.4L150 28l-3.4-10.6L136 14l10.6-3.400z" fill="#B88A40"/></svg>';
+ return nightSub(`<div class="sub">${hdr('Kassandra',{back:false})}<div class="ox ox-kx">
+ ${sl(0,1150,`<p class="kx-word ox-a" aria-hidden="true">KOSMIA</p>
+ <button class="kx-back ox-a" data-act="back" tabindex="-1" aria-hidden="true"></button><button class="kx-hist ox-a" data-go="kassandra" data-t="history" aria-label="Past conversations">${IC.history}</button>
+ <p class="ox-t ox-a" style="top:calc(var(--u)*912)" role="heading" aria-level="1">Kassandra</p>${orn}
+ <p class="ox-lead kx-lead ox-a">Your guide for insight, clarity and deeper understanding.</p>`)}
+ <div class="kx-gap"><div class="kx-flow">
+  ${has||KS.busy?`<div class="kx-thread" id="kthread" aria-live="polite">${KS.msgs.map(m=>`<div class="kas-m ${m.role}">${esc(m.content).replace(/\n+/g,'<br>')}</div>`).join('')}${KS.busy?'<div class="kas-m assistant kz-wait">Kassandra gazes into the crystal…</div>':''}</div>`:''}
+  ${signed?`<form id="kas-f" class="kas-f kx-f"><label class="sr-only" for="kas-in">Your question for Kassandra</label><input type="text" id="kas-in" placeholder="Speak to Kassandra…" maxlength="600" ${rec!=='idle'?'disabled':''}>
+   <button type="button" class="kx-b kz-mic${on&&rec==='listening'?' on':''}" data-act="kasmic" aria-label="${on&&rec==='listening'?'Stop recording':'Ask with your voice'}" ${rec==='processing'||KS.busy?'disabled':''}>${on&&rec==='listening'?IC.stop:IC.mic}</button>
+   <button type="submit" class="kx-b kas-send" aria-label="Send" ${KS.busy||rec!=='idle'?'disabled':''}>${IC.send}</button></form>
+  ${on&&rec!=='idle'?`<p class="kx-note">${rec==='listening'?'Listening… tap again when you have finished.':'Hearing your question…'}</p>`:''}
+  ${has?'':`<div class="kx-pr">${prs.map((q,i)=>i===2&&/^(Something|I need guidance)/.test(q)?`<button data-act="kasfocus">${esc(q)}</button>`:`<button data-act="kasask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
+  ${has&&!KS.busy?`<div class="kx-next"><button data-flow="kaskeep">${S.kcurId?'Kept in Your Readings ✓':'Keep this conversation'}</button><button data-flow="kaswrite">Write about it</button></div>`:''}
+  ${has?'<button class="kx-new" data-act="kasnew"><span>Begin a new conversation</span></button>':''}`
+  :`<p class="kx-in">${firstName()?esc(firstName())+', she':'She'} speaks with those she knows. Sign in, and she will remember you, your sign and what you have told her.</p><button class="btn kx-sign" data-act="toauth">Sign in to speak</button>`}
+  <p class="kx-note">Kassandra speaks in symbols, not certainties. She cannot give medical, legal or financial advice.</p>
+ </div></div>
+ ${sl(1290,610,'<i class="kx-fb" aria-hidden="true"></i>',1)}
+ <i class="kx-ft" aria-hidden="true"></i><i class="kx-fs" aria-hidden="true"></i>
+ </div></div>`,'dj ss kx orx');
 }
+// Kassandra's page: the swipe line belongs to the top of the page, so it hides once the page has been scrolled
+document.addEventListener('scroll',e=>{const t=e.target,m=t&&t.classList&&t.classList.contains('mn-scroll')&&t.closest('.kx');if(m)m.classList.toggle('scd',t.scrollTop>24)},true);
 function kasKeep(){S.kcur=KS.msgs.slice(-40);save();if(S.kcurId&&!KS.busy&&KS.msgs.length)try{kasSaveNow()}catch(e){}}
 function kasSend(q){
  q=String(q||'').trim();if(!q||KS.busy)return;if(!C.user)return render();
@@ -2645,7 +2653,8 @@ function kasSend(q){
  C.kassandra(KS.msgs.slice(-12),kasContext()).then(r=>{KS.msgs.push({role:'assistant',content:r.reply||'…'});if(S.settings.voiceOut&&r.reply)playText(r.reply.slice(0,1400))},e=>{KS.msgs.push({role:'assistant',content:e.message||'The crystal is clouded. Try again in a moment.'})})
   .then(()=>{KS.busy=false;kasKeep();if(V.sec==='kassandra'){render();kasScroll()}});
 }
-const kasScroll=()=>requestAnimationFrame(()=>{const t=$('#kthread');if(t)t.lastElementChild&&t.lastElementChild.scrollIntoView({block:'nearest',behavior:'smooth'})});
+// after each message the page moves so that her latest words and the writing box stand clear of the menu bar
+const kasScroll=()=>requestAnimationFrame(()=>{const f=$('#kas-f'),sc=f&&f.closest('.mn-scroll');if(sc){const d=f.getBoundingClientRect().bottom-(innerHeight-84*Math.min(innerWidth,480)/390);if(d>0)sc.scrollBy({top:d,behavior:'smooth'});return}const t=$('#kthread');if(t)t.lastElementChild&&t.lastElementChild.scrollIntoView({block:'nearest',behavior:'smooth'})});
 // a conversation set aside is kept among the past ones (and in the account), and a fresh one begins
 function kasNew(){
  if(!KS.msgs.length)return;kasSaveNow();S.kcurId=null;KS.msgs=[];kasKeep();render();toast('Kept in your past conversations');
@@ -3181,7 +3190,7 @@ document.addEventListener('click',e=>{
  if(a==='hnodream'){S.dreamAsk=dkey();save();V.hstep=null;render();return window.scrollTo(0,0)}
  if(a==='hkeep'){const v=($('#hpta')||{}).value||'',k=dkey();if(!v.trim()){toast('Write a few words first');const x=$('#hpta');if(x)x.focus();return}
   S.notes[k]=v.trim();save();syncFortune(k);V.hstep=askNight(k)?'night':'held';render();window.scrollTo(0,0);return toast('Kept in your Journal')}
- if(a==='kasgo')return kasVeil(()=>go('kassandra'));
+ if(a==='kasgo')return go('kassandra');
  if(a==='pzmore'){V.pzOpen=true;const c=t.closest('.pz');if(c){c.classList.remove('fold');t.remove();return}return render()}
  if(a==='jnew'){const j={id:uuid(),day:dkey(),kind:'reflection',title:myDay().focus,body:'',at:new Date().toISOString()};S.journal.push(j);save();openEntry('j:'+j.id);const x=$('#jet');if(x)x.focus();return}
  if(a==='ne'){const k=t.dataset.k,today=dkey();V.sheet=null;
@@ -5606,6 +5615,7 @@ const SKF=124,SKFH=96;
 const skFlow=k=>{const l=skFlowItems(k).filter(Boolean);return l.length?`<nav class="sk-fl" aria-label="Continue" style="left:56px;width:912px;height:${SKFH}px">${l.map(([t,a])=>`<button ${a}>${t}</button>`).join('')}</nav>`:''};
 const sgFlow=()=>{const me=!V.exploreSign||V.exploreSign===S.sign;return `<div class="sg-fl">${me?'<button data-go="you" data-t="zodiac">My Zodiac</button>':''}<button ${writeA('My horoscope today','What in today’s reading speaks to me?','horoscope')}>Reflect on today</button><button data-go="discover" data-t="calendar">What’s coming</button></div>`};
 // Kassandra: a conversation can be kept at any moment (and goes on being kept as it grows), or written about
+window.kasSaveNow=()=>kasSaveNow(); // also called from the page code above (Begin a new conversation)
 function kasSaveNow(){
  if(!KS.msgs.length)return null;const first=KS.msgs.find(m=>m.role==='user'),now=new Date().toISOString();
  let b=S.kcurId&&S.bookmarks.find(x=>x.id===S.kcurId);
@@ -6534,7 +6544,7 @@ function shape(){const B=document.body,st=B.style,a=$('#app:not(.mo-under):not(.
  if(!full){let bot=0;for(const c of sc.children){const r=c.getBoundingClientRect();if(r.height)bot=Math.max(bot,r.bottom)}
   const need=bot-L.getBoundingClientRect().top+sc.scrollTop+30+off,room=H-base-foot;
   if(need>room*1.7)full=true}
- const ox=L.classList.contains('orx');if(ox){full=false;top=Math.round(Math.min(innerWidth,520)*119/960)}B.classList.toggle('oxp',ox);
+ const ox=L.classList.contains('orx');if(ox){full=false;top=L.classList.contains('kx')?0:Math.round(Math.min(innerWidth,520)*119/960)}B.classList.toggle('oxp',ox);
  if(full)top=0;B.classList.toggle('pfull',full);shY=top;st.setProperty('--sht',top+'px');st.setProperty('--sho',(full||ox?0:off)+'px')}
 function sync(){const k=key();document.body.classList.toggle('v22',!!k);under(k);shape();clearTimeout(shT);shT=setTimeout(shape,450);
  if(k!==cur22){const a=cur22&&F22[cur22],f=k&&frame(k),dir=cur22&&k?Math.sign(P22.indexOf(k)-P22.indexOf(cur22)):0;
