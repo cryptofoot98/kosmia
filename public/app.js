@@ -201,8 +201,8 @@ function shuffle(a){a=a.slice();const r=new Uint32Array(a.length);crypto.getRand
 const SECTIONS={
  home:{label:'Home',tabs:[['today','Home']]},
  horoscope:{label:'Sky',tabs:[['overview','Your Sky'],['sign','Horoscope']]},
- tarot:{label:'Oracle',tabs:[['home','Oracle'],['spreads','Tarot'],['whisper','Daily Whisper'],['reading','Card Reading'],['journal','Journal'],['entry','Journal Entry'],['calendar','Journal Calendar'],['insights','Your Journal'],['history','Journal'],['reflections','My Reflections'],['intentions','My Intentions'],['gratitude','My Gratitude'],['library','My Library'],['write','Write'],['page','Journal Entry'],['month','Your Journey']]},
- discover:{label:'Discover',tabs:[['home','Discover'],['dreams','Dream Interpretation'],['new-dream','New Dream'],['dream','Your Dream Meaning'],['dream-journal','Dream Archive'],['dream-patterns','Dream Patterns'],['birth-chart','Birth Chart'],['profile','My Birth Details'],['affinity','Zodiac Compatibility'],['resonance','Compatibility'],['synastry','Birth Chart Comparison'],['connections','Connections'],['insights','Relationship Insights'],['people','My Relationships'],['person','My Relationships'],['conn-reading','Your Reading'],['event','Cosmic Event'],['event-ritual','Event Ritual'],['saved-events','Saved Events'],['readings','Your Readings'],['saved','Your Reading'],['life-path','Life Path'],['name-within','The Name Within'],['signs','Signs & Synchronicities'],['numbers','Sacred Numbers'],['number','Sacred Number'],['sync','Synchronicities'],['sync-reading','Synchronicity'],['patterns','Patterns'],['pattern','Pattern'],['numerology','Numerology'],['cycles','Personal Year'],['calendar','Cosmic Calendar'],['moon','The Moon'],['planets','Planets'],['events','Celestial Events'],['library','Astrology Library']]},
+ tarot:{label:'Oracle',tabs:[['home','Oracle'],['spreads','Tarot'],['whisper','Daily Whisper'],['reading','Card Reading'],['journal','Journal'],['entry','Journal Entry'],['calendar','Journal Calendar'],['insights','Your Journal'],['history','Journal'],['reflections','My Pages'],['intentions','Intentions & Gratitude'],['gratitude','Intentions & Gratitude'],['library','My Library'],['write','Write'],['page','Journal Entry'],['month','Your Journey'],['today','Today’s Page'],['pages','My Pages'],['day','A Day in Your Journal'],['practice','Intentions & Gratitude']]},
+ discover:{label:'Discover',tabs:[['home','Discover'],['dreams','Dream Interpretation'],['new-dream','New Dream'],['dream','Your Dream Meaning'],['dream-journal','Dream Archive'],['dream-patterns','Dream Patterns'],['birth-chart','Birth Chart'],['profile','My Birth Details'],['affinity','Zodiac Compatibility'],['resonance','Compatibility'],['synastry','Birth Chart Comparison'],['connections','Connections'],['insights','Relationship Insights'],['people','My Relationships'],['person','My Relationships'],['conn-reading','Your Reading'],['event','Cosmic Event'],['event-ritual','Event Ritual'],['saved-events','Saved Events'],['readings','My Readings'],['saved','Your Reading'],['life-path','Life Path'],['name-within','The Name Within'],['signs','Signs & Synchronicities'],['numbers','Sacred Numbers'],['number','Sacred Number'],['sync','Synchronicities'],['sync-reading','Synchronicity'],['patterns','Patterns'],['pattern','Pattern'],['numerology','Numerology'],['cycles','Personal Year'],['calendar','Cosmic Calendar'],['moon','The Moon'],['planets','Planets'],['events','Celestial Events'],['library','Astrology Library']]},
  kassandra:{label:'Kassandra',tabs:[['chat','Kassandra'],['history','Past Conversations']]},
  you:{label:'My Cosmos',tabs:[['home','My Cosmos'],['chart','My Birth Chart'],['placement','Cosmic Placement'],['zodiac','My Zodiac'],['identity','My Cosmic Identity'],['cycles','My Cosmic Cycles'],['transit','Personal Transit'],['people','My Relationships'],['person','Relationship Profile'],['person-edit','Add Someone'],['preferences','My Preferences']]},
  settings:{label:'Profile',tabs:[['account','My Account'],['birth','My Birth Details'],['notifications','Notifications'],['privacy','Privacy & My Data'],['display','Display & Accessibility'],['subscription','My Membership'],['ritual','My Ritual Times'],['region','Language & Region']]}
@@ -213,7 +213,7 @@ const MAIN=['home','horoscope','tarot','discover','kassandra','you'];
 // the blueprint's five places (Ritual, Sky, Oracle, Calendar, Journal); My Cosmos opens from the round symbol at the top
 const NAV=[{key:'home',label:'Ritual'},{key:'horoscope',label:'Sky'},{key:'tarot',label:'Oracle'},{key:'calendar',label:'Calendar'},{key:'journal',label:'Journal'}];
 const CPAGES=['calendar','moon','planets','events','event','event-ritual','saved-events'];
-const JPAGES=['journal','entry','insights','calendar','history','notebook','reflections','intentions','gratitude','library','write','page','month'],DPAGES=['readings','saved','dreams','new-dream','dream','dream-journal','dream-patterns','connections','affinity','insights','synastry','people','person','conn-reading','signs','numbers','number','sync','sync-reading','patterns','pattern','numerology'],YPAGES=['profile','birth-chart','life-path','name-within','cycles','affinity','resonance','synastry'];
+const JPAGES=['journal','entry','insights','calendar','history','notebook','reflections','intentions','gratitude','library','write','page','month','today','pages','day','practice'],DPAGES=['readings','saved','dreams','new-dream','dream','dream-journal','dream-patterns','connections','affinity','insights','synastry','people','person','conn-reading','signs','numbers','number','sync','sync-reading','patterns','pattern','numerology'],YPAGES=['profile','birth-chart','life-path','name-within','cycles','affinity','resonance','synastry'];
 // the place a page belongs to, lit in the menu: dreams are asked of the Oracle and kept in the Journal; the chart, the
 // numbers and the bonds are You; the calendar, the Moon, the planets and the library are Sky
 function navCur(){const t=tab();
@@ -225,8 +225,8 @@ function navCur(){const t=tab();
  return V.sec}
 // where a page's back arrow leads, when it is not the section's landing
 const PARENT={'tarot/entry':'tarot/journal','kassandra/chat':'tarot/home',
- 'discover/new-dream':'discover/dreams','discover/dream':'discover/dream-journal','discover/dream-journal':'discover/dreams','discover/connections':'you/people','discover/readings':'tarot/library','discover/saved':'discover/readings','tarot/reading':'tarot/spreads','discover/affinity':'discover/connections','discover/insights':'discover/connections','discover/synastry':'discover/connections','discover/people':'discover/connections','discover/person':'discover/people','discover/conn-reading':'discover/connections','discover/dream-patterns':'discover/dreams','discover/dreams':'tarot/home','discover/signs':'tarot/home','discover/numbers':'discover/signs','discover/number':'discover/numbers','discover/sync':'discover/signs','discover/sync-reading':'discover/sync','discover/patterns':'discover/signs','discover/pattern':'discover/patterns','discover/numerology':'you/home',
- 'discover/moon':'discover/calendar','you/chart':'you/home','you/placement':'you/chart','you/zodiac':'you/home','you/identity':'you/home','you/cycles':'you/home','you/transit':'you/cycles','you/people':'you/home','you/person':'you/people','you/person-edit':'you/people','you/preferences':'you/home','discover/event':'discover/calendar','discover/event-ritual':'discover/event','discover/saved-events':'discover/calendar','tarot/reflections':'tarot/journal','tarot/intentions':'tarot/journal','tarot/gratitude':'tarot/journal','tarot/library':'tarot/journal','tarot/write':'tarot/journal','tarot/page':'tarot/reflections','tarot/month':'tarot/journal','discover/planets':'discover/calendar','discover/events':'discover/calendar','discover/cycles':'discover/life-path','kassandra/history':'kassandra/chat'};
+ 'discover/new-dream':'discover/dreams','discover/dream':'discover/dream-journal','discover/dream-journal':'discover/dreams','discover/connections':'you/people','discover/readings':'tarot/journal','discover/saved':'discover/readings','tarot/reading':'tarot/spreads','discover/affinity':'discover/connections','discover/insights':'discover/connections','discover/synastry':'discover/connections','discover/people':'discover/connections','discover/person':'discover/people','discover/conn-reading':'discover/connections','discover/dream-patterns':'discover/dreams','discover/dreams':'tarot/home','discover/signs':'tarot/home','discover/numbers':'discover/signs','discover/number':'discover/numbers','discover/sync':'discover/signs','discover/sync-reading':'discover/sync','discover/patterns':'discover/signs','discover/pattern':'discover/patterns','discover/numerology':'you/home',
+ 'discover/moon':'discover/calendar','you/chart':'you/home','you/placement':'you/chart','you/zodiac':'you/home','you/identity':'you/home','you/cycles':'you/home','you/transit':'you/cycles','you/people':'you/home','you/person':'you/people','you/person-edit':'you/people','you/preferences':'you/home','discover/event':'discover/calendar','discover/event-ritual':'discover/event','discover/saved-events':'discover/calendar','tarot/reflections':'tarot/journal','tarot/intentions':'tarot/journal','tarot/gratitude':'tarot/journal','tarot/library':'tarot/journal','tarot/write':'tarot/journal','tarot/page':'tarot/pages','tarot/month':'tarot/journal','tarot/today':'tarot/journal','tarot/pages':'tarot/journal','tarot/practice':'tarot/journal','tarot/day':'tarot/pages','discover/planets':'discover/calendar','discover/events':'discover/calendar','discover/cycles':'discover/life-path','kassandra/history':'kassandra/chat'};
 function parentOf(sec,t){
  const p=PARENT[sec+'/'+t];if(p)return p.split('/');
  if(sec==='discover')return YPAGES.includes(t)?['you','home']:['horoscope','overview'];
@@ -2141,7 +2141,7 @@ function lifePathView(){
  <div class="list">${acc(ui('t-whisper','acc-i round'),'Key Strengths','Your natural gifts',`<p>${X[0]}</p>`,true)}${acc(ui('ds-flying','acc-i round'),'Challenges','Lessons to grow from',`<p>${X[1]}</p>`)}${acc(ui('t-journal','acc-i round'),'Purpose &amp; Growth','How to align with your path',`<p>${X[2]}</p>`)}${acc(pic('cats','love','acc-i'),'Relationships','How you love and connect',`<p>${LPREL[L.r.n]||LPREL[L.r.n%9||9]}</p>`)}${acc(pic('cats','insights','acc-i'),'Reflection','A question to carry',`<p class="quote">“${LPQ[L.r.n]||LPQ[L.r.n%9||9]}”</p>`)}
  ${acc(ui('ex-name','acc-i round'),'The Calculation','How your number was found',`<p class="sg-calc">Birth date ${ymdLong(d)}<br>Month ${L.m}: ${ch(L.parts.month)}<br>Day ${L.d}: ${ch(L.parts.day)}<br>Year ${L.y}: ${String(L.y).split('').join(' + ')} = ${L.parts.year.chain.slice(1).join(' → ')}<br>Together: ${L.parts.month.n} + ${L.parts.day.n} + ${L.parts.year.n} = ${L.total}${L.r.chain.length>1?' → '+L.r.chain.slice(1).join(' → '):''}</p><p class="muted small">Method: month, day and year are each reduced to a single digit or a master number (11, 22, 33), then added and reduced again.</p>`)}
  ${acc(ui('ex-lifepath','acc-i round'),`Birthday Number · ${bd.n}`,N.MEANING[bd.n][0],`<p>The day you were born adds a gift to your path: ${N.MEANING[bd.n][1]}.</p>`)}</div>
- ${other?'':'<button class="btn ghost" data-ss="savelp">Save to Your Readings</button>'}${nsBtn('lp')}${other?mineBtn('lp',hasBirthDate()):'<button class="btn ghost" data-go="discover" data-t="cycles">Personal Year</button>'}</div>`;
+ ${other?'':'<button class="btn ghost" data-ss="savelp">Save to My Readings</button>'}${nsBtn('lp')}${other?mineBtn('lp',hasBirthDate()):'<button class="btn ghost" data-go="discover" data-t="cycles">Personal Year</button>'}</div>`;
 }
 /* The Name Within: the numbers in a full birth name, each an expandable reading with its working */
 function nameView(){
@@ -2164,7 +2164,7 @@ function nameView(){
  <div class="list">${rows(nm)}</div>
  ${alt?`<h3 class="sec-h">The name you use now</h3><div class="list">${rows(alt)}</div><p class="muted small">Your birth name is read as the blueprint you arrived with; the name you use now as the way you have chosen to express it.</p>`:''}
  ${acc('','The Pythagorean letter table','How each letter is counted',`${tbl}<p class="muted small">Accents are ignored (É counts as E), as are hyphens, apostrophes and spaces. Each word of a name is reduced on its own, then the words are added and reduced again, keeping master numbers 11, 22 and 33.</p>`)}
- ${other?'':'<button class="btn ghost" data-ss="savenw">Save to Your Readings</button>'}${nsBtn('nw')}${other?mineBtn('nw',!!nameNums(S.fullName)):''}</div>`;
+ ${other?'':'<button class="btn ghost" data-ss="savenw">Save to My Readings</button>'}${nsBtn('nw')}${other?mineBtn('nw',!!nameNums(S.fullName)):''}</div>`;
 }
 /* Cosmic Calendar: a month of the sky, each event with its picture, its words and, when opened, its astronomy and meaning */
 function calendarView(){
@@ -2269,7 +2269,7 @@ function sheetView(){
   .map(([i,t,s,k])=>lrow(ui(i,'th'),t,s,`data-act="ne" data-k="${k}"`)).join('');
  if(V.sheet==='event'){title='Cosmic Event';const now=new Date(),m=K.moon(now);
   body=lrow(moonPic(m,'th round'),`${m.name} in ${sIdx(m.sign).name}`,'The Moon tonight','data-act="ne" data-k="moon"')+upcoming().slice(0,8).map(e=>lrow(evArt(e,true),esc(e.name),evWhen(e),`data-act="ne" data-k="ev" data-ref="${evRef(e)}"`)).join('')}
- if(V.sheet==='reading'){title='Your Readings';
+ if(V.sheet==='reading'){title='My Readings';
   const all=[...S.readings.map(r=>({at:r.at||r.date,h:lrow(`<span class="fan">${r.cards.slice(0,3).map(x=>pic('deck',x.id,'fan-c'+(x.rev?' rev':''))).join('')}</span>`,esc((SPREADS[r.spread]||{s:r.spread}).s),'Tarot · '+relDay(r.date),`data-act="jopen" data-k="reading:${esc(r.id)}"`)})),
    ...dreams().map(d=>({at:d.at||d.day,h:lrow(dreamArt(d),esc((d.interp||{}).title||'A Dream'),'Dream · '+relDay(d.day),`data-act="dreamopen" data-id="${esc(d.id)}"`)})),
    ...(SSX.list?SSX.list():[]).map(d=>({at:d.at||d.day,h:lrow(SSX.glyph(d.type==='number'?esc(d.number.slice(0,4)):'✧','sm'),esc(d.type==='number'?`${d.number} · ${(d.r||{}).title||''}`:(d.r||{}).title||'A Synchronicity'),(d.type==='number'?'Sacred Number · ':'Synchronicity · ')+relDay(d.day),`data-ss="open" data-id="${esc(d.id)}"`)})),
@@ -2635,7 +2635,7 @@ function kasScene(){
    <button type="submit" class="kx-b kas-send" aria-label="Send" ${KS.busy||rec!=='idle'?'disabled':''}>${IC.send}</button></form>
   ${on&&rec!=='idle'?`<p class="kx-note">${rec==='listening'?'Listening… tap again when you have finished.':'Hearing your question…'}</p>`:''}
   ${has?'':`<div class="kx-pr">${prs.map((q,i)=>i===2&&/^(Something|I need guidance)/.test(q)?`<button data-act="kasfocus">${esc(q)}</button>`:`<button data-act="kasask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
-  ${has&&!KS.busy?`<div class="kx-next"><button data-flow="kaskeep">${S.kcurId?'Kept in Your Readings ✓':'Keep this conversation'}</button><button data-flow="kaswrite">Write about it</button></div>`:''}
+  ${has&&!KS.busy?`<div class="kx-next"><button data-flow="kaskeep">${S.kcurId?'Kept in My Readings ✓':'Keep this conversation'}</button><button data-flow="kaswrite">Write about it</button></div>`:''}
   ${has?'<button class="kx-new" data-act="kasnew"><span>Begin a new conversation</span></button>':''}`
   :`<p class="kx-in">${firstName()?esc(firstName())+', she':'She'} speaks with those she knows. Sign in, and she will remember you, your sign and what you have told her.</p><button class="btn kx-sign" data-act="toauth">Sign in to speak</button>`}
   <p class="kx-note">Kassandra speaks in symbols, not certainties. She cannot give medical, legal or financial advice.</p>
@@ -3652,13 +3652,13 @@ function act(t,e){
   if(i===0){S.readDay=k;save();return complete(0,'Your Horoscope is kept for today')}
   if(i===1){if(!S.saved.some(x=>x.date===k)){S.saved.push({id:todayCard().id,date:k});save();syncFortune(k)}return complete(1,'Your Whisper walks with you today.',['See it in My Library','tarot','library'])}
   if(i===2){const v=(document.getElementById('riin').value||'').trim();if(!v){toast('Write an intention, or choose one');document.getElementById('riin').focus();return}
-   S.carry=S.carry||{};S.carry[k]=v.slice(0,60);Object.keys(S.carry).sort().slice(0,-40).forEach(x=>delete S.carry[x]);save();return complete(2,'Your intention is set for today.',['See it in My Intentions','tarot','intentions'])}
+   S.carry=S.carry||{};S.carry[k]=v.slice(0,60);Object.keys(S.carry).sort().slice(0,-40).forEach(x=>delete S.carry[x]);save();return complete(2,'Your intention is set for today.',['See your intentions','tarot','intentions'])}
   if(i===3){mark(3);wheel();return open(4)}
   if(i===4){const x=document.getElementById('rqin'),v=(x.value||'').trim();if(!v){toast('Write a few words, or choose Not tonight');x.focus();return}
    S.notes[k]=V.ritQ&&!S.notes[k]?`${V.ritQ} ${v}`:v;
    // a gratitude kept here is also kept among the reader's gratitude in the Journal
    if(V.ritQ==='What are you grateful for?'){const j={id:uuid(),day:k,kind:'reflection',title:'My Gratitude',body:v,at:new Date().toISOString()};S.journal.push(j);C.saveJournal&&C.saveJournal(j)}
-   V.ritQ=null;save();syncFortune(k);return complete(4,'Your reflection is kept.',['See it in My Reflections','tarot','reflections'])}
+   V.ritQ=null;save();syncFortune(k);return complete(4,'Your reflection is kept.',['See it in My Pages','tarot','pages'])}
  }
 }
 document.addEventListener('click',e=>{
@@ -3723,7 +3723,7 @@ function skyHome(){
  </div>${V.spk&&V.skp==='sign'?signPick(V.exploreSign||S.sign):''}${V.skp?`<div class="rit-ov on${V.skpIn?' now':''}" id="rov">${V.skp==='moon'?moonPop():V.skp==='sun'?sunPop():V.skp==='sign'?signPop():planetPop(V.skp.slice(3))}</div>`:''}</div>${sk?skyPop(sk):''}`;
 }
 // Oracle: the user's painting of the seeker by the lake at dusk; each thing in it opens its own way of asking. The Sun
-// is Omens (signs, numbers and synchronicities), the Moon Dreams, the doves Connections, the book Your Readings, the
+// is Omens (signs, numbers and synchronicities), the Moon Dreams, the doves Connections, the book My Readings, the
 // cards Tarot and the crystal ball Kassandra. The painting is laid out in its own 850-wide units; a short screen narrows
 // it a little and squeezes it very slightly, its edges melting into the frame's shadow, so all of it stays above the bar
 // two paintings of the one scene, each 1170 wide: A for shorter screens, B for full-height ones; shown at the screen's
@@ -3735,7 +3735,7 @@ const ORL={omens:[194,587],dreams:[821,560],conn:[850,857],read:[226,1698],kas:[
 const ORHOT={omens:[50,294,290,346],dreams:[696,262,250,330],conn:[730,640,260,248],read:[50,1474,300,293],kas:[375,1501,270,337],tarot:[610,1527,380,213],me:[878,109,92,92]};
 const OROBJ={book:[68,1474,262,209],ball:[401,1508,218,272],cards:[615,1539,347,128]};
 const ORLOW={read:1,kas:1,tarot:1};
-const ORT={omens:['data-go="discover" data-t="signs"','Signs and Synchronicities','Signs &amp;<br>Synchronicity'],dreams:['data-go="discover" data-t="dreams"','Dreams','Dreams'],conn:['data-go="discover" data-t="connections"','Connections','Connections'],read:['data-go="discover" data-t="readings"','Your Readings','Your<br>Readings'],tarot:['data-go="tarot" data-t="spreads"','Tarot','Tarot'],kas:['data-act="kasgo"','Kassandra','Kassandra'],me:['data-go="you"','My Cosmos']};
+const ORT={omens:['data-go="discover" data-t="signs"','Signs and Synchronicities','Signs &amp;<br>Synchronicity'],dreams:['data-go="discover" data-t="dreams"','Dreams','Dreams'],conn:['data-go="discover" data-t="connections"','Connections','Connections'],read:['data-go="discover" data-t="readings"','My Readings','Your<br>Readings'],tarot:['data-go="tarot" data-t="spreads"','Tarot','Tarot'],kas:['data-act="kasgo"','Kassandra','Kassandra'],me:['data-go="you"','My Cosmos']};
 const orGeo=()=>{const W=Math.min(innerWidth,520),H=innerHeight,os=Math.max(H/ORH,W/ORW),lk=Math.min(1.35,(W/1024)/os),top=(H-W*86/390)/os;
  return {W,H,os,lk,ox:(W-ORW*os)/2,lift:Math.max(0,Math.round(ORL.kas[1]+30*lk-(top-6)))}};
 function oracleHome(){
@@ -3756,7 +3756,7 @@ function oracleHome(){
 // ---- Signs & Synchronicities (Oracle): three intentions, four entrances. Interpret: Sacred Numbers and Synchronicities,
 // read by Kassandra when signed in and from Kosmia's own book of signs otherwise. Discover: Patterns, the themes that keep
 // returning across dreams, tarot, signs, the Ritual and the Journal, each with the entries behind it. Understand:
-// Numerology (Life Path and The Name Within). Readings are kept in Your Readings (bookmarks of kind 'sign'); the heart
+// Numerology (Life Path and The Name Within). Readings are kept in My Readings (bookmarks of kind 'sign'); the heart
 // keeps one in the Journal. Signs are offered for reflection, never as predictions or messages that must be obeyed.
 // [id, name, words that bring it to mind, meaning, a question, a phrase for the thread, a gentle action]
 const SS_THEMES=[
@@ -3830,10 +3830,10 @@ function ssLocalSync(text,feel){
   deeper:[feel?SS_FEELM[feel.toLowerCase()]:'',T.length?`It seems to touch on ${T.map(x=>x.ph).join(' and ')}. ${T[0].m}`:'Notice what you were thinking about, or longing for, just before it happened: that is often where its meaning lives.'].filter(Boolean).join(' '),
   reflection:T[0]?T[0].q:'What did this moment stir in me?',action:T[0]?T[0].act:'Write one line about this moment in your Journal tonight, and notice whether it returns.',themes,ai:false};
 }
-// the readings kept in Your Readings
+// the readings kept in My Readings
 const ssList=()=>S.bookmarks.filter(b=>b.kind==='sign').map(b=>b.data||{}).filter(d=>d.type==='number'||d.type==='sync').sort((a,b)=>(b.at||'')>(a.at||'')?1:-1);
 const ssGet=id=>ssList().find(d=>d.id===id);
-function ssKeepSnap(o){const d=Object.assign({id:uuid(),day:dkey(),at:new Date().toISOString()},o);ssKeep(d);toast('Saved to Your Readings')}
+function ssKeepSnap(o){const d=Object.assign({id:uuid(),day:dkey(),at:new Date().toISOString()},o);ssKeep(d);toast('Saved to My Readings')}
 function ssKeep(d){const b={id:d.id,kind:'sign',ref:d.id,data:d,at:d.at};S.bookmarks.push(b);save();C.saveBookmark&&C.saveBookmark(b).then(()=>{b.sy=true;save()},()=>{})}
 const ssN=()=>V.ssN||(V.ssN={num:'',ctx:'',busy:false});
 const ssS=()=>V.ssS||(V.ssS={text:'',feel:'',busy:false});
@@ -3939,8 +3939,8 @@ function ssSyncView(){
 const ssRow=d=>lrow(ssGlyph(d.type==='number'?esc(d.number.length>4?d.number.slice(0,4)+'…':d.number):'✧','sm'),esc(d.type==='number'?`${d.number} · ${(d.r||{}).title||''}`:(d.r||{}).title||'A Synchronicity'),relDay(d.day),`data-ss="open" data-id="${esc(d.id)}"`);
 function ssReadActs(d){
  const kept=d.kept&&S.journal.some(j=>j.id===d.kept);
- return `<div class="ss-acts">${ssList().some(x=>x.id===d.id)?heartBtn('sign:'+d.id):''}<button class="btn ghost" data-ss="refl" data-id="${esc(d.id)}">Reflect in My Journal</button></div><div class="ss-acts"><button class="btn ghost" data-go="discover" data-t="readings">Your Readings</button></div>
- <p class="muted small center">${(d.r||{}).ai?'Read by Kassandra with AI. ':'Read from Kosmia’s book of signs. '}Kept in Your Readings. Signs are offered for reflection, not as predictions.</p>`;
+ return `<div class="ss-acts">${ssList().some(x=>x.id===d.id)?heartBtn('sign:'+d.id):''}<button class="btn ghost" data-ss="refl" data-id="${esc(d.id)}">Reflect in My Journal</button></div><div class="ss-acts"><button class="btn ghost" data-go="discover" data-t="readings">My Readings</button></div>
+ <p class="muted small center">${(d.r||{}).ai?'Read by Kassandra with AI. ':'Read from Kosmia’s book of signs. '}Kept in My Readings. Signs are offered for reflection, not as predictions.</p>`;
 }
 function ssNumberReading(){
  const d=ssGet(V.ssId||(V.q||{}).id);if(!d||d.type!=='number')return `<div class="sub">${hdr('Sacred Numbers')}${empty('This reading is no longer here','It may have been removed on another device.',linkBtn('Explore a number','discover','numbers','btn'))}</div>`;
@@ -3989,7 +3989,7 @@ function ssPatternView(){
  ${mbox(`<h3>What It May Mean</h3><p>${esc(t?t.m:(nm?nm[1]:''))}</p>`)}
  ${ssHead('Its thread through your journey')}<div class="list">${items.map(e=>lrow('',esc(e.title),`${SS_SRC[e.src]} · ${relDay(e.day)}`,e.open)).join('')}</div>
  ${mbox(`<h3>An Invitation to Reflect</h3><p class="quote center">“${esc(t?t.q:(nm?nm[3]:''))}”</p>`)}
- <button class="btn ghost" data-ss="snap">Save this thread to Your Readings</button></div>`,'dj ss');
+ <button class="btn ghost" data-ss="snap">Save this thread to My Readings</button></div>`,'dj ss');
 }
 function ssNumerologyView(){
  const bd=hasBirthDate()?S.birth.date:'',L=bd?N.lifePath(bd).r.n:0,nm=nameNums(S.fullName),E=nm&&nm.expression.r.n;
@@ -4146,7 +4146,7 @@ function drArchive(){
 // houses, Ascendant and an uncertain Moon are left out). The input and the reading share one page; the people chosen,
 // the signs and the relationship type carry from one reading to the next. People are kept in My Relationships only when
 // the reader chooses (their birth details only with the reader's word that they have permission); readings are kept in
-// Your Readings. No percentages, no verdicts: astrology as a symbolic mirror for reflection.
+// My Readings. No percentages, no verdicts: astrology as a symbolic mirror for reflection.
 const CN_RELS=[['romantic','Romantic'],['friendship','Friendship'],['family','Family'],['professional','Professional'],['other','Other']];
 const CN_RELN=Object.fromEntries(CN_RELS);
 const CN_TYPES={zodiac:'Zodiac Compatibility',insight:'Relationship Insights',chart:'Birth Chart Comparison'};
@@ -4233,7 +4233,7 @@ const cnSec=(t,body)=>body?`${ssHead(t)}<div class="dr-text"><p>${esc(body)}</p>
 const cnSignSel=(id,label,v)=>`<div class="field"><label for="${id}">${label}</label><select id="${id}" data-cn="sign">${v?'':'<option value="">Choose a sign</option>'}${SIGNS.map(s=>`<option value="${s.id}" ${v===s.id?'selected':''}>${s.g} ${s.name}</option>`).join('')}</select></div>`;
 function cnActs(kind,R){
  const saved=R.saved;
- return `<div class="ss-acts"><button class="btn${saved?' ghost':''}" data-cn="keep" ${saved?'disabled':''}>${saved?'✓ In Your Readings':'Save to Your Readings'}</button><button class="btn ghost" data-cn="journal">Reflect in My Journal</button></div>`;
+ return `<div class="ss-acts"><button class="btn${saved?' ghost':''}" data-cn="keep" ${saved?'disabled':''}>${saved?'✓ In My Readings':'Save to My Readings'}</button><button class="btn ghost" data-cn="journal">Reflect in My Journal</button></div>`;
 }
 function cnZodiacView(){
  const L=V.love,a=L.a||S.sign,b=L.b,z=L.done&&a&&b?cnZodiac(a,b):null,X=cnX();
@@ -4398,7 +4398,7 @@ function cnKeepRead(quiet){
  const t=tab(),now=new Date().toISOString();let d;
  if(t==='affinity'){const L=V.love,a=L.a||S.sign;d={id:uuid(),type:'zodiac',day:dkey(),at:now,signs:[a,L.b],z:cnZodiac(a,L.b)};L.saved=true}
  else{const R=cnX().res;if(!R)return;d=Object.assign({type:R.kind,day:dkey(),at:now},R);delete d.kind;delete d.saved;R.saved=true}
- cnSaveBm('conn',d);if(!quiet)toast('Saved to Your Readings');render();
+ cnSaveBm('conn',d);if(!quiet)toast('Saved to My Readings');render();
 }
 function cnJournal(title,q){const j={id:uuid(),day:dkey(),kind:'reflection',title:q||title,body:'',at:new Date().toISOString()};S.journal.push(j);save();openEntry('j:'+j.id)}
 // moving on carries the signs, the people and the nature of the bond
@@ -4455,7 +4455,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-ss-cn]');i
 // opened in place, Explore the Deck), Prepare Your Reading (a question or "I'm open to guidance", an optional area of
 // focus; skipped for the Daily Card), Draw Your Cards (a shuffled 78-card deck, cards chosen face down or drawn for the
 // reader, each revealed in its position) and Your Tarot Reading (from the overall message to each card and on to
-// guidance). A reading in progress is kept (S.tt) so leaving never loses it; a finished one is kept in Your Readings
+// guidance). A reading in progress is kept (S.tt) so leaving never loses it; a finished one is kept in My Readings
 // unless the reader turned automatic saving off.
 const TT={
  daily:{n:'Daily Card',s:'A moment of guidance and reflection for today.',p:['Your card for today'],f:'general'},
@@ -4515,7 +4515,7 @@ async function ttRead(){
 function ttKeep(T,quiet){
  if(!T||!T.res)return;const d={id:T.id,type:T.kind,q:T.q,open:T.open,focus:T.focus,day:T.day||dkey(),at:T.at||new Date().toISOString(),cards:T.drawn.map(c=>({id:c.id,name:ttCard(c.id).name,pos:c.pos,rv:c.rv})),r:T.res};
  const b=S.bookmarks.find(x=>x.kind==='tarot'&&x.ref===d.id);if(b)b.data=d;else S.bookmarks.push({id:d.id,kind:'tarot',ref:d.id,data:d,at:d.at});
- T.key='tarot:'+d.id;save();const bb=S.bookmarks.find(x=>x.kind==='tarot'&&x.ref===d.id);C.saveBookmark&&C.saveBookmark(bb).then(()=>{bb.sy=true;save()},()=>{});if(!quiet)toast('Saved to Your Readings');
+ T.key='tarot:'+d.id;save();const bb=S.bookmarks.find(x=>x.kind==='tarot'&&x.ref===d.id);C.saveBookmark&&C.saveBookmark(bb).then(()=>{bb.sy=true;save()},()=>{});if(!quiet)toast('Saved to My Readings');
 }
 const ttSaved=()=>S.bookmarks.filter(b=>b.kind==='tarot').map(b=>b.data||{}).sort((a,b)=>(b.at||'')>(a.at||'')?1:-1);
 const ttToday=()=>{const D=S.tdaily;if(!D||D.day!==dkey())return null;return ttSaved().find(x=>x.id===D.id)||(S.tt&&S.tt.id===D.id&&S.tt.res?S.tt:null)};
@@ -4571,7 +4571,7 @@ function ttReadView(T){
  if(!T.res)return `<div class="sub">${hdr('Your Tarot Reading')}<div class="reading-anim">${ui('owl','ra-owl')}<p class="quote center">The cards are speaking…</p></div></div>`;
  const kept=!!T.key;
  return ttPage(`${hdr('Your Tarot Reading',{sub:ymdLong(T.day||dkey(),{day:'numeric',month:'long'})})}${ttBody(T)}
- <div class="ss-acts">${kept?`<button class="btn ghost" data-go="discover" data-t="readings">✓ In Your Readings</button>`:`<button class="btn" data-tt="keep">Save Reading</button>`}<button class="btn ghost" data-tt="journal">Reflect in My Journal</button></div>
+ <div class="ss-acts">${kept?`<button class="btn ghost" data-go="discover" data-t="readings">✓ In My Readings</button>`:`<button class="btn" data-tt="keep">Save Reading</button>`}<button class="btn ghost" data-tt="journal">Reflect in My Journal</button></div>
  <div class="ss-acts">${kept?heartBtn(T.key):''}<button class="btn ghost" data-act="kasask" data-q="${esc(ttKasQ(T))}">Ask Kassandra</button></div>
  <div class="dr-tools"><button class="dr-link" data-tt="home">Return to Tarot</button><button class="dr-link" data-go="tarot" data-t="home">Return to Oracle</button></div>
  <p class="muted small center">${T.res.ai?'Read by Kassandra with AI. ':'Read from Kosmia’s own book of the cards. '}Tarot is a mirror for reflection, not a prediction.</p>`);
@@ -4605,7 +4605,7 @@ document.addEventListener('click',e=>{
  if(a==='journal'){if(!T.key)ttKeep(T,true);return rdReflect(T.key)}
  if(a==='home'){S.tt=null;save();return V.ttFrom?goBack():go('tarot','spreads',{replace:true})}
 });
-// ---- Your Readings: one collection of every saved reading across the Oracle, with search, filters and favourites, and
+// ---- My Readings: one collection of every saved reading across the Oracle, with search, filters and favourites, and
 // a detail page that shows each reading exactly as it was received, with its themes, the reflections written about it,
 // related readings and what can be done next. The reader's own marks (favourite, name, note, reflections, kept out of
 // patterns, last revisited) live in one record (bookmark 'rmeta') beside the readings, never inside them.
@@ -4648,7 +4648,7 @@ function rdList(){
 const rdRow=x=>`<div class="rd-row"><button class="dr-entry" data-rd="open" data-k="${esc(x.k)}"><span class="dr-d">${esc(x.kind)} · ${ymdLong(x.day,{day:'numeric',month:'long'})}</span><strong>${esc(x.title)}</strong>${x.line?`<span class="dr-s">${esc(x.line)}</span>`:''}${x.refl.length?`<span class="dr-f">${x.refl.length} reflection${x.refl.length>1?'s':''}</span>`:''}</button><button class="rd-fav" data-rd="fav" data-k="${esc(x.k)}" aria-pressed="${x.fav}" aria-label="${x.fav?'Remove from My Library':'Keep in My Library'}">${x.fav?'♥':'♡'}</button></div>`;
 function rdView(){
  const all=rdAll(),F=rdF(),auto=S.settings.autosave!==false;
- return nightSub(`<div class="sub">${hdr('Your Readings',{sub:'Every insight is a thread in the story of your journey.'})}
+ return nightSub(`<div class="sub">${hdr('My Readings',{sub:'Every insight is a thread in the story of your journey.'})}
  <div class="dr-stats"><div><b>${all.length}</b><span>Saved readings</span></div><div><b>${all.filter(x=>x.fav).length}</b><span>In My Library</span></div></div>
  <div class="field"><label for="rdq" class="sr-only">Search your readings</label><input type="search" id="rdq" placeholder="Search titles, cards, symbols, numbers, names…" value="${esc(F.q)}" autocomplete="off"></div>
  <div class="fchips ss-chips rd-cats"><button class="fchip" role="radio" aria-checked="${!F.cat}" data-rd="cat" data-v="">All Readings</button>${RD_CATS.filter(([k])=>all.some(x=>x.cat===k)||F.cat===k).map(([k,l])=>`<button class="fchip" role="radio" aria-checked="${F.cat===k}" data-rd="cat" data-v="${k}">${l}</button>`).join('')}</div>
@@ -4678,7 +4678,7 @@ function rdBody(x){
 const rdQ=x=>{const d=x.d||{},r=d.r||d.res||{};return (x.k.startsWith('tarot:')?r.reflection:x.k.startsWith('dream:')?(d.interp||{}).reflection:x.k.startsWith('sign:')?(r.reflection||d.q):x.k.startsWith('conn:')?(d.type==='zodiac'?(d.z||{}).reflect:(d.r||{}).reflection):'')||'What does this reading mean to me now?'};
 function rdDetail(){
  const x=rdAll().find(y=>y.k===V.rk);
- if(!x)return `<div class="sub">${hdr('Your Readings')}${empty('This reading is no longer here','It may have been removed on another device.',linkBtn('Your Readings','discover','readings','btn'))}</div>`;
+ if(!x)return `<div class="sub">${hdr('My Readings')}${empty('This reading is no longer here','It may have been removed on another device.',linkBtn('My Readings','discover','readings','btn'))}</div>`;
  if(!V.rdSeen||V.rdSeen!==x.k){V.rdSeen=x.k;setTimeout(()=>rdSet(x.k,{seen:new Date().toISOString()}),0)}
  const R=(()=>{if(!x.themes.length)return [];return rdAll().filter(y=>y.k!==x.k&&y.themes.some(t=>x.themes.includes(t))).map(y=>({y,s:y.themes.filter(t=>x.themes.includes(t))})).sort((a,b)=>b.s.length-a.s.length).slice(0,3)})();
  const shared=[...new Set(R.flatMap(r=>r.s))].map(t=>(ssTheme(t)||{}).ph).filter(Boolean);
@@ -4746,7 +4746,7 @@ document.addEventListener('click',e=>{
 /* ===================== Cosmic Calendar and Journal =====================
    Calendar looks forward (what is coming and how to prepare); the Journal looks inward (what was lived and kept).
    The heart means "this resonates: keep it in My Library", one mark per item kept beside the item in the reading marks
-   (bookmark 'rmeta'); Save keeps a thing in its own collection (Your Readings, Saved Events). One record each, shown
+   (bookmark 'rmeta'); Save keeps a thing in its own collection (My Readings, Saved Events). One record each, shown
    wherever it belongs. */
 const hearted=k=>!!rdM(k).fav;
 function heartSet(k,on,snap){rdSet(k,Object.assign({fav:on,favAt:on?new Date().toISOString():''},snap?{snap}:{}));toast(on?'Kept in My Library':'Removed from My Library')}
@@ -4965,7 +4965,7 @@ setTimeout(calRemCheck,2500);document.addEventListener('visibilitychange',()=>{i
 function calRemPreview(){const p=$('#calrp');if(!p)return;const b=$('#calrb').checked,d=$('#calrd').checked,t=$('#calrt').value||'08:00',n=+b+ +d;p.textContent=n?`You would receive ${n===1?'one reminder':'two reminders'} at ${t} local time${n===1?(b?', the day before':', on the day'):', the day before and on the day'}.`:'Choose the day before, the day itself, or both.'}
 
 /* ---------- the Journal ---------- */
-const JX_SRC={free:'Free entry',evening:'Evening Ritual',morning:'Morning Ritual',calendar:'Calendar Ritual',oracle:'Oracle',sky:'Sky',kassandra:'Kassandra',horoscope:'Horoscope',event:'Calendar',signs:'Signs & Synchronicities',cosmos:'My Cosmos'};
+const JX_SRC={day:'Daily page',free:'Free entry',evening:'Evening Ritual',morning:'Morning Ritual',calendar:'Calendar Ritual',oracle:'Oracle',sky:'Sky',kassandra:'Kassandra',horoscope:'Horoscope',event:'Calendar',signs:'Signs & Synchronicities',cosmos:'My Cosmos'};
 const jxBucket=n=>/^New/.test(n||'')?'new':/^Full/.test(n||'')?'full':/Waxing|First/.test(n||'')?'waxing':'waning';
 const JX_PH={new:'New Moon',waxing:'Waxing Moon',full:'Full Moon',waning:'Waning Moon'};
 const jxPhaseAt=(day,at)=>{try{return K.moon(new Date(at&&at.length>10?at:day+'T21:00:00')).name}catch(e){return ''}};
@@ -4988,7 +4988,7 @@ function jxAll(){
 }
 const jxTitle=x=>x.title||clip((x.body||'').split('\n')[0],60)||'An untitled page';
 const jxSrcL=x=>x.link&&x.src!=='free'?`From ${x.link.t}`:JX_SRC[x.src]||'Free entry';
-const jxRow=x=>`<button class="dr-entry" data-jx="open" data-k="${esc(x.k)}"><span class="dr-d">${ymdLong(x.day,{day:'numeric',month:'long'})}${x.phase?' · '+JX_PH[jxBucket(x.phase)]:''}</span><strong>${esc(jxTitle(x))}</strong>${x.title&&x.body?`<span class="dr-x">${esc(clip(x.body,90))}</span>`:x.body.length>60?`<span class="dr-x">${esc(clip(x.body.slice(60),80))}</span>`:''}<span class="dr-f">${esc(jxSrcL(x))}</span></button>`;
+const jxRow=x=>`<button class="dr-entry" data-jx="open" data-k="${esc(x.k)}"><span class="dr-d">${ymdLong(x.day,{day:'numeric',month:'long'})}${x.phase?' · '+JX_PH[jxBucket(x.phase)]:''}</span><strong>${esc(jxTitle(x))}</strong>${x.title&&x.body?`<span class="dr-x">${esc(clip(x.body,90))}</span>`:(m=>m?`<span class="dr-x">${esc(clip(m,80))}</span>`:'')(x.body.replace(/\s+/g,' ').trim().slice(jxTitle(x).replace(/…$/,'').length).trim())}<span class="dr-f">${esc(jxSrcL(x))}</span></button>`;
 const jxMonths=l=>{const by={};l.forEach(x=>{const m=(x.day||'').slice(0,7);(by[m]=by[m]||[]).push(x)});return Object.keys(by).sort((a,b)=>a<b?1:-1).map(m=>`<p class="dr-month">${ymdLong(m+'-01',{month:'long',year:'numeric'})}</p>${by[m].map(jxRow).join('')}`).join('')};
 // My Library: everything given a heart, kept as it was
 const JX_LC=[['horoscopes','Horoscopes'],['whispers','Whispers'],['tarot','Tarot'],['dreams','Dreams'],['signs','Signs & Synchronicities'],['connections','Connections'],['events','Cosmic Events'],['sky','Sky'],['kassandra','Kassandra']];
@@ -5066,16 +5066,18 @@ function jxIntentions(){
  if(v==='current')body=`${ssHead('Today’s Intention')}${tday?`<div class="dr-book">${card(tday)}</div>`:`<p class="muted center small">No intention yet today. The Morning Ritual offers one, or write your own.</p><button class="btn ghost" data-go="home">Open the Morning Ritual</button>`}
   ${ssHead('This Lunar Cycle')}${cyc.length?`<div class="dr-book">${cyc.map(card).join('')}</div>`:`<p class="muted center small">${nm?`Since the New Moon on ${ymdLong(nm,{day:'numeric',month:'long'})}, no other intentions yet.`:'No other intentions this cycle yet.'}</p>`}`;
  else body=`<div class="dr-book">${(v==='past'?past:all).map(card).join('')||'<p class="muted center">Nothing here yet.</p>'}</div>`;
- return cjPage(`${hdr('My Intentions',{sub:'The things you choose to nurture and carry forward.'})}
+ return cjPage(`${jxPrHead('i')}
  <div class="fchips ss-chips">${[['current','Current'],['past','Past'],['all','All']].map(([k,l2])=>`<button class="fchip" role="radio" aria-checked="${v===k}" data-jx="iv" data-v="${k}">${l2}</button>`).join('')}</div>
  ${body}${v==='current'?jxNextNm():''}<button class="jx-write sm" data-jx="write" data-c="intention"><span class="jx-pen">${FEATHER}</span><span><strong>A personal intention</strong></span></button>
  <p class="muted small center">Intentions are not tasks. Nothing here is overdue, scored or failed.</p>`,'jx');
 }
+const jxGAdd=(ghost)=>V.jxG?mbox(`<h3>Add Gratitude</h3><p class="muted small">One thing or several, one on each line. A single sentence is enough.</p><div class="field dr-parch"><label for="jxgt" class="sr-only">What are you grateful for?</label><textarea id="jxgt" rows="4" placeholder="Today I am grateful for…"></textarea></div><div class="ss-acts"><button class="btn" data-jx="gsave">Save for ${ymdLong(dkey(),{day:'numeric',month:'long'})}</button><button class="btn ghost" data-jx="gadd">Cancel</button></div>`):`<button class="btn${ghost?' ghost':''}" data-jx="gadd">Add Gratitude</button>`;
+const jxGLine=x=>V.jxGe===x.k?`<div class="jx-ge"><div class="field dr-parch"><textarea id="jxge" rows="2">${esc(x.body)}</textarea></div><div class="ss-acts"><button class="btn sm" data-jx="gupd" data-k="${esc(x.k)}">Save</button><button class="btn ghost sm" data-jx="gdel" data-k="${esc(x.k)}">Delete</button><button class="btn ghost sm" data-jx="gedit" data-k="">Cancel</button></div></div>`:`<button class="jx-g" data-jx="gedit" data-k="${esc(x.k)}" aria-label="Edit">${esc(x.body)}</button>`;
 function jxGratitude(){
  const all=jxAll().filter(x=>x.cat==='gratitude'),by={};all.forEach(x=>(by[x.day]=by[x.day]||[]).push(x));
- return cjPage(`${hdr('My Gratitude',{sub:'The moments, people and experiences you appreciate.'})}
- ${V.jxG?mbox(`<h3>Add Gratitude</h3><p class="muted small">One thing or several, one on each line. A single sentence is enough.</p><div class="field dr-parch"><label for="jxgt" class="sr-only">What are you grateful for?</label><textarea id="jxgt" rows="4" placeholder="Today I am grateful for…"></textarea></div><div class="ss-acts"><button class="btn" data-jx="gsave">Save for ${ymdLong(dkey(),{day:'numeric',month:'long'})}</button><button class="btn ghost" data-jx="gadd">Cancel</button></div>`):`<button class="btn" data-jx="gadd">Add Gratitude</button>`}
- <div class="dr-book jx-grat">${Object.keys(by).sort((a,b)=>a<b?1:-1).map(d=>`<p class="dr-month">${ymdLong(d,{day:'numeric',month:'long',year:'numeric'})}</p>${by[d].map(x=>V.jxGe===x.k?`<div class="jx-ge"><div class="field dr-parch"><textarea id="jxge" rows="2">${esc(x.body)}</textarea></div><div class="ss-acts"><button class="btn sm" data-jx="gupd" data-k="${esc(x.k)}">Save</button><button class="btn ghost sm" data-jx="gdel" data-k="${esc(x.k)}">Delete</button><button class="btn ghost sm" data-jx="gedit" data-k="">Cancel</button></div></div>`:`<button class="jx-g" data-jx="gedit" data-k="${esc(x.k)}" aria-label="Edit">${esc(x.body)}</button>`).join('')}`).join('')||'<p class="muted center">Your gratitude will gather here, from the Evening Ritual, the Calendar rituals and your own words.</p>'}</div>`,'jx');
+ return cjPage(`${jxPrHead('g')}
+ ${jxGAdd()}
+ <div class="dr-book jx-grat">${Object.keys(by).sort((a,b)=>a<b?1:-1).map(d=>`<p class="dr-month">${ymdLong(d,{day:'numeric',month:'long',year:'numeric'})}</p>${by[d].map(jxGLine).join('')}`).join('')||'<p class="muted center">Your gratitude will gather here, from the Evening Ritual, the Calendar rituals and your own words.</p>'}</div>`,'jx');
 }
 function jxLibrary(){
  const F=V.jxL||(V.jxL={q:'',c:''}),all=jxLib(),q=F.q.trim().toLowerCase(),l=all.filter(x=>(!F.c||x.cat===F.c)&&(!q||(x.title+' '+(JX_LC.find(c=>c[0]===x.cat)||['',''])[1]).toLowerCase().includes(q)));
@@ -5083,7 +5085,7 @@ function jxLibrary(){
  <div class="field"><label for="jxlq" class="sr-only">Search your library</label><input type="search" id="jxlq" data-f="jxL" placeholder="Search your library…" value="${esc(F.q)}" autocomplete="off"></div>
  <div class="fchips ss-chips rd-cats"><button class="fchip" role="radio" aria-checked="${!F.c}" data-jx="lc" data-v="">All</button>${JX_LC.filter(([k])=>all.some(x=>x.cat===k)||F.c===k).map(([k,l2])=>`<button class="fchip" role="radio" aria-checked="${F.c===k}" data-jx="lc" data-v="${k}">${l2}</button>`).join('')}</div>
  <div class="dr-book" id="jxlist">${l.map(x=>`<div class="rd-row"><button class="dr-entry" ${x.open}><span class="dr-d">${(JX_LC.find(c=>c[0]===x.cat)||['',''])[1]} · ${ymdLong(x.day,{day:'numeric',month:'long'})}</span><strong>${esc(x.title)}</strong></button><button class="rd-fav" data-jx="unheart" data-k="${esc(x.k)}" aria-label="Remove from My Library">♥</button></div>`).join('')||`<p class="muted center">${all.length?'Nothing matches.':'Whenever something resonates, give it a heart: a Whisper, a horoscope, a reading, an event or an insight from the Sky. It will be kept here, as it was.'}</p>`}</div>
- <p class="muted small center">Removing a heart takes an item out of My Library only; your readings stay in Your Readings.</p>`,'jx');
+ <p class="muted small center">Removing a heart takes an item out of My Library only; your readings stay in My Readings, on the Journal’s book.</p>`,'jx');
 }
 /* Write: one page for every kind of entry; dated and stamped with the Moon, its draft kept until it is saved */
 function jxStart(o={}){
@@ -5093,9 +5095,9 @@ function jxStart(o={}){
 }
 function jxWriteView(){
  const d=S.jdraft||(S.jdraft={cat:'reflection',title:'',body:'',link:null,prompt:'',src:'free'}),m=K.moon(new Date()),wc=(d.body.trim().match(/\S+/g)||[]).length;
- const where={reflection:'My Reflections',intention:'My Intentions',gratitude:'My Gratitude'}[d.cat];
+ const where={reflection:'My Pages',intention:'your intentions',gratitude:'your gratitude'}[d.cat];
  return cjPage(`${hdr(d.edit?'Edit Your Entry':'A Moment for Yourself',{sub:`${ymdLong(d.day||dkey(),{weekday:'long',day:'numeric',month:'long'})} · ${JX_PH[jxBucket(m.name)]}`})}
- ${d.fixed?'':`<div class="fchips ss-chips">${[['reflection','Reflection'],['intention','Intention'],['gratitude','Gratitude']].map(([k,l])=>`<button class="fchip" role="radio" aria-checked="${d.cat===k}" data-jx="cat" data-v="${k}">${l}</button>`).join('')}</div>`}
+ ${d.fixed||!d.edit?'':`<div class="fchips ss-chips">${[['reflection','Reflection'],['intention','Intention'],['gratitude','Gratitude']].map(([k,l])=>`<button class="fchip" role="radio" aria-checked="${d.cat===k}" data-jx="cat" data-v="${k}">${l}</button>`).join('')}</div>`}
  ${d.link?`<p class="jx-insp">Inspired by: <b>${esc(d.link.t)}</b> <button class="link" data-jx="unlink">Remove</button></p>`:''}
  ${d.prompt?`<p class="tt-lead">“${esc(d.prompt)}”</p>`:''}
  <div class="field dr-parch"><label for="jxt" class="sr-only">Title (optional)</label><input type="text" id="jxt" class="jx-title" maxlength="80" placeholder="A title, if you like" value="${esc(d.title)}"></div>
@@ -5113,7 +5115,7 @@ function jxSave(){
  else if(d.edit&&d.edit.startsWith('fortune:')){const day=d.edit.slice(8);S.notes[day]=d.body;syncFortune(day)}
  else if(d.edit&&d.edit.startsWith('j:')){const j=S.journal.find(x=>'j:'+x.id===d.edit);if(j){j.title=d.title;j.body=d.body;j.kind=d.cat;j.data=Object.assign({},j.data,{link:d.link||undefined});if(!d.link&&j.data)delete j.data.link;C.saveJournal&&C.saveJournal(j)}}
  else{const j={id:d.id||uuid(),day:dkey(),kind:d.cat,title:d.title,body:d.body,at:new Date().toISOString(),data:Object.assign({src:d.src||'free',phase:K.moon(new Date()).name},d.link?{link:d.link}:{},d.ev?{ev:d.ev,path:d.path}:{})};S.journal.push(j);C.saveJournal&&C.saveJournal(j);k='j:'+j.id}
- S.jdraft=null;save();toast({reflection:'Kept in My Reflections',intention:'Kept in My Intentions',gratitude:'Kept in My Gratitude'}[d.cat]||'Kept');
+ S.jdraft=null;save();toast({reflection:'Kept in My Pages',intention:'Kept with your intentions',gratitude:'Kept with your gratitude'}[d.cat]||'Kept');
  V.jxk=k;go('tarot','page',{replace:true});
 }
 function jxEntryView(){
@@ -5124,7 +5126,7 @@ function jxEntryView(){
   <div class="ss-acts">${m.fav?`<button class="btn ghost" data-jx="unheart" data-k="${esc(k)}">♥ Remove from My Library</button>`:''}<button class="btn ghost" data-jx="write" data-link="${esc(k)}" data-t="${esc('Sky — '+s.title)}">Reflect in My Journal</button><button class="btn ghost" data-act="kasask" data-q="${esc(`Something from the sky I kept on ${ymdLong(s.day||dkey(),{day:'numeric',month:'long'})}: “${s.title}”. ${s.fact||''} What might it be inviting me to see?`)}">Ask Kassandra</button></div>`,'jx')}
  const x=jxAll().find(y=>y.k===k);
  if(!x)return cjPage(`${hdr('Journal Entry')}<p class="muted center">This page is no longer in your Journal.</p><button class="btn" data-go="tarot" data-t="journal">Return to Journal</button>`,'jx');
- const linked=jxAll().filter(y=>y.j&&y.j.data&&y.j.data.link&&y.j.data.link.k===k),area={reflection:'My Reflections',intention:'My Intentions',gratitude:'My Gratitude'}[x.cat];
+ const linked=jxAll().filter(y=>y.j&&y.j.data&&y.j.data.link&&y.j.data.link.k===k),area={reflection:'My Pages',intention:'Intentions',gratitude:'Gratitude'}[x.cat];
  return cjPage(`${hdr(esc(x.title||{reflection:'Reflection',intention:'Intention',gratitude:'Gratitude'}[x.cat]),{sub:area})}
  <p class="jx-meta">${ymdLong(x.day,{day:'numeric',month:'long',year:'numeric'})}${x.phase?' · '+esc(x.phase):''}</p>
  <div class="dr-text jx-body"><p class="pre">${esc(x.body)}</p></div>
@@ -5155,9 +5157,62 @@ function jxMonthView(){
  ${ssHead('Your Timeline')}<div class="dr-book">${tl.map(x=>x.h).join('')||'<p class="muted center">Nothing kept this month.</p>'}</div>`,'jx');
 }
 
+/* ---------- the Journal rebuilt: one page a day, the days gathered, and the two small practices together ---------- */
+const jxDayPage=d=>S.journal.find(j=>j.day===d&&j.data&&j.data.src==='day');
+const jxIsDay=x=>!!(x.j&&x.j.data&&x.j.data.src==='day');
+// what the day brought: its Whisper, once turned, and every reading kept that day
+const jxRecv=d=>{const o=[];if(S.revealed[d])o.push(`<button class="dr-entry" data-act="jopen" data-k="fortune:${d}"><span class="dr-d">Daily Whisper</span><strong>${esc(cardFor(d).title)}</strong></button>`);
+ rdAll().filter(x=>x.day===d).forEach(x=>o.push(`<button class="dr-entry" data-rd="open" data-k="${esc(x.k)}"><span class="dr-d">${esc(x.kind)}</span><strong>${esc(x.title)}</strong>${x.line?`<span class="dr-s">${esc(x.line)}</span>`:''}</button>`));return o};
+const jxPrHead=t=>`${hdr('Intentions &amp; Gratitude',{sub:t==='g'?'The moments, people and experiences you appreciate.':'The things you choose to nurture and carry forward.'})}
+ <div class="fchips ss-chips">${[['i','Intentions'],['g','Gratitude']].map(([k,l])=>`<button class="fchip" role="radio" aria-checked="${t===k}" data-jx="pv" data-v="${k}">${l}</button>`).join('')}</div>`;
+function jxDaySave(v,now){
+ const d=dkey();let p=jxDayPage(d);clearTimeout(jxDaySave.c);
+ if(!v.trim()){if(p){S.journal=S.journal.filter(x=>x!==p);C.deleteJournal&&C.deleteJournal(p.id);save()}return}
+ if(!p){p={id:uuid(),day:d,kind:'reflection',title:'',body:v,at:new Date().toISOString(),data:{src:'day',phase:K.moon(new Date()).name}};S.journal.push(p)}else p.body=v;
+ save();const up=()=>C.saveJournal&&C.saveJournal(p);if(now)up();else jxDaySave.c=setTimeout(up,2500);
+}
+function jxToday(){
+ const d=dkey(),m=K.moon(new Date()),dr=S.jdraft;
+ // a loose draft begun on the old blank page becomes today's page
+ if(dr&&!dr.edit&&!dr.link&&!dr.prompt&&!dr.id&&(dr.cat||'reflection')==='reflection'){const t=[dr.title,dr.body].filter(Boolean).join('\n\n'),p0=jxDayPage(d);S.jdraft=null;if(t)jxDaySave(p0?p0.body+'\n\n'+t:t,true);else save()}
+ const p=jxDayPage(d),body=p?p.body:'',wc=(body.trim().match(/\S+/g)||[]).length,l=jxAll().filter(x=>x.day===d&&!jxIsDay(x)).reverse();
+ const ints=l.filter(x=>x.cat==='intention'),gr=l.filter(x=>x.cat==='gratitude'),oth=l.filter(x=>x.cat==='reflection'),recv=jxRecv(d);
+ return cjPage(`${hdr('Today’s Page',{sub:`${ymdLong(d,{weekday:'long',day:'numeric',month:'long'})} · ${JX_PH[jxBucket(m.name)]}`})}
+ ${ints.length?`${ssHead('Today’s Intention')}<div class="dr-book">${ints.map(x=>`<button class="dr-entry" data-jx="open" data-k="${esc(x.k)}"><strong>${esc(x.body)}</strong></button>`).join('')}</div>`:''}
+ <div class="field dr-parch"><label for="jxd" class="sr-only">Today’s page</label><textarea id="jxd" rows="11" placeholder="How was today? Write freely. Nothing here is shared.">${esc(body)}</textarea></div>
+ <p class="jx-wc"><span>Private · kept as you write</span><span id="jxdw">${wc} word${wc===1?'':'s'}</span></p>
+ ${ssHead('Gratitude')}${gr.length?`<div class="dr-book jx-grat">${gr.map(jxGLine).join('')}</div>`:''}${jxGAdd(true)}
+ ${oth.length?`${ssHead('Also Written Today')}<div class="dr-book">${oth.map(jxRow).join('')}</div>`:''}
+ ${ssHead('Today You Also Received')}${recv.length?`<div class="dr-book">${recv.join('')}</div>`:'<p class="muted center small">Your Whisper and any reading from today will rest here, beside your words.</p>'}
+ <button class="dr-link" data-go="tarot" data-t="pages">Earlier pages</button>`,'jx write');
+}
+function jxPages(){
+ const F=V.jxR||(V.jxR={q:'',src:'',m:''}),all=jxAll(),q=F.q.trim().toLowerCase(),by={},rd={},today=dkey();
+ all.forEach(x=>(by[x.day]=by[x.day]||[]).push(x));rdAll().forEach(x=>rd[x.day]=(rd[x.day]||0)+1);
+ const full=d=>ymdLong(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const days=Object.keys(by).sort((a,b)=>a<b?1:-1).filter(d=>!q||full(d).toLowerCase().includes(q)||by[d].some(x=>[x.title,x.body,x.link&&x.link.t].join(' ').toLowerCase().includes(q)));
+ const row=d=>{const l=by[d],pg=l.find(jxIsDay)||l.find(x=>x.cat==='reflection')||l[0],n=c=>l.filter(x=>x.cat===c).length,ph=jxPhaseAt(d);
+  const bits=[n('reflection')>1?`${n('reflection')} pieces of writing`:'',n('intention')?'Intention':'',n('gratitude')?'Gratitude':'',rd[d]?`${rd[d]} reading${rd[d]>1?'s':''}`:''].filter(Boolean).join(' · ');const tt=jxTitle(pg),more=pg.title?pg.body:pg.body.replace(/\s+/g,' ').trim().slice(tt.replace(/…$/,'').length).trim();
+  return `<button class="dr-entry" data-jx="day" data-v="${d}"><span class="dr-d">${ymdLong(d,{weekday:'long',day:'numeric',month:'long'})}${ph?' · '+JX_PH[jxBucket(ph)]:''}</span><strong>${esc(tt)}</strong>${more?`<span class="dr-x">${esc(clip(more,90))}</span>`:''}${bits?`<span class="dr-f">${bits}</span>`:''}</button>`};
+ const ms={};days.forEach(d=>(ms[d.slice(0,7)]=ms[d.slice(0,7)]||[]).push(d));
+ return cjPage(`${hdr('My Pages',{sub:'Your days, in your own words.'})}
+ <button class="jx-write sm" data-jx="today"><span class="jx-pen">${FEATHER}</span><span><strong>${jxDayPage(today)?'Continue today’s page':'Write today’s page'}</strong></span></button>
+ <div class="field"><label for="jxq" class="sr-only">Search your pages</label><input type="search" id="jxq" data-f="jxR" placeholder="Search your pages…" value="${esc(F.q)}" autocomplete="off"></div>
+ <div class="dr-book" id="jxlist">${days.length?Object.keys(ms).map(m=>`<p class="dr-month">${ymdLong(m+'-01',{month:'long',year:'numeric'})}</p>${ms[m].map(row).join('')}<button class="dr-link" data-jx="month" data-v="${m}">The chapter of ${ymdLong(m+'-01',{month:'long'})}</button>`).join(''):`<p class="muted center">${all.length?'No page matches.':'Your days will gather here: each day’s page, with its intention, its gratitude and the readings it brought.'}</p>`}</div>`,'jx');
+}
+function jxDayView(){
+ const d=V.jxd||dkey(),today=d===dkey(),l=jxAll().filter(x=>x.day===d).reverse(),pg=l.find(jxIsDay),rest=l.filter(x=>x!==pg),ph=jxPhaseAt(d);
+ const ints=rest.filter(x=>x.cat==='intention'),gr=rest.filter(x=>x.cat==='gratitude'),oth=rest.filter(x=>x.cat==='reflection'),recv=jxRecv(d);
+ return cjPage(`${hdr(ymdLong(d,{weekday:'long',day:'numeric',month:'long'}),{sub:`${d.slice(0,4)}${ph?' · '+esc(ph):''}`})}
+ ${pg?`<div class="dr-text jx-body"><p class="pre">${esc(pg.body)}</p></div><div class="ss-acts"><button class="btn ghost" data-jx="${today?'today':'edit'}" data-k="${esc(pg.k)}">${today?'Continue writing':'Edit this page'}</button></div>`:today?`<button class="jx-write sm" data-jx="today"><span class="jx-pen">${FEATHER}</span><span><strong>Write today’s page</strong></span></button>`:''}
+ ${ints.length?`${ssHead('Intention')}<div class="dr-book">${ints.map(x=>`<button class="dr-entry" data-jx="open" data-k="${esc(x.k)}"><strong>${esc(x.body)}</strong><span class="dr-f">${esc(jxSrcL(x))}</span></button>`).join('')}</div>`:''}
+ ${gr.length?`${ssHead('Gratitude')}<div class="dr-book jx-grat">${gr.map(jxGLine).join('')}</div>`:''}
+ ${oth.length?`${ssHead(pg?'Also Written That Day':'Written That Day')}<div class="dr-book">${oth.map(jxRow).join('')}</div>`:''}
+ ${ssHead('What the Day Brought')}${recv.length?`<div class="dr-book">${recv.join('')}</div>`:'<p class="muted center small">No Whisper or reading was kept on this day.</p>'}`,'jx');
+}
 /* ---------- routes, actions and typing ---------- */
 {const CJV={calendar:calendarHome,event:calEventView,'event-ritual':calRitualView,'saved-events':savedEventsView};const vd=views.discover;views.discover=()=>CJV[tab()]?CJV[tab()]():vd()}
-{const JXV={journal:jxHome,reflections:jxReflections,intentions:jxIntentions,gratitude:jxGratitude,library:jxLibrary,write:jxWriteView,page:jxEntryView,month:jxMonthView};const vt=views.tarot;views.tarot=()=>JXV[tab()]?JXV[tab()]():vt()}
+{const JXV={journal:jxHome,reflections:jxPages,pages:jxPages,today:jxToday,day:jxDayView,intentions:()=>{V.jxP='i';return jxIntentions()},gratitude:()=>{V.jxP='g';return jxGratitude()},practice:()=>V.jxP==='g'?jxGratitude():jxIntentions(),library:jxLibrary,write:jxWriteView,page:jxEntryView,month:jxMonthView};const vt=views.tarot;views.tarot=()=>JXV[tab()]?JXV[tab()]():vt()}
 // a blank page begun from elsewhere (a reading, a connection, the sky) is written on Write; a written page opens to be read
 {const oe=openEntry;openEntry=k=>{
  if(/^j:/.test(k)){const j=S.journal.find(x=>'j:'+x.id===k);
@@ -5208,7 +5263,7 @@ document.addEventListener('click',e=>{
   if(a==='ritkeep'||a==='ritpriv'){const p=S.evRit[ref],txt=(($('#calin')||{}).value||'').trim(),[pn]=calPathInfo(ev,p.path);let jid='';
    if(a==='ritkeep'){if(!txt){toast('Write your intention, or complete privately');return $('#calin').focus()}
     const j={id:uuid(),day:dkey(),kind:'intention',title:`${calName(ev)} — ${pn}`,body:txt,at:new Date().toISOString(),data:{src:'calendar',path:pn,ritual:calRitName(ev),phase:K.moon(new Date()).name,ev:{ref,name:calName(ev),date:ev.date.toISOString(),k:ev.k}}};S.journal.push(j);C.saveJournal&&C.saveJournal(j);jid=j.id}
-   calBmSet(ev,{ritual:{path:p.path,label:pn,day:dkey(),jid}});delete S.evRit[ref];V.calDone=ref;save();if(jid)toast('Your intention is kept in My Intentions');render();return window.scrollTo(0,0)}
+   calBmSet(ev,{ritual:{path:p.path,label:pn,day:dkey(),jid}});delete S.evRit[ref];V.calDone=ref;save();if(jid)toast('Your intention is kept in your Journal');render();return window.scrollTo(0,0)}
   if(a==='share'){const txt=`${calName(ev)} · ${ymdLong(evDay(ev),{weekday:'long',day:'numeric',month:'long'})}. ${calTheme(ev)}`,url=location.origin+'/discover/event?e='+encodeURIComponent(ref);
    if(navigator.share)return navigator.share({title:calName(ev),text:txt,url}).catch(()=>{});
    return (navigator.clipboard?navigator.clipboard.writeText(txt+' '+url):Promise.reject()).then(()=>toast('Copied to share'),()=>toast('Sharing is not available here'))}
@@ -5216,7 +5271,10 @@ document.addEventListener('click',e=>{
   return}
  const j=e.target.closest('[data-jx]');
  if(j){const a=j.dataset.jx,v=j.dataset.v;
-  if(a==='write'){const lk=j.dataset.link;return jxStart(lk?{cat:j.dataset.c||'reflection',link:{k:lk,t:j.dataset.t||''},src:lk.startsWith('sky:')?'sky':'free',force:true}:{cat:j.dataset.c})}
+  if(a==='today')return go('tarot','today');
+  if(a==='day'){V.jxd=v;return go('tarot','day')}
+  if(a==='pv'){V.jxP=v;return go('tarot','practice',{replace:true})}
+  if(a==='write'){const lk=j.dataset.link,dr=S.jdraft;if(!lk&&(j.dataset.c||'reflection')==='reflection'&&!(dr&&(dr.edit||dr.link||dr.prompt||dr.id)))return go('tarot','today');return jxStart(lk?{cat:j.dataset.c||'reflection',link:{k:lk,t:j.dataset.t||''},src:lk.startsWith('sky:')?'sky':'free',force:true}:{cat:j.dataset.c})}
   if(a==='open'){V.jxk=j.dataset.k;if(!/^(j|carry|fortune|sky):/.test(V.jxk))return openEntry(V.jxk);return go('tarot','page')}
   if(a==='golink')return jxGoLink(j.dataset.k);
   if(a==='month'){V.jxm=v;V.jxTheme=null;return go('tarot','month')}
@@ -5226,14 +5284,14 @@ document.addEventListener('click',e=>{
   if(a==='unheart'){jxUnheart(j.dataset.k);return render()}
   if(a==='gadd'){V.jxG=!V.jxG;render();const t=$('#jxgt');if(t)t.focus();return}
   if(a==='gsave'){const l=(($('#jxgt')||{}).value||'').split('\n').map(x=>x.replace(/^[•\-\s]+/,'').trim()).filter(Boolean);if(!l.length){toast('Write one thing you are grateful for');return}
-   l.forEach(t=>{const g={id:uuid(),day:dkey(),kind:'gratitude',title:'',body:t,at:new Date().toISOString(),data:{src:'free',phase:K.moon(new Date()).name}};S.journal.push(g);C.saveJournal&&C.saveJournal(g)});V.jxG=false;save();toast('Kept in My Gratitude');return render()}
+   l.forEach(t=>{const g={id:uuid(),day:dkey(),kind:'gratitude',title:'',body:t,at:new Date().toISOString(),data:{src:'free',phase:K.moon(new Date()).name}};S.journal.push(g);C.saveJournal&&C.saveJournal(g)});V.jxG=false;save();toast('Kept with your gratitude');return render()}
   if(a==='gedit'){V.jxGe=j.dataset.k||null;return render()}
   if(a==='gupd'||a==='gdel'){const g=S.journal.find(x=>'j:'+x.id===j.dataset.k);if(g){if(a==='gdel'){S.journal=S.journal.filter(x=>x!==g);C.deleteJournal&&C.deleteJournal(g.id);toast('Removed')}else{g.body=(($('#jxge')||{}).value||'').trim()||g.body;C.saveJournal&&C.saveJournal(g)}}V.jxGe=null;save();return render()}
   if(a==='cat'){S.jdraft.cat=v;S.jdraft.title=($('#jxt')||{}).value||S.jdraft.title;S.jdraft.body=($('#jxb')||{}).value||S.jdraft.body;save();return render()}
   if(a==='unlink'){S.jdraft.link=null;save();return render()}
   if(a==='save')return jxSave();
   if(a==='discard'){S.jdraft=null;save();toast('Draft discarded');return goBack()}
-  if(a==='edit'){const k=j.dataset.k,x=jxAll().find(y=>y.k===k);if(!x)return;if(x.link&&x.link.item)return oe2(k);
+  if(a==='edit'){const k=j.dataset.k,x=jxAll().find(y=>y.k===k);if(!x)return;if(jxIsDay(x)&&x.day===dkey())return go('tarot','today');if(x.link&&x.link.item)return oe2(k);
    S.jdraft={edit:k,cat:x.cat,title:x.title,body:x.body,link:x.j?((x.j.data||{}).link||null):null,day:x.day,fixed:!x.j,src:x.src};save();return go('tarot','write')}
   if(a==='del'){V.jxDel=V.jxDel?null:V.jxk;return render()}
   if(a==='delyes'){const k=j.dataset.k;
@@ -5251,11 +5309,13 @@ const oe2=k=>{V.jkey=k;V.jmenu=false;go('tarot','entry')};
 document.addEventListener('input',e=>{
  const t=e.target;
  if(t.id==='jxt'||t.id==='jxb'){if(!S.jdraft)return;S.jdraft[t.id==='jxt'?'title':'body']=t.value;if(t.id==='jxb'){const n=(t.value.trim().match(/\S+/g)||[]).length,w=$('#jxwc');if(w)w.textContent=`${n} word${n===1?'':'s'}`}clearTimeout(jxSave.t);jxSave.t=setTimeout(save,600);return}
+ if(t.id==='jxd'){const n=(t.value.trim().match(/\S+/g)||[]).length,w=$('#jxdw');if(w)w.textContent=`${n} word${n===1?'':'s'}`;clearTimeout(jxDaySave.t);jxDaySave.t=setTimeout(()=>jxDaySave(t.value),700);return}
  if(t.id==='jxq'||t.id==='jxlq'){const F=t.id==='jxq'?V.jxR:V.jxL;F.q=t.value;const y=scrollY;render();refocus(t.id);window.scrollTo(0,y);return}
  if(t.id==='calin'){const ev=calFind(V.calRef),p=ev&&(S.evRit||{})[evRef(ev)];if(p){p.text=t.value;clearTimeout(calRemPreview.t);calRemPreview.t=setTimeout(save,600)}return}
 });
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.id==='jxd'){clearTimeout(jxDaySave.t);return jxDaySave(t.value,true)}
  if(t.id==='jxmsel'&&t.value){V.jxm=t.value;V.jxTheme=null;return go('tarot','month')}
  if(t.id==='jxrm'){V.jxR.m=t.value;return render()}
  if(t.id==='calrb'||t.id==='calrd'||t.id==='calrt')calRemPreview();
@@ -5476,7 +5536,7 @@ function mcPerson(){
  ${ssDoor('♡','Relationship Dynamics','Understand symbolic strengths and differences.',`data-cn="withp" data-t="insights" data-id="${esc(p.id)}"`)}
  ${p.date?ssDoor('✶','Birth Chart Comparison',full&&meFull?'Explore the relationship between your natal charts.':'A limited comparison: houses and Rising need both birth times and places.',`data-cn="withp" data-t="synastry" data-id="${esc(p.id)}"`):''}</div>
  ${!p.date?`<p class="muted small center">Add ${esc(p.name)}’s birth date, with their permission, for a birth chart comparison. <button class="link" data-mc="edit" data-id="${esc(p.id)}">Add details</button></p>`:''}
- ${ssHead('Previous Readings')}${reads.length?`<div class="dr-book">${reads.map(r=>`<button class="dr-entry" data-cn="openr" data-id="${esc(r.id)}"><span class="dr-d">${ymdLong(r.day,{day:'numeric',month:'long',year:'numeric'})}</span><strong>${CN_TYPES[r.type]}</strong></button>`).join('')}</div>`:'<p class="muted center small">Readings about this connection will gather here and in Your Readings.</p>'}
+ ${ssHead('Previous Readings')}${reads.length?`<div class="dr-book">${reads.map(r=>`<button class="dr-entry" data-cn="openr" data-id="${esc(r.id)}"><span class="dr-d">${ymdLong(r.day,{day:'numeric',month:'long',year:'numeric'})}</span><strong>${CN_TYPES[r.type]}</strong></button>`).join('')}</div>`:'<p class="muted center small">Readings about this connection will gather here and in My Readings.</p>'}
  <div class="ss-acts"><button class="btn ghost" data-mc="edit" data-id="${esc(p.id)}">Edit Details</button><button class="btn ghost" data-cn="del" data-id="${esc(p.id)}">Remove Person</button></div>${del}`,'person');
 }
 function mcPersonEdit(){
@@ -5526,7 +5586,7 @@ function mcRegionPage(){
  <p class="muted small">Your birth chart always uses the historical local time and place of your birth, whatever your current time zone.</p></div>`;
 }
 const mcDisplayExtra=()=>{const st=S.settings;return panel(`<h3>Comfort</h3>${sw('d_ct',st.contrast,'Enhanced contrast','Clearer text over the painted backgrounds.')}${sw('d_rd',st.readmode,'Reading mode','Long interpretations on a calm, plain page.')}<p class="muted small">Ambient soundscapes are not part of Kosmia yet.</p>`)};
-const mcPrivacyExtra=()=>{const st=S.settings,others=cnPeople().filter(p=>p.date).length;return panel(`<h3>Permissions</h3>${sw('p_ji',st.jInsights===true,'Journal insights','Let the Journal notice recurring words, themes and lunar rhythms in your entries, on this device.')}${sw('p_pat',st.patterns!==false,'Oracle patterns','Let Patterns gather themes across dreams, readings, signs and reflections.')}<p class="muted small">Your Journal never reaches Kassandra or Oracle patterns on its own; an entry is shared with Kassandra only when you choose Talk about this.</p><p class="muted small">Journal protection with your device’s lock is not available in the web app yet.</p>`)+panel(`<h3>Other people’s details</h3><p class="muted small">You keep birth details for ${others} ${others===1?'person':'people'}, each only with their agreement. They stay private to your account.</p>${others?'<button class="btn ghost" data-mc="clearothers">Remove everyone’s birth details</button>':''}<h3>Delete personal content</h3><p class="muted small">Entries, readings and people can each be deleted where they live:</p><div class="ss-acts"><button class="btn ghost sm" data-go="tarot" data-t="journal">Journal</button><button class="btn ghost sm" data-go="discover" data-t="readings">Your Readings</button><button class="btn ghost sm" data-go="you" data-t="people">My Relationships</button></div>`)};
+const mcPrivacyExtra=()=>{const st=S.settings,others=cnPeople().filter(p=>p.date).length;return panel(`<h3>Permissions</h3>${sw('p_ji',st.jInsights===true,'Journal insights','Let the Journal notice recurring words, themes and lunar rhythms in your entries, on this device.')}${sw('p_pat',st.patterns!==false,'Oracle patterns','Let Patterns gather themes across dreams, readings, signs and reflections.')}<p class="muted small">Your Journal never reaches Kassandra or Oracle patterns on its own; an entry is shared with Kassandra only when you choose Talk about this.</p><p class="muted small">Journal protection with your device’s lock is not available in the web app yet.</p>`)+panel(`<h3>Other people’s details</h3><p class="muted small">You keep birth details for ${others} ${others===1?'person':'people'}, each only with their agreement. They stay private to your account.</p>${others?'<button class="btn ghost" data-mc="clearothers">Remove everyone’s birth details</button>':''}<h3>Delete personal content</h3><p class="muted small">Entries, readings and people can each be deleted where they live:</p><div class="ss-acts"><button class="btn ghost sm" data-go="tarot" data-t="journal">Journal</button><button class="btn ghost sm" data-go="discover" data-t="readings">My Readings</button><button class="btn ghost sm" data-go="you" data-t="people">My Relationships</button></div>`)};
 /* ---------- routes, actions, and returning to the exact place ---------- */
 {const MCV={home:mcHome,chart:mcChart,placement:mcPlacement,zodiac:mcZodiac,identity:mcIdentity,cycles:mcCycles,transit:mcTransitView,people:mcPeople,person:mcPerson,'person-edit':mcPersonEdit,preferences:mcPrefs};const vy=views.you;views.you=()=>MCV[tab()]?MCV[tab()]():vy()}
 {const vs=views.settings;views.settings=()=>{const t=tab();
@@ -5597,7 +5657,7 @@ document.addEventListener('click',e=>{
  const s=e.target.closest('[data-sky]');if(s){e.stopImmediatePropagation();e.preventDefault();return skyOpen(s.dataset.sky)}
  const f=e.target.closest('[data-flow]');if(f){const a=f.dataset.flow;
   if(a==='write')return jxStart({cat:'reflection',prompt:f.dataset.q||'',link:{k:'',t:f.dataset.t||''},src:f.dataset.src||'sky',force:true});
-  if(a==='kaskeep'){const b=kasSaveNow();if(b)toastGo('Kept in Your Readings','Open it',{s:'discover',t:'readings'});return}
+  if(a==='kaskeep'){const b=kasSaveNow();if(b)toastGo('Kept in My Readings','Open it',{s:'discover',t:'readings'});return}
   if(a==='kaswrite'){const b=kasSaveNow();return jxStart({cat:'reflection',prompt:'What did this conversation help me see?',link:b?{k:'saved:chat:'+b.ref,t:'A conversation with Kassandra'}:null,src:'kassandra',force:true})}
  }
 },true);
@@ -6109,7 +6169,7 @@ function sgNumberReading(){
   head:`<div class="kt sg-kt" style="left:300px;top:186px;width:640px"><h1>Sacred Numbers</h1><p>${ymdLong(d.day,{weekday:'long',day:'numeric',month:'long'})}</p></div><div class="sg-num" style="left:200px;top:336px;font-size:${sgNumFs(shown)}px">${esc(shown)}</div>`,
   body:`<div class="sg-ttl2">${esc(r.title||'')}</div>${sgPn('The Symbolism',`<p>${esc(r.symbolism||'')}</p>`)}${sgPn('What It May Mean for You',`<p>${esc(r.meaning||'')}</p>${d.context?`<p class="ctx">You noticed it when: ${esc(d.context)}</p>`:''}`)}${sgPn('An Invitation to Reflect',`<p>${esc(r.reflection||'')}</p>`,'q')}
   ${seen>1?`<p class="sg-note">You have explored this number ${ssTimes(seen)} recently. <button class="sg-lk" data-go="discover" data-t="patterns">Explore your patterns</button></p>`:''}
-  ${sgActs([ssList().some(x=>x.id===d.id)?sgKeep('sign:'+d.id):'',`<button data-ss="refl" data-id="${esc(d.id)}">Write in Journal</button>`,`<button data-go="discover" data-t="readings">Your Readings</button>`].filter(Boolean))}
+  ${sgActs([ssList().some(x=>x.id===d.id)?sgKeep('sign:'+d.id):'',`<button data-ss="refl" data-id="${esc(d.id)}">Write in Journal</button>`,`<button data-go="discover" data-t="readings">My Readings</button>`].filter(Boolean))}
   <button class="sg-lk" data-go="discover" data-t="numbers">Explore another number</button><p class="sg-note">${r.ai?'Read by Kassandra with AI. ':'Read from Kosmia’s book of signs. '}Signs are offered for reflection, not as predictions.</p>`});
 }
 const SGYO=`<img src="${SG}syr-youth.webp" alt="" style="left:340px;top:150px;width:684px;height:568px">`;
@@ -6119,7 +6179,7 @@ function sgSyncReading(){
   head:`<div class="kt sg-kt l" style="left:64px;top:236px;width:600px"><h1>Synchronicities</h1><p>${ymdLong(d.day,{weekday:'long',day:'numeric',month:'long'})}</p></div>`,
   body:`<div class="sg-ttl2">${esc(r.title||'A Meaningful Moment')}</div>${sgPn('The Moment',`<p>${esc(r.moment||'')}</p>`)}${sgPn('The Symbolism',`<p>${esc(r.symbolism||'')}</p>`)}${sgPn('A Deeper Meaning',paras(r.deeper))}${sgPn('An Invitation to Reflect',`<p>${esc(r.reflection||'')}</p>`,'q')}${r.action?sgPn('A Gentle Action',`<p>${esc(r.action)}</p>`):''}
   ${(d.themes||[]).length?`<p class="sg-note">This moment touches ${d.themes.map(ssTheme).filter(Boolean).map(t=>t.name.toLowerCase()).join(' and ')}. <button class="sg-lk" data-go="discover" data-t="patterns">See where else it appears</button></p>`:''}
-  ${sgActs([ssList().some(x=>x.id===d.id)?sgKeep('sign:'+d.id):'',`<button data-ss="refl" data-id="${esc(d.id)}">Write in Journal</button>`,`<button data-go="discover" data-t="readings">Your Readings</button>`].filter(Boolean))}
+  ${sgActs([ssList().some(x=>x.id===d.id)?sgKeep('sign:'+d.id):'',`<button data-ss="refl" data-id="${esc(d.id)}">Write in Journal</button>`,`<button data-go="discover" data-t="readings">My Readings</button>`].filter(Boolean))}
   <button class="sg-lk" data-go="discover" data-t="sync">Share another moment</button><p class="sg-note">${r.ai?'Read by Kassandra with AI. ':'Read from Kosmia’s book of signs. '}Signs are offered for reflection, not as predictions.</p>`});
 }
 const sgRange=()=>`<div class="sg-rng" role="radiogroup" aria-label="Time">${SS_RANGES.map(([k,l])=>`<button role="radio" aria-checked="${ssRange()===k}" data-ss="range" data-v="${k}"${ssRange()===k?' class="on"':''}>${l}</button>`).join('<i></i>')}</div>`;
@@ -6140,7 +6200,7 @@ function sgPattern(){
   head:`<div class="kt sg-kt halo" style="left:132px;top:186px;width:760px"><h1>Patterns</h1><p>Appeared ${ssTimes(p.n)}${R==='all'?'':' in the last '+R+' days'}</p></div>`,
   body:`<div class="sg-ttl2">${esc(p.name)}</div>${sgPn('Where It Appeared',`<p class="sg-wh">${p.srcs.map(([s,n])=>`${SS_SRC[s]} <b>${n}</b>`).join(' · ')}</p>`)}${sgPn('What It May Mean',`<p>${esc(t?t.m:(nm?nm[1]:''))}</p>`)}
   ${sgPn('Its Thread Through Your Journey',`<div class="sg-tl">${items.map(e=>`<button ${e.open}><b>${esc(e.title)}</b><span>${SS_SRC[e.src]} · ${relDay(e.day)}</span></button>`).join('')}</div>`)}${sgPn('An Invitation to Reflect',`<p>${esc(t?t.q:(nm?nm[3]:''))}</p>`,'q')}
-  <button class="sg-lk" data-ss="snap">Save this thread to Your Readings</button>`});
+  <button class="sg-lk" data-ss="snap">Save this thread to My Readings</button>`});
 }
 const sgNm=(label,head,body,hd=1090)=>sgLayer({cls:'sgm',label,sky:'nmsky.webp',arch:SGAR.nm,fig:['nm-sage.webp',1536,793,'r',1.2],hd,
  head:`<img class="sg-dial" src="${SG}nm-dial.webp" alt="" style="left:131px;top:292px;width:760px;height:760px">${head}`,body});
@@ -6161,7 +6221,7 @@ function sgLifePath(){
   ${sgPn('Key Strengths',`<p>${X[0]}</p>`)}${sgPn('Challenges',`<p>${X[1]}</p>`)}${sgPn('Purpose &amp; Growth',`<p>${X[2]}</p>`)}${sgPn('Relationships',`<p>${LPREL[n]||LPREL[n%9||9]}</p>`)}
   ${sgPn('An Invitation to Reflect',`<p>${LPQ[n]||LPQ[n%9||9]}</p>`,'q')}
   ${sgPn('The Calculation',`<p class="sg-calc">${ymdLong(d,{day:'numeric',month:'long',year:'numeric'})}</p><p class="sg-calc">${L.parts.month.n} + ${L.parts.day.n} + ${L.parts.year.n} = ${L.total}${L.r.chain.length>1?' → '+L.r.chain.slice(1).join(' → '):''}</p><p class="ctx">Month, day and year are each reduced to a single digit or a master number (11, 22, 33), then added and reduced again.</p>`)}
-  ${sgActs([`<button data-ss="savelp">Save to Your Readings</button>`,`<button data-go="discover" data-t="cycles">Personal Year</button>`])}
+  ${sgActs([`<button data-ss="savelp">Save to My Readings</button>`,`<button data-go="discover" data-t="cycles">Personal Year</button>`])}
   <button class="sg-lk" data-act="nsearch" data-k="lp">Someone else’s Life Path</button>`);
 }
 function sgName(){
@@ -6172,7 +6232,7 @@ function sgName(){
   `${sgPn('Your Name',`<div class="sg-nmw">${[...new Set(nm.letters.map(l=>l.wi))].map(wi=>`<div>${nm.letters.filter(l=>l.wi===wi).map(l=>`<span class="${l.vowel?'v':''}"><b>${l.c}</b><i>${l.v}</i></span>`).join('')}</div>`).join('')}</div><p class="ctx">Each letter carries a number. The vowels, in brighter gold, are the voice of your heart.</p>`)}
   ${sgPn('',`<div class="sg-four">${four.map(([k,v,s])=>`<div><h3 class="sg-fk">${k}</h3><span class="sg-big">${v}</span><b>${N.MEANING[v][0]}</b><span>${s}</span></div>`).join('')}</div>`)}
   ${sgPn('What Your Name Carries',`<p>${who?esc(who)+', '+x[0].charAt(0).toLowerCase()+x[0].slice(1):x[0]}</p><p>${x[1]}</p>`)}
-  ${sgActs([`<button data-ss="savenw">Save to Your Readings</button>`])}
+  ${sgActs([`<button data-ss="savenw">Save to My Readings</button>`])}
   <button class="sg-lk" data-act="nsearch" data-k="nw">Someone else’s name</button>`);
 }
 {const SGV={signs:sgHome,numbers:sgNumbers,sync:sgSync,number:sgNumberReading,'sync-reading':sgSyncReading,patterns:sgPatterns,pattern:sgPattern,numerology:sgNumerology,'life-path':sgLifePath,'name-within':sgName};
@@ -6513,7 +6573,7 @@ function elItem(){const f=elFind(V.elId);if(!f)return elList('crystals');const [
 PARENT['elements/item']='elements/home';
 // the revised map's doors: kept readings and Kassandra's past conversations open from My Library; compatibility from My Relationships
 const addRow=(h,row)=>{const i=h.lastIndexOf('</div>');return i<0?h:h.slice(0,i)+row+h.slice(i)};
-{const vt=views.tarot;views.tarot=()=>{const h=vt();return tab()==='library'&&typeof h==='string'&&h.includes('class="mnp')?addRow(h,`<div class="el-links">${lrow('','Your Readings','Tarot, dreams, signs and connections you have kept.','data-go="discover" data-t="readings"')}${lrow('','Conversations with Kassandra','What she has told you before.','data-go="kassandra" data-t="history"')}</div>`):h}}
+// (My Readings and Kassandra's conversations now have their own door on the Journal's book)
 {const vy=views.you;views.you=()=>{const h=vy();return tab()==='people'&&typeof h==='string'&&h.includes('class="mnp')?addRow(h,`<div class="el-links">${lrow('','Compatibility &amp; Connections','Zodiac compatibility, relationship insights and chart comparison.','data-go="discover" data-t="connections"')}</div>`):h}}
 views.elements=()=>{const t=tab();return t==='home'?`<div class="rit hp0 el0 kw" role="main" aria-label="Elements"><div class="rit-in"><div class="rit-sc"></div></div></div>`:t==='item'?elItem():elList(t)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-el]');if(!b||V.sec!=='elements')return;e.preventDefault();V.elId=b.dataset.el;go('elements','item')});
@@ -6553,7 +6613,7 @@ function under(k){const ok=!k&&!EMB&&!!S.sign&&S.welcomed&&!onboarding()&&V.sec!
  if(u){const f=frame(u);f.classList.remove('cold');f.classList.add('un');const c=navCur();
   if(pnav.dataset.c!==c){pnav.dataset.c=c;pnav.innerHTML=PN.map(([n,l,i])=>`<button data-nav="${n}"${n===c?' aria-current="page"':''}><img src="/v22/a/n-${i}.webp" alt="">${l}</button>`).join('')}}}
 // short pages are slide-ups: they hug their content, so the place stays in view above them; long reads and writing fill the page
-const FULL=new Set(['tarot/reading','tarot/entry','tarot/write','tarot/page','tarot/month','discover/dream','discover/new-dream','discover/birth-chart','you/chart','you/identity','you/cycles','you/zodiac','you/placement','you/transit','discover/life-path','discover/name-within','discover/cycles','discover/number','discover/sync-reading','discover/pattern','discover/conn-reading','discover/saved','discover/synastry','discover/resonance','discover/timeline','discover/library','discover/moon','discover/planets','discover/event','kassandra/chat','horoscope/sign']);
+const FULL=new Set(['tarot/reading','tarot/entry','tarot/write','tarot/today','tarot/day','tarot/page','tarot/month','discover/dream','discover/new-dream','discover/birth-chart','you/chart','you/identity','you/cycles','you/zodiac','you/placement','you/transit','discover/life-path','discover/name-within','discover/cycles','discover/number','discover/sync-reading','discover/pattern','discover/conn-reading','discover/saved','discover/synastry','discover/resonance','discover/timeline','discover/library','discover/moon','discover/planets','discover/event','kassandra/chat','horoscope/sign']);
 let shY=null,shT=0;const sh0=window.kShTop;window.kShTop=()=>shY==null?sh0():shY;
 function shape(){const B=document.body,st=B.style,a=$('#app:not(.mo-under):not(.mo-old)'),L=a&&(a.matches('.mo-sh')?a:a.querySelector(':scope>.mo-sh'));
  if(!L||!B.classList.contains('v22u')||!B.classList.contains('sheet')||B.classList.contains('sh-paint')){B.classList.remove('pfull','oxp');st.removeProperty('--sht');st.removeProperty('--sho');shY=null;return}

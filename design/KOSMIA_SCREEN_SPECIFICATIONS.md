@@ -104,9 +104,25 @@ The item pages opened from these still use the earlier parchment page.
 ## Journal — The Sacred Manuscript
 Subtitle: "A personal space for reflection, intention and discovery."
 
-On the book: My Reflections (quill) → `/tarot/reflections` · My Gratitude (lotus) → `/tarot/gratitude` ·
-My Intentions (moon) → `/tarot/intentions` · My Library (books) → `/tarot/library`.
-Below the book: "Write in My Journal" → `/tarot/write`.
+On the book (rebuilt 11 December 2026; labels are live text, the painting is unchanged): My Pages (quill) →
+`/tarot/pages` · Intentions & Gratitude (lotus) → `/tarot/practice` · My Readings (moon) → `/discover/readings` ·
+My Library (books) → `/tarot/library`. Below the book: "Write in My Journal" → `/tarot/today`.
+
+### Journal sub-pages (earlier parchment look; designs to come)
+
+- **Today's Page** (`/tarot/today`, full page): one page per day, saved as it is written. Shows the day's intention,
+  the page, gratitude (add in place), anything else written today, and "Today You Also Received" (the Whisper and
+  that day's readings).
+- **My Pages** (`/tarot/pages`): every day with writing, by month, with search; each month links to its chapter
+  (`/tarot/month`). A day (`/tarot/day`, full page) shows its page, intention, gratitude, other writing and what the
+  day brought. Old `/tarot/reflections` links land here.
+- **My Readings** (`/discover/readings`): every kept reading, including conversations with Kassandra.
+- **Intentions & Gratitude** (`/tarot/practice`): one page with a switch; `/tarot/intentions` and `/tarot/gratitude`
+  open it on the matching side.
+- **My Library** (`/tarot/library`): only what was given a heart.
+
+The page for writing about a reading or an event (`/tarot/write`) keeps its form; the kind of entry is set by where it
+was opened from and can be changed only when editing.
 
 ## My Cosmos — The Personal Sanctuary
 Subtitle: "Your astrological world and personal insights."

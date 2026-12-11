@@ -60,11 +60,11 @@ elements:{title:'Elements',sub:'Stones, herbs and the lights within,<br>gathered
   +K.hot(480,570,692,990,'/elements/burn','Sacred Smoke')+K.hot(694,570,912,990,'/elements/chakras','Chakras')},
 
 journal:{title:'Journal',sub:'A personal space for reflection,<br>intention and discovery.',foot:'#c9d6dc',
- build:K=>{const S=[[300,660,'My Reflections','Your moments<br>of understanding.','/tarot/reflections',[130,470,470,750]],[672,660,'My Gratitude','The moments and<br>people you appreciate.','/tarot/gratitude',[490,470,850,750]],
-   [300,892,'My Intentions','The things you<br>choose to nurture.','/tarot/intentions',[130,752,470,1010]],[672,892,'My Library','The words you have<br>chosen to keep.','/tarot/library',[490,752,850,1010]]];
-  return S.map(([x,y,h,d])=>K.t(x,y,h,'k-h','font-size:40px')+K.t(x,y+52,d,'k-d')).join('')
+ build:K=>{const S=[[300,660,'My Pages','Your days, in<br>your own words.','/tarot/pages',[130,470,470,750]],[672,660,'Intentions &amp; Gratitude','What you nurture<br>and appreciate.','/tarot/practice',[490,470,850,750]],
+   [300,892,'My Readings','Everything the<br>Oracle has told you.','/discover/readings',[130,752,470,1010]],[672,892,'My Library','The words you have<br>chosen to keep.','/tarot/library',[490,752,850,1010]]];
+  return S.map(([x,y,h,d])=>K.t(x,y,h,'k-h','font-size:'+(h.length>20?27:40)+'px')+K.t(x,y+52,d,'k-d')).join('')
   +K.t(480,1180,'Write in My Journal','k-h','font-size:39px')
-  +S.map(([, ,h,,go,[a,b,c,e]])=>K.hot(a,b,c,e,go,h)).join('')+K.hot(262,1122,704,1238,'/tarot/write','Write in My Journal',54)}},
+  +S.map(([, ,h,,go,[a,b,c,e]])=>K.hot(a,b,c,e,go,h.replace('&amp;','and'))).join('')+K.hot(262,1122,704,1238,'/tarot/today','Write in My Journal',54)}},
 
 cosmos:{title:'My Cosmos',sub:'Your astrological world<br>and personal insights.',foot:'#8f8a55',
  build:K=>{const S=[[290,580,'Who You Are','Your Sun, Moon<br>and Rising.','/you/identity',[120,372,458,664]],[668,580,'My Birth Chart','Your chart and<br>your cycles now.','/you/chart',[500,372,838,664]],
