@@ -107,6 +107,35 @@ torn top is Ritual's (`/k/a/r/rp-top.webp`, used as a mask). Made with `tools/ko
 repainted from a re-spaced layout). `15-paint-kassandra.py` (Kassandra's page). The gold star at the foot of Synchronicity was removed by a masked repaint, since
 it would sit half behind the menu bar. `or.css.src` is the stylesheet's source; `build-css.py` builds `or.css`.
 
+Paper colour (11 December 2026): the six Oracle files were graded from the models' golden parchment to the ivory of the
+Ritual and Sky sub-pages (centre about 247,227,196, toasting towards the edges), at the owner's request. Only the paper
+changed; scenes, blues, golds and landscapes were left as painted. Kassandra's sunlit sand stays slightly warmer.
+
+## Elements sub-pages (`public/k/a/e/`, approved 11 December 2026)
+
+Models: `design/reference/elements-herbal-cup-page.png`, `elements-crystals-page.png`, `elements-sacred-smoke-page.png`,
+`elements-chakras-page.png`. Same method as Oracle: each page is ONE continuous painting, 880 pixels wide, with no words
+painted, and the paper graded to the Ritual ivory.
+
+| File | What it is |
+|---|---|
+| `hc-page.webp` | Herbal Cup: cup, books, mortar and candle among clouds, scroll, twelve herb tiles, landscape |
+| `cr-page.webp` | Crystals (880x2400): crystal cluster, lantern and armillary sphere, scroll with a plain band for the sign's stone, eighteen stone tiles, landscape |
+| `sm-page.webp` | Sacred Smoke: night sky, lantern, smoking bowl and bundle, scroll, nine herb tiles, moonlit landscape |
+| `ch-page.webp` | Chakras: seated figure with the seven lights, scroll, seven lotus rows, sunrise landscape |
+| `st-<id>.webp` (18) | Each crystal alone on transparency, shown beside "For <sign>" on Crystals |
+| `hb-<id>.webp` (9) | Each smoke herb alone on transparency, shown beside "For <sign>" on Sacred Smoke |
+
+Live on top (`public/k/or.css`, Elements section): titles, subtitles, the divider ornament, "For <sign>" with the name,
+keyword and (Crystals) description, "Explore more", every tile's name and keyword, the chakra rows' names, Sanskrit
+names, keywords and arrows, and the closing notes. Made with `tools/kosmia-art/elements-pages/`: `16-paint-pages.py`
+(pages and the flat sheets of stones and herbs), `17-key-picks.py` (lifts each stone and herb to transparency),
+`18-grade-ivory.py` (matches the paper to the Ritual ivory column by column; also used for the Oracle files). The
+Chakras painting came without its first row bar; the second bar was cloned into place, leaving the lotus as painted.
+
+Differences from the models, by design: Crystals keeps all eighteen stones (six rows; the model shows twelve); the
+pages are sheets that rise to just under KOSMIA, not full pages.
+
 ## Earlier assets still in use
 
 `public/v22/` (the previous parchment screens) still serves the Cosmic Calendar landing and the art used by pop-ups and

@@ -6480,11 +6480,29 @@ const EL_SIGN={aries:['carnelian','ginger','juniper'],taurus:['rose-quartz','ros
 const elFind=id=>{for(const k in EL){const it=EL[k].items.find(x=>x[0]===id);if(it)return [k,it]}return null};
 SECTIONS.elements={label:'Elements',tabs:[['home','Elements'],['crystals','Crystals'],['burn','Sacred Smoke'],['drink','Herbal Cup'],['chakras','Chakras'],['item','Elements']]};
 ['crystals','burn','drink','chakras'].forEach(k=>PARENT['elements/'+k]='elements/home');
-function elList(k){const L=EL[k],sign=sg(S.sign),pick=k==='chakras'?null:(EL_SIGN[S.sign]||[])[k==='crystals'?0:k==='drink'?1:2],mine=pick&&L.items.find(x=>x[0]===pick);
- return `<div class="mnp el el-${k}">${mnHead(L.title)}<img class="el-art" src="/v22/a/${L.art}.webp" alt=""><p class="mn-sub">${L.sub}</p>
-  ${mine?`<button class="el-mine" data-el="${mine[0]}"><i>For ${sign.name}</i><b>${mine[1]}</b><span>${mine[2]} · open your ${L.one}</span></button>`:''}
-  <div class="el-grid${k==='chakras'?' one':''}">${L.items.map(([id,n,e])=>`<button class="el-tile" data-el="${id}"><b>${n}</b><span>${e}</span></button>`).join('')}</div>
-  <p class="el-note">${L.note}</p></div>`}
+// Each list is ONE painting (/k/a/e/<f>-page.webp: paper, scene, vines, the tiles with their little paintings, landscape);
+// every word and tap is live on it, placed in the painting's 880-wide pixels. The sign's own stone or herb is a separate
+// painted layer (st-*, hb-*), because it changes with the reader.
+const EL_PG={
+ drink:{f:'hc',h:1920,sub:'Explore the wisdom of herbs and their natural support.',tt:84,st:214,cols:[[57,243],[318,243],[577,243]],rows:[848,1045,1242,1440],th:183,mine:[50,706,780,138],note:1634},
+ crystals:{f:'cr',h:2400,sub:'Explore the wisdom of crystals and their unique energies.',tt:64,st:180,cols:[[55,240],[310,250],[575,247]],rows:[865,1065,1265,1463,1663,1865],th:186,mine:[50,540,780,170],pick:['st',694,634,168],desc:716,more:820,note:2062},
+ burn:{f:'sm',h:1920,sub:'The ancient art of smudging with sacred herbs to cleanse, protect and bring balance.',sky:1,tt:92,st:214,cols:[[52,248],[318,247],[582,248]],rows:[862,1075,1290],th:201,mine:[50,694,780,156],pick:['hb',706,770,214],note:1512},
+ chakras:{f:'ch',h:1920,tt:50,rows:[744,850,955,1062,1168,1273,1378],th:104,note:1504}};
+const EL_ORN='<svg class="ex-orn ox-a" viewBox="0 0 300 28" aria-hidden="true"><path d="M0 14H126M174 14H300" stroke="#B88A40" stroke-width="1.6" fill="none"/><path d="M150 0l3.4 10.6L164 14l-10.600 3.400L150 28l-3.400-10.600L136 14l10.600-3.400z" fill="#B88A40"/></svg>';
+function elList(k){const L=EL[k],G=EL_PG[k],sign=sg(S.sign),pick=k==='chakras'?null:(EL_SIGN[S.sign]||[])[k==='crystals'?0:k==='drink'?1:2],mine=pick&&L.items.find(x=>x[0]===pick);
+ const at=(x,y,w,h)=>`left:calc(var(--u)*${x});top:calc(var(--u)*${y})${w?`;width:calc(var(--u)*${w})`:''}${h?`;height:calc(var(--u)*${h})`:''}`;
+ const tiles=k==='chakras'?L.items.map(([id,n,e],i)=>`<button class="ex-row ox-a" data-el="${id}" style="${at(62,G.rows[i],753,G.th)}"><b>${n}</b><span>${e}</span>${IC.chev}</button>`).join('')
+  :L.items.map(([id,n,e],i)=>{const [x,w]=G.cols[i%3];return `<button class="ex-tile ox-a${n.length>13?' lg':''}" data-el="${id}" style="${at(x,G.rows[i/3|0],w,G.th)}"><b>${n}</b><span>${e}</span></button>`}).join('');
+ return `<div class="mnp ex ex-${k} orx">${mnHead(L.title)}<div class="ox ox-ex"><div class="ox-sl" style="height:calc(var(--u)*${G.h});background-image:url(/k/a/e/${G.f}-page.webp)">
+  <p class="ox-t ox-a${G.sky?' ex-sky':''}" style="top:calc(var(--u)*${G.tt})" role="heading" aria-level="1">${L.title}</p>
+  ${G.sub?`${G.sky?'':EL_ORN.replace('class="ex-orn ox-a"',`class="ex-orn ox-a" style="top:calc(var(--u)*${G.tt+94})"`)}<p class="ox-lead ex-lead ox-a${G.sky?' ex-sky':''}" style="top:calc(var(--u)*${G.st})">${G.sub}</p>`:''}
+  ${mine?`<button class="ex-mine ox-a${G.pick?' '+G.pick[0]:''}" data-el="${mine[0]}" style="${at(...G.mine)}"><i>For ${sign.name}</i><b>${mine[1]}</b><span>${mine[2]} · open your ${L.one}</span></button>
+  ${G.pick?`<img class="ex-pick ox-a" src="/k/a/e/${G.pick[0]}-${mine[0]}.webp" alt="" style="${at(G.pick[1],G.pick[2],G.pick[3])}">`:''}
+  ${G.desc?`<p class="ex-desc ox-a" style="top:calc(var(--u)*${G.desc})">${mine[3]}</p>`:''}`:''}
+  ${G.more?`<p class="ex-more ox-a" style="top:calc(var(--u)*${G.more})">Explore more</p>`:''}
+  ${tiles}
+  <p class="ex-note ox-a" style="top:calc(var(--u)*${G.note})">${L.note}</p>
+ </div></div></div>`}
 function elItem(){const f=elFind(V.elId);if(!f)return elList('crystals');const [k,[id,n,e,txt,use,kin]]=f,L=EL[k],w=`data-flow="write" data-t="${esc(n)}" data-q="${esc(k==='chakras'?`What does my ${n.toLowerCase()} chakra need today?`:`What would I like ${n.toLowerCase()} to remind me of?`)}" data-src="elements"`;
  return `<div class="mnp el el-item">${mnHead(n)}<img class="el-art" src="/v22/a/${L.art}.webp" alt=""><p class="mn-sub">${e}</p>
   <section class="mbox"><p>${txt}</p></section>

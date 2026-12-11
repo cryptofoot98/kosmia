@@ -76,14 +76,30 @@ the menu bar, and closes by swiping down or tapping the grip. Kassandra's page f
   conversation · Write about it, Begin a new conversation, and the advice note. Her personal greeting opens the
   conversation once the reader writes.
 
-Known limits: the header keeps Oracle's daytime sky (the models show night) because the header is shared; the paper is
-the models' golden parchment, deeper than the ivory of the Ritual and Sky sub-pages.
+Known limits: the header keeps Oracle's daytime sky (the models show night) because the header is shared. The paper
+is the same ivory as the Ritual and Sky sub-pages (graded 11 December 2026).
 
 ## Elements — The Botanical Temple
 Subtitle: "Stones, herbs and the lights within, gathered for your days."
 
 Crystals → `/elements/crystals` · Herbal Cup → `/elements/drink` · Sacred Smoke → `/elements/burn` · Chakras →
 `/elements/chakras`. Each alcove's whole column is the tap area.
+
+### Elements sub-pages (Herbal Cup, Crystals, Sacred Smoke, Chakras)
+
+Each rises as one painted sheet to just under KOSMIA, on the Ritual ivory, and closes by swiping down or tapping the
+grip. All words are live; every tile, row and "For <sign>" button opens that item (`/elements/item`).
+
+- **Herbal Cup** (`/elements/drink`): title, divider, "Explore the wisdom of herbs and their natural support.", the
+  sign's herb between two sprays, twelve herb tiles (3 x 4), the care note.
+- **Crystals** (`/elements/crystals`): title, divider, "Explore the wisdom of crystals and their unique energies.", the
+  sign's stone with its painted picture and description, "Explore more", eighteen stone tiles (3 x 6), the care note.
+- **Sacred Smoke** (`/elements/burn`): title and subtitle in ivory on the night sky, the sign's herb with its painted
+  picture, nine herb tiles (3 x 3), the safety note.
+- **Chakras** (`/elements/chakras`): title, the seated figure, seven rows from Root to Crown (name, Sanskrit name,
+  keyword, arrow), the note on origins.
+
+The item pages opened from these still use the earlier parchment page.
 
 ## Journal — The Sacred Manuscript
 Subtitle: "A personal space for reflection, intention and discovery."
