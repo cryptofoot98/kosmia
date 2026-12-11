@@ -4645,19 +4645,18 @@ function rdList(){
  const by={};l.forEach(x=>(by[(x.day||'').slice(0,7)]=by[(x.day||'').slice(0,7)]||[]).push(x));
  return Object.keys(by).sort(F.sort==='old'?undefined:(a,b)=>a<b?1:-1).map(m=>`<p class="dr-month">${ymdLong(m+'-01',{month:'long',year:'numeric'})} · ${by[m].length} reading${by[m].length>1?'s':''}</p>${by[m].map(rdRow).join('')}`).join('');
 }
-const rdRow=x=>`<div class="rd-row"><button class="dr-entry" data-rd="open" data-k="${esc(x.k)}"><span class="dr-d">${esc(x.kind)} · ${ymdLong(x.day,{day:'numeric',month:'long'})}</span><strong>${esc(x.title)}</strong>${x.line?`<span class="dr-s">${esc(x.line)}</span>`:''}${x.refl.length?`<span class="dr-f">${x.refl.length} reflection${x.refl.length>1?'s':''}</span>`:''}</button><button class="rd-fav" data-rd="fav" data-k="${esc(x.k)}" aria-pressed="${x.fav}" aria-label="${x.fav?'Remove from My Library':'Keep in My Library'}">${x.fav?'♥':'♡'}</button></div>`;
+const rdRow=x=>`<div class="rd-row"><button class="dr-entry" data-rd="open" data-k="${esc(x.k)}"><i class="rd-ic" style="background-image:url(${JA}ic-${rdIcon(x)}.webp)"></i><span class="dr-d">${esc(x.kind)} · ${ymdLong(x.day,{day:'numeric',month:'long'})}</span><strong>${esc(x.title)}</strong>${x.line?`<span class="dr-s">${esc(x.line)}</span>`:''}${x.refl.length?`<span class="dr-f">${x.refl.length} reflection${x.refl.length>1?'s':''}</span>`:''}</button><button class="rd-fav" data-rd="fav" data-k="${esc(x.k)}" aria-pressed="${x.fav}" aria-label="${x.fav?'Remove from My Library':'Keep in My Library'}">${x.fav?'♥':'♡'}</button></div>`;
 function rdView(){
  const all=rdAll(),F=rdF(),auto=S.settings.autosave!==false;
- return nightSub(`<div class="sub">${hdr('My Readings',{sub:'Every insight is a thread in the story of your journey.'})}
- <div class="dr-stats"><div><b>${all.length}</b><span>Saved readings</span></div><div><b>${all.filter(x=>x.fav).length}</b><span>In My Library</span></div></div>
+ return jrPage('read','My Readings',`<div class="jr-stat ox-a" style="left:calc(var(--u)*67)"><b>${all.length}</b><span>Saved readings</span></div><div class="jr-stat ox-a" style="left:calc(var(--u)*450)"><b>${all.filter(x=>x.fav).length}</b><span>In My Library</span></div>`,`
  <div class="field"><label for="rdq" class="sr-only">Search your readings</label><input type="search" id="rdq" placeholder="Search titles, cards, symbols, numbers, names…" value="${esc(F.q)}" autocomplete="off"></div>
  <div class="fchips ss-chips rd-cats"><button class="fchip" role="radio" aria-checked="${!F.cat}" data-rd="cat" data-v="">All Readings</button>${RD_CATS.filter(([k])=>all.some(x=>x.cat===k)||F.cat===k).map(([k,l])=>`<button class="fchip" role="radio" aria-checked="${F.cat===k}" data-rd="cat" data-v="${k}">${l}</button>`).join('')}</div>
  <details class="cn-more rd-more"${F.fav||F.refl||F.range!=='all'||F.sort!=='new'?' open':''}><summary>Sort and filter</summary>
  <div class="fchips ss-chips"><button class="fchip" role="switch" aria-checked="${F.fav}" data-rd="tog" data-v="fav">♥ In My Library</button><button class="fchip" role="switch" aria-checked="${F.refl}" data-rd="tog" data-v="refl">With reflections</button></div>
  <div class="fchips ss-chips">${RD_RANGES.map(([k,l])=>`<button class="fchip" role="radio" aria-checked="${F.range===k}" data-rd="range" data-v="${k}">${l}</button>`).join('')}</div>
  <div class="fchips ss-chips">${RD_SORT.map(([k,l])=>`<button class="fchip" role="radio" aria-checked="${F.sort===k}" data-rd="sort" data-v="${k}">${l}</button>`).join('')}</div></details>
- <div class="dr-book rd-book" id="rdlist">${rdList()}</div>
- <label class="row cn-cb rd-auto"><input type="checkbox" class="cb" data-rd="auto" ${auto?'checked':''}> <span>Keep every completed reading here automatically</span></label></div>`,'dj ss rd');
+ <img class="jr-moons" src="${JA}or-moons.webp" alt=""><div class="dr-book rd-book" id="rdlist">${rdList()}</div>
+ <label class="row cn-cb rd-auto"><input type="checkbox" class="cb" data-rd="auto" ${auto?'checked':''}> <span>Keep every completed reading here automatically</span></label>`);
 }
 // one reading, exactly as it was received, with the reader's own threads around it
 function rdBody(x){
@@ -5066,26 +5065,26 @@ function jxIntentions(){
  if(v==='current')body=`${ssHead('Today’s Intention')}${tday?`<div class="dr-book">${card(tday)}</div>`:`<p class="muted center small">No intention yet today. The Morning Ritual offers one, or write your own.</p><button class="btn ghost" data-go="home">Open the Morning Ritual</button>`}
   ${ssHead('This Lunar Cycle')}${cyc.length?`<div class="dr-book">${cyc.map(card).join('')}</div>`:`<p class="muted center small">${nm?`Since the New Moon on ${ymdLong(nm,{day:'numeric',month:'long'})}, no other intentions yet.`:'No other intentions this cycle yet.'}</p>`}`;
  else body=`<div class="dr-book">${(v==='past'?past:all).map(card).join('')||'<p class="muted center">Nothing here yet.</p>'}</div>`;
- return cjPage(`${jxPrHead('i')}
+ return jrPage('prac','Intentions<br>and Gratitude','',`${jxPrHead('i')}
  <div class="fchips ss-chips">${[['current','Current'],['past','Past'],['all','All']].map(([k,l2])=>`<button class="fchip" role="radio" aria-checked="${v===k}" data-jx="iv" data-v="${k}">${l2}</button>`).join('')}</div>
- ${body}${v==='current'?jxNextNm():''}<button class="jx-write sm" data-jx="write" data-c="intention"><span class="jx-pen">${FEATHER}</span><span><strong>A personal intention</strong></span></button>
- <p class="muted small center">Intentions are not tasks. Nothing here is overdue, scored or failed.</p>`,'jx');
+ ${body}${v==='current'?jxNextNm(1):''}<button class="jx-write sm" data-jx="write" data-c="intention"><span class="jx-pen">${FEATHER}</span><span><strong>A personal intention</strong></span></button>
+ <p class="muted small center">Intentions are not tasks. Nothing here is overdue, scored or failed.</p>`);
 }
 const jxGAdd=(ghost)=>V.jxG?mbox(`<h3>Add Gratitude</h3><p class="muted small">One thing or several, one on each line. A single sentence is enough.</p><div class="field dr-parch"><label for="jxgt" class="sr-only">What are you grateful for?</label><textarea id="jxgt" rows="4" placeholder="Today I am grateful for…"></textarea></div><div class="ss-acts"><button class="btn" data-jx="gsave">Save for ${ymdLong(dkey(),{day:'numeric',month:'long'})}</button><button class="btn ghost" data-jx="gadd">Cancel</button></div>`):`<button class="btn${ghost?' ghost':''}" data-jx="gadd">Add Gratitude</button>`;
 const jxGLine=x=>V.jxGe===x.k?`<div class="jx-ge"><div class="field dr-parch"><textarea id="jxge" rows="2">${esc(x.body)}</textarea></div><div class="ss-acts"><button class="btn sm" data-jx="gupd" data-k="${esc(x.k)}">Save</button><button class="btn ghost sm" data-jx="gdel" data-k="${esc(x.k)}">Delete</button><button class="btn ghost sm" data-jx="gedit" data-k="">Cancel</button></div></div>`:`<button class="jx-g" data-jx="gedit" data-k="${esc(x.k)}" aria-label="Edit">${esc(x.body)}</button>`;
 function jxGratitude(){
  const all=jxAll().filter(x=>x.cat==='gratitude'),by={};all.forEach(x=>(by[x.day]=by[x.day]||[]).push(x));
- return cjPage(`${jxPrHead('g')}
+ return jrPage('prac','Intentions<br>and Gratitude','',`${jxPrHead('g')}
  ${jxGAdd()}
- <div class="dr-book jx-grat">${Object.keys(by).sort((a,b)=>a<b?1:-1).map(d=>`<p class="dr-month">${ymdLong(d,{day:'numeric',month:'long',year:'numeric'})}</p>${by[d].map(jxGLine).join('')}`).join('')||'<p class="muted center">Your gratitude will gather here, from the Evening Ritual, the Calendar rituals and your own words.</p>'}</div>`,'jx');
+ <div class="dr-book jx-grat${all.length?' jr-panel':''}">${Object.keys(by).sort((a,b)=>a<b?1:-1).map(d=>`<p class="dr-month">${ymdLong(d,{day:'numeric',month:'long',year:'numeric'})}</p>${by[d].map(jxGLine).join('')}`).join('')||'<p class="muted center">Your gratitude will gather here, from the Evening Ritual, the Calendar rituals and your own words.</p>'}</div>`);
 }
 function jxLibrary(){
  const F=V.jxL||(V.jxL={q:'',c:''}),all=jxLib(),q=F.q.trim().toLowerCase(),l=all.filter(x=>(!F.c||x.cat===F.c)&&(!q||(x.title+' '+(JX_LC.find(c=>c[0]===x.cat)||['',''])[1]).toLowerCase().includes(q)));
- return cjPage(`${hdr('My Library',{sub:'The things you chose to keep.'})}
+ return jrPage('lib','My Library','',`
  <div class="field"><label for="jxlq" class="sr-only">Search your library</label><input type="search" id="jxlq" data-f="jxL" placeholder="Search your library…" value="${esc(F.q)}" autocomplete="off"></div>
  <div class="fchips ss-chips rd-cats"><button class="fchip" role="radio" aria-checked="${!F.c}" data-jx="lc" data-v="">All</button>${JX_LC.filter(([k])=>all.some(x=>x.cat===k)||F.c===k).map(([k,l2])=>`<button class="fchip" role="radio" aria-checked="${F.c===k}" data-jx="lc" data-v="${k}">${l2}</button>`).join('')}</div>
- <div class="dr-book" id="jxlist">${l.map(x=>`<div class="rd-row"><button class="dr-entry" ${x.open}><span class="dr-d">${(JX_LC.find(c=>c[0]===x.cat)||['',''])[1]} · ${ymdLong(x.day,{day:'numeric',month:'long'})}</span><strong>${esc(x.title)}</strong></button><button class="rd-fav" data-jx="unheart" data-k="${esc(x.k)}" aria-label="Remove from My Library">♥</button></div>`).join('')||`<p class="muted center">${all.length?'Nothing matches.':'Whenever something resonates, give it a heart: a Whisper, a horoscope, a reading, an event or an insight from the Sky. It will be kept here, as it was.'}</p>`}</div>
- <p class="muted small center">Removing a heart takes an item out of My Library only; your readings stay in My Readings, on the Journal’s book.</p>`,'jx');
+ <div class="dr-book jr-panel" id="jxlist">${l.map(x=>`<div class="rd-row"><button class="dr-entry" ${x.open}><span class="dr-d">${(JX_LC.find(c=>c[0]===x.cat)||['',''])[1]} · ${ymdLong(x.day,{day:'numeric',month:'long'})}</span><strong>${esc(x.title)}</strong></button><button class="rd-fav" data-jx="unheart" data-k="${esc(x.k)}" aria-label="Remove from My Library">♥</button></div>`).join('')||`<p class="muted center">${all.length?'Nothing matches.':'Whenever something resonates, give it a heart: a Whisper, a horoscope, a reading, an event or an insight from the Sky. It will be kept here, as it was.'}</p>`}</div>
+ <p class="muted small center">Removing a heart takes an item out of My Library only; your readings stay in My Readings, on the Journal’s book.</p>`);
 }
 /* Write: one page for every kind of entry; dated and stamped with the Moon, its draft kept until it is saved */
 function jxStart(o={}){
@@ -5158,13 +5157,21 @@ function jxMonthView(){
 }
 
 /* ---------- the Journal rebuilt: one page a day, the days gathered, and the two small practices together ---------- */
+/* ---------- Journal's pages on their own paintings (/k/a/j): the top of each painting holds the title and the scene,
+   the words live on the paper below it, and the paper grows (a strip of its own rows) when there is more to hold ---------- */
+const JR={read:{f:'rd',T:770,P:640,tt:104},pages:{f:'pg',T:650,P:650,tt:104},lib:{f:'lb',T:680,P:690,tt:104},prac:{f:'pr',T:740,P:900,tt:74},today:{f:'td',T:1040,P:430,tt:104}};
+const JA='/k/a/j/';const JR_ORN='<svg class="ex-orn ox-a" viewBox="0 0 300 28" aria-hidden="true"><path d="M0 14H126M174 14H300" stroke="#B88A40" stroke-width="1.6" fill="none"/><path d="M150 0l3.4 10.6L164 14l-10.600 3.400L150 28l-3.400-10.600L136 14l10.600-3.400z" fill="#B88A40"/></svg>';
+const jrPage=(k,title,top,flow)=>{const G=JR[k],two=/<br>/.test(title);return `<div class="mnp jr jr-${k} orx">${mnHead(plain(title.replace('<br>',' ')))}<div class="ox ox-jr" style="--jP:${G.P}"><div class="ox-sl" style="height:calc(var(--u)*${G.T});background-image:url(${JA}${G.f}-page.webp)">
+ <p class="ox-t ox-a${two?' jr-t2':''}" style="top:calc(var(--u)*${G.tt})" role="heading" aria-level="1">${title}</p><i class="jr-orn ox-a" aria-hidden="true" style="top:calc(var(--u)*${G.tt+(two?168:88)})"></i>${top}</div>
+ <div class="jr-gap" style="background-image:url(${JA}${G.f}-gap.webp)"><div class="jr-flow">${flow}</div></div>
+ <div class="ox-sl jr-bot" style="height:calc(var(--u)*${1920-G.T} + 1px);margin-top:-1px;background-image:url(${JA}${G.f}-page.webp);background-position:0 calc(var(--u)*${-G.T} + 1px)"></div></div></div>`};
+const rdIcon=x=>({numerology:'lotus',connections:'moons',dreams:'moon',sync:'dove',kassandra:'ball',numbers:'star',patterns:'star'}[x.cat]||(((x.d||{}).cards||[]).length===1?'sun':'hourglass'));
 const jxDayPage=d=>S.journal.find(j=>j.day===d&&j.data&&j.data.src==='day');
 const jxIsDay=x=>!!(x.j&&x.j.data&&x.j.data.src==='day');
 // what the day brought: its Whisper, once turned, and every reading kept that day
 const jxRecv=d=>{const o=[];if(S.revealed[d])o.push(`<button class="dr-entry" data-act="jopen" data-k="fortune:${d}"><span class="dr-d">Daily Whisper</span><strong>${esc(cardFor(d).title)}</strong></button>`);
  rdAll().filter(x=>x.day===d).forEach(x=>o.push(`<button class="dr-entry" data-rd="open" data-k="${esc(x.k)}"><span class="dr-d">${esc(x.kind)}</span><strong>${esc(x.title)}</strong>${x.line?`<span class="dr-s">${esc(x.line)}</span>`:''}</button>`));return o};
-const jxPrHead=t=>`${hdr('Intentions &amp; Gratitude',{sub:t==='g'?'The moments, people and experiences you appreciate.':'The things you choose to nurture and carry forward.'})}
- <div class="fchips ss-chips">${[['i','Intentions'],['g','Gratitude']].map(([k,l])=>`<button class="fchip" role="radio" aria-checked="${t===k}" data-jx="pv" data-v="${k}">${l}</button>`).join('')}</div>`;
+const jxPrHead=t=>`<div class="jr-sw">${[['i','Intentions'],['g','Gratitude']].map(([k,l])=>`<button class="jr-sb" role="radio" aria-checked="${t===k}" data-jx="pv" data-v="${k}">${l}</button>`).join('')}</div>`;
 function jxDaySave(v,now){
  const d=dkey();let p=jxDayPage(d);clearTimeout(jxDaySave.c);
  if(!v.trim()){if(p){S.journal=S.journal.filter(x=>x!==p);C.deleteJournal&&C.deleteJournal(p.id);save()}return}
@@ -5177,14 +5184,13 @@ function jxToday(){
  if(dr&&!dr.edit&&!dr.link&&!dr.prompt&&!dr.id&&(dr.cat||'reflection')==='reflection'){const t=[dr.title,dr.body].filter(Boolean).join('\n\n'),p0=jxDayPage(d);S.jdraft=null;if(t)jxDaySave(p0?p0.body+'\n\n'+t:t,true);else save()}
  const p=jxDayPage(d),body=p?p.body:'',wc=(body.trim().match(/\S+/g)||[]).length,l=jxAll().filter(x=>x.day===d&&!jxIsDay(x)).reverse();
  const ints=l.filter(x=>x.cat==='intention'),gr=l.filter(x=>x.cat==='gratitude'),oth=l.filter(x=>x.cat==='reflection'),recv=jxRecv(d);
- return cjPage(`${hdr('Today’s Page',{sub:`${ymdLong(d,{weekday:'long',day:'numeric',month:'long'})} · ${JX_PH[jxBucket(m.name)]}`})}
- ${ints.length?`${ssHead('Today’s Intention')}<div class="dr-book">${ints.map(x=>`<button class="dr-entry" data-jx="open" data-k="${esc(x.k)}"><strong>${esc(x.body)}</strong></button>`).join('')}</div>`:''}
- <div class="field dr-parch"><label for="jxd" class="sr-only">Today’s page</label><textarea id="jxd" rows="11" placeholder="How was today? Write freely. Nothing here is shared.">${esc(body)}</textarea></div>
- <p class="jx-wc"><span>Private · kept as you write</span><span id="jxdw">${wc} word${wc===1?'':'s'}</span></p>
- ${ssHead('Gratitude')}${gr.length?`<div class="dr-book jx-grat">${gr.map(jxGLine).join('')}</div>`:''}${jxGAdd(true)}
- ${oth.length?`${ssHead('Also Written Today')}<div class="dr-book">${oth.map(jxRow).join('')}</div>`:''}
- ${ssHead('Today You Also Received')}${recv.length?`<div class="dr-book">${recv.join('')}</div>`:'<p class="muted center small">Your Whisper and any reading from today will rest here, beside your words.</p>'}
- <button class="dr-link" data-go="tarot" data-t="pages">Earlier pages</button>`,'jx write');
+ return jrPage('today','Today',`${ints.length?`<button class="jr-int ox-a" data-jx="open" data-k="${esc(ints[0].k)}"><i>Today’s intention</i> · ${esc(ints[0].body)}</button>`:''}
+ <div class="jr-write ox-a"><label for="jxd" class="sr-only">Today’s page</label><textarea id="jxd" placeholder="How was today? Write freely. Nothing here is shared.">${esc(body)}</textarea></div>
+ <p class="jr-wc ox-a"><span>Private · kept as you write</span><span id="jxdw">${wc} word${wc===1?'':'s'}</span></p>`,
+ `${ssHead('Gratitude')}${gr.length?`<div class="dr-book jx-grat jr-panel">${gr.map(jxGLine).join('')}</div>`:''}${jxGAdd(true)}
+ ${oth.length?`${ssHead('Also Written Today')}<div class="dr-book jr-panel">${oth.map(jxRow).join('')}</div>`:''}
+ ${ssHead('Today You Also Received')}${recv.length?`<div class="dr-book jr-panel">${recv.join('')}</div>`:'<p class="muted center small">Your Whisper and any reading from today will rest here, beside your words.</p>'}
+ <button class="dr-link" data-go="tarot" data-t="pages">Earlier pages ${IC.chev}</button>`);
 }
 function jxPages(){
  const F=V.jxR||(V.jxR={q:'',src:'',m:''}),all=jxAll(),q=F.q.trim().toLowerCase(),by={},rd={},today=dkey();
@@ -5193,12 +5199,11 @@ function jxPages(){
  const days=Object.keys(by).sort((a,b)=>a<b?1:-1).filter(d=>!q||full(d).toLowerCase().includes(q)||by[d].some(x=>[x.title,x.body,x.link&&x.link.t].join(' ').toLowerCase().includes(q)));
  const row=d=>{const l=by[d],pg=l.find(jxIsDay)||l.find(x=>x.cat==='reflection')||l[0],n=c=>l.filter(x=>x.cat===c).length,ph=jxPhaseAt(d);
   const bits=[n('reflection')>1?`${n('reflection')} pieces of writing`:'',n('intention')?'Intention':'',n('gratitude')?'Gratitude':'',rd[d]?`${rd[d]} reading${rd[d]>1?'s':''}`:''].filter(Boolean).join(' · ');const tt=jxTitle(pg),more=pg.title?pg.body:pg.body.replace(/\s+/g,' ').trim().slice(tt.replace(/…$/,'').length).trim();
-  return `<button class="dr-entry" data-jx="day" data-v="${d}"><span class="dr-d">${ymdLong(d,{weekday:'long',day:'numeric',month:'long'})}${ph?' · '+JX_PH[jxBucket(ph)]:''}</span><strong>${esc(tt)}</strong>${more?`<span class="dr-x">${esc(clip(more,90))}</span>`:''}${bits?`<span class="dr-f">${bits}</span>`:''}</button>`};
+  return `<button class="dr-entry jp-row" data-jx="day" data-v="${d}"><i class="jp-moon" style="background-image:url(${JA}mn-${ph?{new:'new',full:'full',waxing:'waxing',waning:'half'}[jxBucket(ph)]:'waxing'}.webp)"></i><span class="dr-d">${ymdLong(d,{weekday:'long',day:'numeric',month:'long'})}${ph?' · '+JX_PH[jxBucket(ph)]:''}</span><strong>${esc(tt)}</strong>${more?`<span class="dr-x">${esc(clip(more,90))}</span>`:''}${bits?`<span class="dr-f">${bits}</span>`:''}</button>`};
  const ms={};days.forEach(d=>(ms[d.slice(0,7)]=ms[d.slice(0,7)]||[]).push(d));
- return cjPage(`${hdr('My Pages',{sub:'Your days, in your own words.'})}
- <button class="jx-write sm" data-jx="today"><span class="jx-pen">${FEATHER}</span><span><strong>${jxDayPage(today)?'Continue today’s page':'Write today’s page'}</strong></span></button>
- <div class="field"><label for="jxq" class="sr-only">Search your pages</label><input type="search" id="jxq" data-f="jxR" placeholder="Search your pages…" value="${esc(F.q)}" autocomplete="off"></div>
- <div class="dr-book" id="jxlist">${days.length?Object.keys(ms).map(m=>`<p class="dr-month">${ymdLong(m+'-01',{month:'long',year:'numeric'})}</p>${ms[m].map(row).join('')}<button class="dr-link" data-jx="month" data-v="${m}">The chapter of ${ymdLong(m+'-01',{month:'long'})}</button>`).join(''):`<p class="muted center">${all.length?'No page matches.':'Your days will gather here: each day’s page, with its intention, its gratitude and the readings it brought.'}</p>`}</div>`,'jx');
+ return jrPage('pages','My Pages',`<button class="jr-pill jr-wt ox-a" data-jx="today"><i style="background-image:url(${JA}ic-quill.webp)"></i><span>${jxDayPage(today)?'Continue today’s page':'Write today’s page'}</span>${IC.chev}</button>
+ <div class="field jr-find ox-a"><label for="jxq" class="sr-only">Search your pages</label><input type="search" id="jxq" data-f="jxR" placeholder="Search your pages…" value="${esc(F.q)}" autocomplete="off"></div>`,
+ `<div class="dr-book jp-book" id="jxlist">${days.length?Object.keys(ms).map(m=>`<p class="dr-month jp-month" style="background-image:url(${JA}or-ribbon.webp)">${ymdLong(m+'-01',{month:'long',year:'numeric'})}</p>${ms[m].map(row).join('')}<button class="dr-link" data-jx="month" data-v="${m}">The chapter of ${ymdLong(m+'-01',{month:'long'})}</button>`).join(''):`<p class="muted center">${all.length?'No page matches.':'Your days will gather here: each day’s page, with its intention, its gratitude and the readings it brought.'}</p>`}</div>`);
 }
 function jxDayView(){
  const d=V.jxd||dkey(),today=d===dkey(),l=jxAll().filter(x=>x.day===d).reverse(),pg=l.find(jxIsDay),rest=l.filter(x=>x!==pg),ph=jxPhaseAt(d);
@@ -5684,7 +5689,7 @@ function kasSaveNow(){
  C.saveBookmark&&C.saveBookmark(b).then(()=>{b.sy=true;save()},()=>{});save();return b;
 }
 // the Journal: the next New Moon for intentions
-function jxNextNm(){const n=nextOf(e=>e.k==='new_moon',45);return n?`${ssHead('The Next New Moon')}<div class="dr-book"><button class="dr-entry cal-ev" ${calA(n)}><span class="dr-d">${calCount(n)} · ${ymdLong(evDay(n),{weekday:'short',day:'numeric',month:'long'})}</span><strong>${esc(calName(n))}</strong><span class="dr-f">A time to set intentions, with its own ritual</span></button></div>`:''}
+function jxNextNm(pic){const n=nextOf(e=>e.k==='new_moon',45);return n?`${ssHead('The Next New Moon')}<div class="dr-book"><button class="dr-entry cal-ev${pic?' jr-nm':''}" ${calA(n)}><span class="dr-d">${calCount(n)} · ${ymdLong(evDay(n),{weekday:'short',day:'numeric',month:'long'})}</span><strong>${esc(calName(n))}${pic&&n.sign!=null?`<i class="jr-gl" aria-hidden="true">${sIdx(n.sign).g}</i>`:''}</strong><span class="dr-f">A time to set intentions, with its own ritual</span></button></div>`:''}
 
 {let drLast='';const DRV={dreams:drHome,'new-dream':drHome,dream:drOpen,'dream-journal':drArchive,'dream-patterns':drPatternsView};
  const vd=views.discover;views.discover=()=>{const t=tab(),k=V.sec+'/'+t;if(t==='dreams'&&drLast&&!/^(discover\/(dreams|dream|dream-patterns|dream-journal)|tarot\/entry)$/.test(drLast))V.drShow=null;drLast=k;return DRV[t]?DRV[t]():vd()};
@@ -6613,7 +6618,7 @@ function under(k){const ok=!k&&!EMB&&!!S.sign&&S.welcomed&&!onboarding()&&V.sec!
  if(u){const f=frame(u);f.classList.remove('cold');f.classList.add('un');const c=navCur();
   if(pnav.dataset.c!==c){pnav.dataset.c=c;pnav.innerHTML=PN.map(([n,l,i])=>`<button data-nav="${n}"${n===c?' aria-current="page"':''}><img src="/v22/a/n-${i}.webp" alt="">${l}</button>`).join('')}}}
 // short pages are slide-ups: they hug their content, so the place stays in view above them; long reads and writing fill the page
-const FULL=new Set(['tarot/reading','tarot/entry','tarot/write','tarot/today','tarot/day','tarot/page','tarot/month','discover/dream','discover/new-dream','discover/birth-chart','you/chart','you/identity','you/cycles','you/zodiac','you/placement','you/transit','discover/life-path','discover/name-within','discover/cycles','discover/number','discover/sync-reading','discover/pattern','discover/conn-reading','discover/saved','discover/synastry','discover/resonance','discover/timeline','discover/library','discover/moon','discover/planets','discover/event','kassandra/chat','horoscope/sign']);
+const FULL=new Set(['tarot/reading','tarot/entry','tarot/write','tarot/day','tarot/page','tarot/month','discover/dream','discover/new-dream','discover/birth-chart','you/chart','you/identity','you/cycles','you/zodiac','you/placement','you/transit','discover/life-path','discover/name-within','discover/cycles','discover/number','discover/sync-reading','discover/pattern','discover/conn-reading','discover/saved','discover/synastry','discover/resonance','discover/timeline','discover/library','discover/moon','discover/planets','discover/event','kassandra/chat','horoscope/sign']);
 let shY=null,shT=0;const sh0=window.kShTop;window.kShTop=()=>shY==null?sh0():shY;
 function shape(){const B=document.body,st=B.style,a=$('#app:not(.mo-under):not(.mo-old)'),L=a&&(a.matches('.mo-sh')?a:a.querySelector(':scope>.mo-sh'));
  if(!L||!B.classList.contains('v22u')||!B.classList.contains('sheet')||B.classList.contains('sh-paint')){B.classList.remove('pfull','oxp');st.removeProperty('--sht');st.removeProperty('--sho');shY=null;return}

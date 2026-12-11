@@ -108,21 +108,26 @@ On the book (rebuilt 11 December 2026; labels are live text, the painting is unc
 `/tarot/pages` · Intentions & Gratitude (lotus) → `/tarot/practice` · My Readings (moon) → `/discover/readings` ·
 My Library (books) → `/tarot/library`. Below the book: "Write in My Journal" → `/tarot/today`.
 
-### Journal sub-pages (earlier parchment look; designs to come)
+### Journal sub-pages (Today, My Pages, My Readings, Intentions & Gratitude, My Library)
 
-- **Today's Page** (`/tarot/today`, full page): one page per day, saved as it is written. Shows the day's intention,
-  the page, gratitude (add in place), anything else written today, and "Today You Also Received" (the Whisper and
-  that day's readings).
-- **My Pages** (`/tarot/pages`): every day with writing, by month, with search; each month links to its chapter
-  (`/tarot/month`). A day (`/tarot/day`, full page) shows its page, intention, gratitude, other writing and what the
-  day brought. Old `/tarot/reflections` links land here.
-- **My Readings** (`/discover/readings`): every kept reading, including conversations with Kassandra.
-- **Intentions & Gratitude** (`/tarot/practice`): one page with a switch; `/tarot/intentions` and `/tarot/gratitude`
-  open it on the matching side.
-- **My Library** (`/tarot/library`): only what was given a heart.
+Each rises as one painted sheet to just under KOSMIA, on the Ritual ivory, and closes by swiping down or tapping the
+grip. All words are live; every painted bar, pill, tab, row, panel and heart is a tap area or a field.
 
-The page for writing about a reading or an event (`/tarot/write`) keeps its form; the kind of entry is set by where it
-was opened from and can be changed only when editing.
+- **Today's Page** (`/tarot/today`): one page per day, saved as it is written, with its word count. Shows the day's
+  intention, the page, gratitude (add in place), anything else written today, "Today You Also Received" (the Whisper
+  and that day's readings) and "Earlier pages" → `/tarot/pages`.
+- **My Pages** (`/tarot/pages`): the write pill → today; search; every day with writing, by month; each month links to
+  its chapter (`/tarot/month`). A day opens whole (`/tarot/day`). Old `/tarot/reflections` links land here.
+- **My Readings** (`/discover/readings`): search, "Sort and filter" with tabs by kind, and every kept reading as a row
+  with its icon and heart, including conversations with Kassandra; a row opens the reading (`/discover/saved`).
+- **Intentions & Gratitude** (`/tarot/practice`): one page with a painted switch; `/tarot/intentions` and
+  `/tarot/gratitude` open it on the matching side. Intentions shows the next New Moon card with the sign's glyph
+  (→ `/discover/event`) and "A personal intention" (→ `/tarot/write`).
+- **My Library** (`/tarot/library`): only what was given a heart; tapping a heart removes it.
+
+The day view (`/tarot/day`), month chapter (`/tarot/month`), single entry and the page for writing about a reading or
+an event (`/tarot/write`) keep the earlier parchment look until they have models. On the write page the kind of entry
+is set by where it was opened from and can be changed only when editing.
 
 ## My Cosmos — The Personal Sanctuary
 Subtitle: "Your astrological world and personal insights."

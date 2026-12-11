@@ -136,6 +136,45 @@ Chakras painting came without its first row bar; the second bar was cloned into 
 Differences from the models, by design: Crystals keeps all eighteen stones (six rows; the model shows twelve); the
 pages are sheets that rise to just under KOSMIA, not full pages.
 
+## Journal sub-pages (`public/k/a/j/`, approved 11 December 2026)
+
+Models: `design/reference/journal-today-page.png`, `journal-my-pages-page.png`, `journal-my-readings-page.png`,
+`journal-intentions-gratitude-page.png`, `journal-my-library-page.png`. Each page is one painting, 880 pixels wide, on
+the Ritual ivory, with no words painted. Because these pages hold lists that grow, the painting is shown as a top part
+and a closing part with a strip of its own paper repeated between them. Every bar, pill, tab, row, panel, divider,
+heart and ornament of the models is painted too, as a separate piece on transparency laid under the live words; none
+is drawn in CSS.
+
+| File | What it is |
+|---|---|
+| `td-page.webp`, `td-gap.webp` | Today: open book, quill, candle and flowers, writing paper, closing landscape; and its paper strip |
+| `pg-page.webp`, `pg-gap.webp` | My Pages: its scene, paper and closing landscape; paper strip |
+| `rd-page.webp`, `rd-gap.webp` | My Readings: its scene, paper and closing landscape; paper strip |
+| `pr-page.webp`, `pr-gap.webp` | Intentions & Gratitude: its scene, paper and closing landscape; paper strip |
+| `lb-page.webp`, `lb-gap.webp` | My Library: its scene, paper and closing landscape; paper strip |
+| `ic-<name>.webp` (9) | Row icons: quill, lotus, moon, moons, sun, star, dove, hourglass, crystal ball |
+| `mn-new`, `mn-waxing`, `mn-half`, `mn-full` | The four moons of the next-moon card |
+| `or-ribbon`, `or-moons`, `or-peaks` | Ribbon, moon row and the mountains at the foot of the next New Moon card |
+| `pc-search` | Search bar with its magnifier |
+| `pc-btn`, `pc-quill`, `pc-medal`, `pc-chev` | Wide button and write pill; quill medallion; feather medallion; chevron |
+| `pc-row`, `pc-panel`, `pc-line`, `pc-vline` | Reading row; list panel; the lines between a panel's rows and columns |
+| `pc-sw`, `pc-swon`, `pc-tab`, `pc-tabon` | The Intentions/Gratitude switch and its chosen side; a tab and a chosen tab |
+| `pc-heart`, `pc-heart-o`, `pc-check` | Filled heart, outline heart, ticked box |
+| `pc-title`, `pc-div`, `pc-star`, `pc-rule` | Title ornament, star divider, small star, heading line |
+
+Live on top (`public/k/or.css`, Journal section): every title, label, date, count, entry, name and glyph, the writing
+fields, and every tap. Made with `tools/kosmia-art/journal-pages/`: `19-paint-pages.py` (pages, icons, moons and
+ornaments), `20-key-pages.py` (cuts and keys them), `21-paint-furniture.py` (the bars, pills, tabs, rows, panels and
+marks, painted flat and matte from enlarged crops of the models), `22-cut-furniture.py` and
+`23-cut-furniture-fixes.py` (lift each piece to transparency; they use `key11.py`). The pieces stretch with their
+content by nine-slice (`border-image`), so their painted ends never distort.
+
+Differences from the models, by design: the paper is the Ritual ivory, not the models' golden parchment; the header is
+the shared Journal header (daytime sky), not a night sky; Today is a sheet that rises to just under KOSMIA, not a full
+page; My Readings keeps "Sort and filter" and Today keeps its "Private · kept as you write" word count, which the
+models do not show; the icons for dreams, synchronicities, Kassandra and numbers are new paintings in the same hand;
+when a list grows long the paper extends but the edge vines do not repeat.
+
 ## Earlier assets still in use
 
 `public/v22/` (the previous parchment screens) still serves the Cosmic Calendar landing and the art used by pop-ups and
