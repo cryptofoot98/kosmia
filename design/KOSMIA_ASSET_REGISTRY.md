@@ -85,6 +85,30 @@ the Ritual parchment; only the body in the arch changes. Every layer is a new pa
 Boxes, buttons, arrows, dots and icons are code (CSS/SVG, `public/k/sk.css`). Made with `tools/kosmia-art/sky-pages/`:
 `9-` and `10-` repaint each element alone on a flat ground (bodies on magenta), `11-` and `12-` key them to transparency.
 
+### Sky chapter pages (`public/k/a/s/sy-*`, approved 12 December 2026)
+
+Models: `design/reference/sky-horoscope-page.png`, `sky-cosmic-event-page.png`, `sky-event-ritual-page.png`,
+`sky-saved-events-page.png`, `sky-moon-page.png`, `sky-planets-page.png`, and `sky-overview-with-library-page.png` (the
+only model for the Astrology Library). Seven full painted pages, "chapters of one celestial manuscript", under the shared
+frame, crescent and KOSMIA, graded to the Ritual ivory. Each page is one 880×1980 painting (sky, title paper, scene,
+closing landscape) with a matching repeat strip (`-gap`) that carries the paper as content grows.
+
+| File | What it is |
+|---|---|
+| `sy-horo`, `sy-event`, `sy-ritual`, `sy-saved`, `sy-moon`, `sy-planets`, `sy-lib` (+ `-gap`) | The seven pages: sign medallion over the valley; the event ring over the waves; armillary, candle and crystals; the almanac and temple; the Moon between mountains; the atlas desk; the library hall |
+| `sy-navy`, `sy-horop` | Navy painted panels (Themes, Retrograde Windows; the horoscope reading with lilies and sunrise) |
+| `sy-pilln`, `sy-ribbon`, `sy-plaque`, `sy-card`, `sy-retro` | Navy pill, navy ribbon label, scalloped Moon plaque, navy saved-event card, retrograde row |
+| `sy-c-overview`, `-love`, `-family`, `-health`, `-career`, `-money` | The six horoscope category medallions |
+| `sy-v-shell`, `-ship`, `-lantern`, `-incense`, `-peaks`, `-bowl` | Vignettes for the event chapters, the ritual panel and the Moon panels |
+| `sy-m-share`, `-bell`, `-speak`, `-book`, `-scope`, `-star`, `-glass`, `-flame` | Small painted icons for buttons |
+| `sy-arch` | The painted arch closing the sign-change list (520 px wide) |
+
+Bars, pills, rows, panels and dividers that already existed (pc-*, rl-*, nm-* from Journal and My Cosmos) are reused as
+painted nine-slice pieces; nothing is drawn as a CSS box. The sign figure in the horoscope medallion reuses `c/zn-*`, the
+event picture is the event's own live art inside the painted ring, and the Moon disc is drawn live. Made with
+`tools/kosmia-art/sky-pages/`: `13-` crops the models, `14-` paints the seven pages, `15-` the eleven pieces, `16-` grades
+and keys them; `17-` writes the Sky block of `tools/kosmia-art/oracle-pages/or.css.src`.
+
 ## Oracle sub-pages (`public/k/a/o/`, approved 10 December 2026)
 
 Models: `design/reference/oracle-dreams-page.jpg`, `oracle-synchronicity-page.jpg`, `oracle-tarot-page.jpg`. Each page is

@@ -50,6 +50,35 @@ Optional Ritual box in a more golden shade of the paper, two onward buttons (nex
 "View Cosmic Calendar" link. All text is live and follows the model's sizes (about 13px); long tile text shrinks to fit
 the painted sky.
 
+### Sky chapter pages (Horoscope, Cosmic Event, Event Ritual, Saved Events, The Moon, Planets, Astrology Library)
+
+Models: `design/reference/sky-*-page.png`. Full painted pages under the shared frame, crescent and KOSMIA, title on the
+painted paper, ending in the painted landscape above the shared navigation (Sky highlighted). All words, dates and
+positions are live.
+
+- **Horoscope** (`/horoscope?open=sign`): sign figure in the painted medallion with name, dates and glyph;
+  Today/Week/Month/Year; six category medallions; the reading in the navy panel, left-aligned and never faded; Listen,
+  Share, Save; Read Another Sign (also reads for someone else), Set as My Sign when another sign is shown, Ask Kassandra,
+  Write in My Journal.
+- **Cosmic Event** (`/discover/event`): the event's picture in the painted ring; date, time, status and countdown, theme;
+  Save, Set a Reminder (panel with day before / on the day and time), Keep in My Library; four expandable chapters
+  (What's Happening in the Universe, The Astrological Meaning, What It Means for You, How to Prepare); Themes to Reflect On;
+  the ritual panel with its paths and Begin the Ritual (or Continue Your Ritual); Continue Exploring; Write in My Journal;
+  Return to Calendar.
+- **Event Ritual** (`/discover/event-ritual`): one step at a time with numbered progress and "Step i of n"; Continue,
+  Previous step, Leave and return to the event (the event page offers to continue); the last step takes an intention and
+  ends with Add to Journal or Complete Privately; a complete state.
+- **Saved Events** (`/discover/saved-events`): Upcoming, Reminders, Past Events, Completed; navy cards with Change reminder
+  and Remove; a painted "Remove this event?" confirmation (Remove / Keep It); an empty state per filter.
+- **The Moon** (`/discover/moon`): live Moon between the mountains, plaque with phase, light and next ingress; the
+  Calendar/Moon/Planets/Events tabs; Today's Lunar Insight; An Optional Ritual; next New and Full Moon; the complete list
+  of lunar phases ahead, each opening with astronomy, symbolism, save and Open This Event; Continue Exploring.
+- **Planets** (`/discover/planets`): the ten bodies with position and retrograde mark, each opening its own page; How this
+  is worked out; Retrograde Windows, each opening its interpretation; Coming Sign Changes (five, Show All); Each Planet
+  Today; How They Touch You; Cosmic Calendar.
+- **Astrology Library** (`/discover/library`): the existing categories as tabs, search, illustrated articles that open in
+  place.
+
 ## Oracle — The Mystical Compass
 Subtitle: "Guidance, insight and deeper meaning for your journey."
 

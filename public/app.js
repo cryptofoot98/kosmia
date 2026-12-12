@@ -6524,6 +6524,146 @@ function rlRead(){
 {const vy=views.you;views.you=()=>tab()==='person-edit'?rlEdit():vy()}
 {const RLV={connections:rlHub,affinity:rlZod,insights:rlIns,synastry:rlCht,'conn-reading':rlRead};const vd=views.discover;views.discover=()=>RLV[tab()]&&(tab()!=='synastry'||(A&&K))?RLV[tab()]():vd()}
 {const vh=views.horoscope;views.horoscope=()=>(!A||!K||tab()==='sign')?vh():skyHome()}
+/* ===== Sky sub-pages as painted pages: Horoscope, Cosmic Event, Event Ritual, Saved Events, The Moon, Planets and the
+   Astrology Library. Each is one painting (public/k/a/s/sy-*.webp) under the shared frame, with painted furniture and
+   live words; every reading, filter, button and destination of the earlier pages is kept. ===== */
+const SI='/k/a/s/',SJ='/k/a/j/';
+const syPg=(k,title,T,B,top,flow,over='')=>{const sl=(y,h,inner,px=0)=>`<div class="ox-sl" style="height:calc(var(--u)*${h}${px?' + 1px':''});${px?'margin-top:-1px;':''}background-image:url(${SI}sy-${k}.webp);background-position:0 calc(var(--u)*${-y}${px?' + 1px':''})">${inner}</div>`;
+ return nightSub(`<div class="sub">${hdr(title,{back:false})}<div class="ox ox-kx ox-ci ox-nm">
+ ${sl(0,T,`<p class="kx-word ox-a" aria-hidden="true">KOSMIA</p>${top}`)}
+ <div class="ci-gap nm-gap"><div class="ci-flow nm-flow">${flow}</div></div>
+ ${sl(1980-B,B,'<i class="kx-fb" aria-hidden="true"></i>',1)}
+ <i class="kx-ft" aria-hidden="true"></i><i class="kx-fs" aria-hidden="true"></i>${over}</div></div>`,'dj ss kx ci nm rl sy sy-'+k+' orx')};
+const syU=f=>f[0]==='/'?f:SI+'sy-'+f;
+const syI=(f,c)=>`<i class="${c}" aria-hidden="true" style="background-image:url(${syU(f)}.webp)"></i>`;
+const syBtn=(at,l,ic='',k='')=>`<button class="btn ci-btn nm-btn${k?' '+k:''}" ${at}>${ic?syI(ic[0]==='/'?ic:'m-'+ic,'nm-bi'):''}<span>${l}</span></button>`;
+const syTabs=(l,cur,at,lab,k='')=>`<div class="sy-tabs${k?' '+k:''}" role="tablist" aria-label="${lab}">${l.map(([v,t])=>`<button role="tab" aria-selected="${v===cur}" ${at(v)}>${t}</button>`).join('')}</div>`;
+const syRib=t=>`<h2 class="sy-rib"><span>${t}</span></h2>`;
+const syChaps=l=>`<div class="nm-list rl-chap">${l.filter(x=>x&&x[2]).map(([ic,t,b,s],i)=>nmAcc(syU(ic),t,s||'',b).replace('<details','<details'+(i?'':' open'))).join('')}</div>`;
+const syLink=(at,t)=>`<button class="sy-lk" ${at}>${t}</button>`;
+const syArt=e=>{let a='';try{a=e?evArt(e,true):''}catch(x){}return a||syI('c-overview','sy-noart')};
+// one event in a list: its picture, day, name and themes; a tap opens what it is, in astronomy and in symbol
+const syEvRow=e=>{const ref=evRef(e),open=V.evOpen===ref,i=evInfo(e),sv=isSaved('event',ref),d=e.dateOnly?e.date.toISOString().slice(0,10):dkey(e.date);
+ return `<div class="sy-ev${open?' open':''}"><button class="sy-evb" data-act="evtoggle" data-ref="${ref}" aria-expanded="${open}"><span class="sy-eva">${syArt(e)}</span><span class="nm-at"><em>${d===dkey()?'Today · ':''}${ymdLong(d,{day:'numeric',month:'short'})}</em><strong>${esc(e.name)}${e.sign!=null&&e.k!=='ingress'?` in ${sIdx(e.sign).name}`:''}</strong><span>${esc(evKeys(e))}</span></span><i class="nm-chev" aria-hidden="true"></i></button>
+ ${open?`<div class="sy-evx"><p class="sy-sm">${evWhen(e)}</p><p class="nm-k">Astronomy</p><p>${i.fact}</p><p class="nm-k">Astrological symbolism</p><p>${i.sym}</p><p class="sy-q">“${i.ref}”</p><div class="nm-btns">${syBtn(`data-act="bookev" data-ref="${ref}"`,sv?'Saved to My Journal':'Save to My Journal',SJ+(sv?'pc-heart':'pc-heart-o'))}${sv?syBtn(`data-act="jopen" data-k="bk:event:${esc(ref)}"`,'Write a Reflection',SJ+'pc-quill'):''}${syBtn(calA(e),'Open This Event','star')}</div></div>`:''}</div>`};
+/* ----- Horoscope: an illuminated zodiac manuscript; a reading and nothing else ----- */
+function syHoro(){
+ const ex=V.exploreSign||S.sign,s=sg(ex),cat=V.hcat,h=horoscope(ex,cat,V.period);markRead({k:'horo',sign:ex,cat,period:V.period,from:{sec:'horoscope',t:'sign'}});
+ if(ex===S.sign&&V.period==='daily'&&S.readDay!==dkey()){S.readDay=dkey();save()}
+ const ref=`${ex}/${cat}/${V.period}/${h.per.key}`,saved=isSaved('horoscope',ref),playing=V.say===h.body,mine=ex===S.sign;
+ const PS={daily:'Today',weekly:'Week',monthly:'Month',yearly:'Year'},PT={daily:'Today',weekly:'This Week',monthly:'This Month',yearly:'This Year'}[V.period];
+ const ttl=cat==='overview'?(mine?'Your Horoscope '+PT:`${s.name} ${PT}`):`${CAT_INFO[cat][0]} · ${PT}`;
+ const top=`${rlTop('Horoscope','Astrological guidance for your path.')}<i class="sy-fig" aria-hidden="true" style="background-image:url(${CI}zn-${s.id}.webp)"></i><p class="sy-hn ox-a">${s.name}</p><p class="sy-hd ox-a">${s.dates}</p><span class="sy-hg ox-a" aria-hidden="true">${s.g}</span>`;
+ const flow=`${syTabs(PERIODS.map(([k])=>[k,PS[k]]),V.period,k=>`data-period="${k}"`,'Time period')}
+ <div class="sy-cats" role="group" aria-label="Areas of life">${HCATS.map(([k])=>`<button class="sy-cat${k===cat?' on':''}" data-act="hcat" data-k="${k}" aria-pressed="${k===cat}">${syI('c-'+k,'sy-ci')}<span>${CAT_INFO[k][0]}</span></button>`).join('')}</div>
+ <section class="sy-read" aria-live="polite"><h2>${ttl}</h2>${nmDiv}<div class="read">${paras(h.body)}</div>${cat==='money'?'<p class="sy-sm">For reflection only. This is not financial advice.</p>':''}${cat==='health'?'<p class="sy-sm">For reflection only. This is not medical advice.</p>':''}</section>
+ <div class="sy-tools"><button class="sy-tool${playing?' on':''}" data-act="hspeak" aria-label="${playing?'Stop reading aloud':'Read aloud'}">${syI('m-speak','sy-ti')}<span>${playing?'Stop':'Listen'}</span></button><button class="sy-tool" data-act="sharecard" data-k="horo" data-s="${ex}" data-cat="${cat}" aria-label="Share this reading">${syI('m-share','sy-ti')}<span>Share</span></button><button class="sy-tool${saved?' on':''}" data-act="bookhoro" data-ref="${ref}" aria-pressed="${saved}" aria-label="${saved?'Saved to your Journal':'Save to your Journal'}">${syI(SJ+(saved?'pc-heart':'pc-heart-o'),'sy-ti')}<span>${saved?'Saved':'Save'}</span></button></div>
+ <div class="nm-btns">${mine?'':syBtn(`data-act="setsign" data-sign="${ex}"`,`Set ${s.name} as My Sign`,'star')}${syBtn('data-act="spkopen"','Read Another Sign','','nv')}${syBtn(`data-act="kasask" data-q="${esc(`What does ${PS[V.period]==='Today'?'today':'this '+PS[V.period].toLowerCase()} hold for my ${CAT_INFO[cat][0].toLowerCase()}?`)}"`,'Ask Kassandra','star')}${syBtn(`data-act="hreflect" data-ref="${ref}"`,'Write in My Journal',SJ+'pc-quill')}</div>`;
+ return syPg('horo','Horoscope',830,720,top,flow)+(V.spk?signPick(ex):'')}
+/* ----- Cosmic Event: a celestial observatory for one event ----- */
+function syEvent(){
+ const e=calFind(V.calRef);
+ if(!e)return syPg('event','Cosmic Event',830,720,rlTop('Cosmic Event','A key moment in the sky'),`<p class="nm-note">This event could not be found.</p><div class="nm-btns">${syBtn('data-go="discover" data-t="calendar"','Return to Calendar',CI+'rl-m-cal','dk')}</div>`);
+ const ref=evRef(e),b=calBm(ref),d=b?b.data:{},i=evInfo(e),day=evDay(e),today=dkey(),on=calOngoing().find(o=>evRef(o.e)===ref);
+ const st=on?['Ongoing',`Retrograde until ${on.end?ymdLong(evDay(on.end),{day:'numeric',month:'long'}):'later this year'}`,'Experience']:day===today?['Happening today',calCount(e),'Experience']:day>today?['Upcoming',calCount(e),'Prepare']:['Past event',ymdLong(day,{day:'numeric',month:'long',year:'numeric'}),'Reflect'];
+ const prog=(S.evRit||{})[ref],paths=calPaths(e),pick=V.calPath&&paths.includes(V.calPath)?V.calPath:(prog&&prog.path)||paths[0],nmi=calNewMoonIntent(e),b2=calBody(e);
+ const rem=d.rem||{},remOpen=V.calRem===ref;if(remOpen)setTimeout(calRemPreview);
+ const TI=[SJ+'ic-quill',SJ+'ic-lotus',CI+'ci-crystals'],hk='event:'+ref,hd=hearted(hk);
+ const top=`${rlTop('Cosmic Event',esc(calName(e)),'','sy-long')}<span class="sy-ring">${syArt(e)}</span>`;
+ const flow=`<section class="sy-info"><p class="sy-when"><span>${syI(CI+'rl-m-cal','sy-ii')}${ymdLong(day,{weekday:'short',day:'numeric',month:'long',year:'numeric'})}</span><span>${syI(CI+'rl-m-clock','sy-ii')}${calTime(e)}</span></p><p class="sy-st">${syI('m-glass','sy-ii')}${st[0]} · ${st[1]}</p><p class="sy-th">${esc(calTheme(e))}</p><p class="sy-mode">A time to ${st[2].toLowerCase()}</p></section>
+ <div class="sy-two">${syBtn('data-cal="save"',calSaved(b)?'Saved':'Save','',calSaved(b)?'':'dk')}${syBtn(`data-cal="rem" aria-expanded="${remOpen}"`,d.rem?'Reminder Set':'Set a Reminder','bell')}</div>
+ <div class="nm-btns sy-one">${syBtn(`data-heart="${esc(hk)}" aria-pressed="${hd}"`,hd?'In My Library':'Keep in My Library',SJ+(hd?'pc-heart':'pc-heart-o'),'cj-heart')}</div>
+ ${remOpen?`<section class="sy-panel sy-rem"><h3 class="sy-ph">Set a Reminder</h3><p class="sy-sm">${esc(calName(e))}</p><label class="row cn-cb"><input type="checkbox" class="cb" id="calrb" ${rem.before?'checked':''}> <span>The day before</span></label><label class="row cn-cb"><input type="checkbox" class="cb" id="calrd" ${rem.day||!d.rem?'checked':''}> <span>On the day</span></label><div class="field"><label for="calrt">Preferred time</label><input type="time" id="calrt" value="${esc(rem.time||S.notif.time||'08:00')}"></div><p class="sy-sm" id="calrp"></p><div class="nm-btns">${syBtn('data-cal="remsave"','Save Reminder','','dk')}${d.rem?syBtn('data-cal="remoff"','Remove Reminder',CI+'rl-m-bin'):''}</div><p class="sy-sm">Kosmia shows your reminder when you open it on the day. Notifications on your phone will follow once push delivery is switched on.</p></section>`:''}
+ ${syChaps([['v-shell','What’s Happening in the Universe',`<p>${i.fact||esc(calTheme(e))}</p><p class="sy-sm">${e.dateOnly?'Peak on '+ymdLong(day,{day:'numeric',month:'long'})+' (approximate).':'Exact time: '+evt(e.date)+', in your time zone.'}</p>`,'The astronomy'],
+  ['v-ship','The Astrological Meaning',`<p>${i.sym||''} ${e.sign!=null&&calFam(e)!=='meteor'?`In ${sIdx(e.sign).name}, its themes are coloured ${STYLE[sIdx(e.sign).id]}.`:''}</p><p class="sy-kw">${esc(evKeys(e))}</p>`,'The traditional reading'],
+  ['v-lantern','What It Means for You',`<div class="sy-you">${calYou(e)}</div>`,'In your own chart'],
+  ['v-peaks','How to Prepare',`<ul class="sy-prep">${(CAL_PREP[calFam(e)]||CAL_PREP.theme).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,'Three gentle steps']])}
+ <section class="sy-navy sy-ths"><h2>Themes to Reflect On</h2>${nmDiv}${(CAL_TH[calFam(e)]||CAL_TH.theme).map(([t,q],n)=>`<button class="sy-thr" data-cal="theme" data-q="${esc(q)}" aria-label="${esc(t)}: ${esc(q)} Write in My Journal">${syI(TI[n%3],'sy-thi')}<em>${t}</em><span>${esc(q)}</span><i class="nm-chev r" aria-hidden="true"></i></button>`).join('')}</section>
+ ${nmi?`<section class="sy-panel sy-nmi"><h3 class="sy-ph">Your New Moon Intention</h3><p class="sy-q">“${esc(nmi.body)}”</p><p class="sy-sm">Set on ${ymdLong(nmi.day,{day:'numeric',month:'long'})} · ${esc((nmi.data||{}).path||'')}</p><div class="nm-btns">${syBtn(`data-jx="open" data-k="j:${esc(nmi.id)}"`,'Revisit This Intention',SJ+'pc-quill')}</div></section>`:''}
+ <section class="sy-panel sy-rit">${syI('v-incense','sy-pv')}<h3 class="sy-ph">Your Event Ritual</h3>${nmDiv}<p><b>${calRitName(e)}.</b> ${calRitWhy(e)} A short, peaceful practice in a few steps, whenever it suits you.</p>
+ ${d.ritual?`<p class="sy-sm">Ritual completed on ${ymdLong(d.ritual.day,{day:'numeric',month:'long'})} · ${esc(d.ritual.label||'')}${d.ritual.jid&&S.journal.some(j=>j.id===d.ritual.jid)?` · <button class="link" data-jx="open" data-k="j:${esc(d.ritual.jid)}">View your intention</button>`:''}</p>`:''}
+ <div class="sy-paths" role="radiogroup" aria-label="Choose a ritual path">${paths.map(p=>{const [n,w]=calPathInfo(e,p);return `<button class="sy-path" role="radio" aria-checked="${pick===p}" data-cal="path" data-v="${p}">${syI(SJ+'ic-lotus','sy-pi')}<span class="nm-at"><strong>${esc(n)}</strong><span>${esc(w)}</span><em>${calSteps(e,p).length>4?'About 8 minutes':'About 5 minutes'} · ${calSteps(e,p).length} steps</em></span></button>`}).join('')}</div>
+ <div class="nm-btns">${prog?syBtn('data-cal="ritgo"',`Continue Your Ritual · Step ${prog.step+1} of ${calSteps(e,prog.path).length}`,SJ+'ic-lotus','dk'):''}${prog&&prog.path===pick?'':syBtn(`data-cal="ritstart" data-v="${pick}"`,prog?'Begin This Path Instead':'Begin the Ritual',SJ+'ic-lotus',prog?'':'dk')}</div></section>
+ ${nmSh('Continue Exploring')}<div class="sy-three"><button class="sy-sq" data-cal="share">${syI('m-share','sy-ti')}<span>Share</span></button><button class="sy-sq" data-act="kasask" data-q="${esc(`Tell me about the ${calName(e)} on ${ymdLong(day,{day:'numeric',month:'long'})}. What does it invite me to reflect on, and how could I prepare for it?`)}">${syI('m-star','sy-ti')}<span>Ask Kassandra</span></button><button class="sy-sq" data-cal="sky">${syI('m-scope','sy-ti')}<span>${b2==='Moon'?'See the Moon in the Sky':b2?`See ${b2} in the Sky`:'See It in the Sky'}</span></button></div>
+ <div class="nm-btns sy-one">${syBtn('data-cal="theme" data-q=""','Write in My Journal',SJ+'pc-quill')}</div>
+ ${b2?`<p class="nm-note">The Sky shows where ${b2==='Moon'?'the Moon is':b2+' is'} now${day>today?', not its future position':''}.</p>`:''}
+ ${syLink('data-go="discover" data-t="calendar"','Return to Calendar')}`;
+ return syPg('event','Cosmic Event',830,720,top,flow)}
+/* ----- Event Ritual: a candlelit sanctuary; one step at a time ----- */
+function syRitual(){
+ const e=calFind(V.calRef);if(!e)return syEvent();
+ const ref=evRef(e);S.evRit=S.evRit||{};
+ const top=rlTop('Event Ritual','A mindful practice to work with this cosmic movement.','','sy-two-l');
+ const evr=`<button class="sy-evb sy-evh" data-cal="openev" aria-label="Return to ${esc(calName(e))}"><span class="sy-eva">${syArt(e)}</span><span class="nm-at"><strong>${esc(calName(e))}</strong><span>${ymdLong(evDay(e),{weekday:'short',day:'numeric',month:'long',year:'numeric'})}${e.dateOnly?'':' · '+fmt({hour:'2-digit',minute:'2-digit'},e.date)}</span></span><i class="nm-chev r" aria-hidden="true"></i></button>`;
+ if(V.calDone===ref){const d=(calBm(ref)||{data:{}}).data.ritual||{};
+  return syPg('ritual','Event Ritual',830,720,top,`${evr}<section class="sy-panel sy-fin">${syI(SJ+'ic-moon','sy-fi')}<h2 class="rl-h">The ritual is complete.</h2>${nmDiv}<p class="sy-q">${calClose(e)}</p><p class="sy-sm">There is nothing to keep up and nothing to make up. Return whenever you like.</p></section>
+  <div class="nm-btns">${d.jid?syBtn(`data-jx="open" data-k="j:${esc(d.jid)}"`,'View My Intention',SJ+'pc-quill','dk'):''}${syBtn('data-cal="openev"','Return to the Event','star')}${syBtn('data-go="discover" data-t="calendar"','Return to Calendar',CI+'rl-m-cal')}</div>`)}
+ let pr=S.evRit[ref];if(!pr){pr=S.evRit[ref]={path:calPaths(e)[0],step:0,text:'',day:dkey()};save()}
+ const st=calSteps(e,pr.path),i=Math.min(pr.step,st.length-1),s=st[i],last=i===st.length-1,[pn]=calPathInfo(e,pr.path);
+ const SIc=[SJ+'ic-lotus',SJ+'ic-quill',SJ+'ic-star',SI+'sy-v-bowl',SJ+'ic-moon'];
+ const flow=`${evr}${nmSh('The Ritual')}<p class="nm-note sy-rn">${calRitName(e)} · ${esc(pn)}</p>
+ <ol class="sy-steps" aria-label="Step ${i+1} of ${st.length}">${st.map((x,n)=>`<li class="${n<i?'done':n===i?'on':''}"${n===i?' aria-current="step"':''}><b>${n+1}</b><span>${x[0]}</span></li>`).join('')}</ol>
+ <p class="sy-count" aria-live="polite">Step ${i+1} of ${st.length}</p>
+ <section class="sy-panel sy-step">${syI(last?SJ+'ic-quill':SIc[i%SIc.length],'sy-si')}<h2 class="rl-h">${s[0]}</h2><p class="sy-ss">${s[1]}</p>${nmDiv}<p>${s[2]}</p>${last?`<div class="field"><label for="calin" class="sr-only">${s[0]}</label><textarea id="calin" rows="4" maxlength="400" placeholder="${esc(s[3])}">${esc(pr.text||'')}</textarea></div>`:''}</section>
+ <div class="nm-btns">${last?syBtn('data-cal="ritkeep"','Add to Journal',SJ+'ic-quill','dk')+syBtn('data-cal="ritpriv"','Complete Privately'):syBtn('data-cal="next"','Continue',SJ+'ic-lotus','dk')}</div>
+ ${i?syLink('data-cal="prev"','Previous step'):''}${syLink('data-cal="openev"','Leave and return to the event')}
+ <p class="nm-note">Your place is kept if you leave; the event page will offer to continue.</p>`;
+ return syPg('ritual','Event Ritual',830,720,top,flow)}
+/* ----- Saved Events: a personal astronomical almanac ----- */
+function sySaved(){
+ const f=V.calSv||'up',today=dkey(),all=S.bookmarks.filter(b=>b.kind==='event').map(b=>({b,d:b.data||{},day:(b.data||{}).date?dkey(new Date(b.data.date)):''}));
+ const F=[['up','Upcoming'],['rem','Reminders'],['past','Past Events'],['rit','Completed']];
+ const l=all.filter(x=>f==='up'?x.day>=today:f==='rem'?!!x.d.rem:f==='past'?x.day<today:!!x.d.ritual).sort((a,b)=>f==='past'||f==='rit'?(a.day<b.day?1:-1):(a.day>b.day?1:-1));
+ if(V.syDel&&!calBm(V.syDel))V.syDel=null;
+ const del=V.syDel&&all.find(x=>x.b.ref===V.syDel);
+ const flow=`${syTabs(F,f,v=>`data-cal="sv" data-v="${v}"`,'Which saved events to show','sy-t4')}${nmDiv}
+ ${l.map(x=>{const hasJ=x.d.ritual&&x.d.ritual.jid&&S.journal.some(j=>j.id===x.d.ritual.jid);return `<div class="sy-card"><button class="sy-cm" data-cal="open" data-ref="${esc(x.b.ref)}"><span class="sy-ca">${syArt(calFind(x.b.ref))}</span><em>${x.day?ymdLong(x.day,{weekday:'short',day:'numeric',month:'long',year:'numeric'}):''}</em><strong>${esc(x.d.name||'A celestial event')}${x.d.sign!=null&&/moon|eclipse/i.test(x.d.k||'')?' in '+sIdx(x.d.sign).name:''}</strong><span class="sy-cs">${x.d.rem?esc(remTxt(x.d.rem)):'No reminder'}${x.d.ritual?' · Ritual completed, '+esc(x.d.ritual.label||''):''}</span></button>
+ <div class="sy-cl"><button data-cal="openrem" data-ref="${esc(x.b.ref)}">${x.d.rem?'Change reminder':'Set a reminder'}</button>${hasJ?`<button data-jx="open" data-k="j:${esc(x.d.ritual.jid)}">Revisit intention</button>`:''}<button data-sy="del" data-ref="${esc(x.b.ref)}">Remove</button></div></div>`}).join('')||`<p class="nm-note sy-empty">${f==='up'?'Save an event, or set a reminder, and it will wait for you here.':f==='rem'?'No reminders yet. Every event has Set a Reminder.':f==='past'?'Saved events that have passed will gather here.':'Events whose ritual you complete will gather here.'}</p>`}
+ <i class="sy-moons" aria-hidden="true"></i>${syLink('data-go="discover" data-t="calendar"','Return to Calendar')}`;
+ const over=del?`<div class="rl-ov"><div class="rl-dlg" role="dialog" aria-modal="true" aria-label="Remove this event?"><h2 class="rl-h">Remove this event?</h2>${nmDiv}<p>${esc(del.d.name||'This event')} will leave Saved Events${del.d.rem?', and its reminder will be removed':''}.</p><div class="nm-btns">${syBtn(`data-cal="unsave" data-ref="${esc(del.b.ref)}"`,'Remove',CI+'rl-m-bin','dk')}${syBtn('data-sy="keep"','Keep It')}</div></div></div>`:'';
+ return syPg('saved','Saved Events',470,1180,rlTop('Saved Events','The celestial moments you are watching for.'),flow,over)}
+/* ----- The Moon: a moonlit landscape with the phases ahead ----- */
+function syMoon(){
+ const now=new Date(),m=K.moon(now),ing=K.moonIngress(now),ph=K.lunarPhases(now,ahead3()),nn=ph.find(e=>e.k==='new_moon'),nf=ph.find(e=>e.k==='full_moon'),nl=nextLunar();
+ const next=(l,e,ic)=>`<div class="sy-plq sm">${syI(SJ+ic,'sy-mi')}<p class="nm-k">${l}</p><p>${e?evt(e.date)+'<br>in '+sIdx(e.sign).name:''}</p></div>`;
+ const top=`${rlTop('The Moon','The Moon above you tonight')}<span class="sy-moon">${pic('moons',m.name.toLowerCase().replace(/ /g,'-'),'sy-mp')||moonSvg(m,100)}</span>`;
+ const flow=`<div class="sy-plq"><h2 class="rl-h">${m.name}</h2><p>About ${Math.round(m.ill*100)}% lit · ${m.waxing?'waxing':'waning'} · in ${sIdx(m.sign).name}</p><p class="sy-sm">Enters ${sIdx(ing.sign).name} ${evt(ing.date)}</p></div>
+ ${syTabs(GROUP_SKY,'moon',k=>`data-go="discover" data-t="${k}"`,'The sky’s pages','sy-t4')}
+ ${syRib('Today’s Lunar Insight')}<section class="sy-panel sy-pic">${syI('v-peaks','sy-pv')}<p>${m.name==='New Moon'?'A moment associated with beginnings. Consider what you would like to plant.':m.name==='Full Moon'?'A moment associated with fullness and gratitude. Notice what has grown.':m.waxing?'A waxing Moon is associated with growth and intention: what would you like to nurture?':'A waning Moon is associated with release: what are you ready to let go of?'} With the Moon in ${sIdx(m.sign).name}, feelings tend to move ${STYLE[sIdx(m.sign).id]}.</p></section>
+ ${syRib('An Optional Ritual')}<section class="sy-panel sy-pic">${syI('v-bowl','sy-pv')}<p>${RITUAL[m.name]}</p></section>
+ <div class="sy-twins">${next('Next New Moon',nn,'mn-new')}${next('Next Full Moon',nf,'mn-full')}</div>
+ ${syRib('Lunar Phases Ahead')}<div class="sy-evs">${ph.map(syEvRow).join('')}</div>
+ ${nmSh('Continue Exploring')}<div class="nm-btns">${syBtn('data-act="sharecard" data-k="page"','Share','share')}${syBtn(`data-act="kasask" data-q="${esc(`The Moon is a ${m.name} in ${sIdx(m.sign).name} tonight. What does it invite me to notice?`)}"`,'Ask Kassandra','star')}${nl?syBtn(calA(nl),`${esc(calName(nl))} · ${shortDay(nl)}`,CI+'rl-m-cal'):''}${syBtn('data-sky="moon"','See the Moon in the Sky','scope')}${syBtn(writeA('The Moon tonight','What am I feeling today that I have not yet said aloud?'),'Write Tonight',SJ+'pc-quill')}</div>
+ <p class="nm-note">Times are for ${esc(TZ())}. The Moon’s sign is its geocentric position on the tropical zodiac.</p>
+ ${syLink('data-go="discover" data-t="calendar"','Return to Calendar')}`;
+ return syPg('moon','The Moon',830,800,top,flow)}
+/* ----- Planets: an antique astronomical atlas ----- */
+function syPlanets(){
+ const now=new Date(),pos=K.positions(now),rx=K.retrogrades(now,ahead3()),ing=upcoming().filter(e=>e.k==='ingress'&&soon(e)),d=x=>x?shortD(x):'',all=V.syAll||ing.length<=5;
+ const flow=`${syTabs(GROUP_SKY,'planets',k=>`data-go="discover" data-t="${k}"`,'The sky’s pages','sy-t4')}
+ ${nmSh('Where the Planets Are Now')}<div class="sy-tbl" role="table" aria-label="Where the planets are now"><div class="sy-th0" role="row"><span role="columnheader">Planet</span><span role="columnheader">Position</span></div>
+ ${pos.map(p=>`<button class="sy-pr" role="row" data-sky="${p.n==='Sun'?'sun':p.n==='Moon'?'moon':'pl:'+p.n}" aria-label="${p.n}, ${esc(degTxt(p.lon))}${p.retro?', retrograde':''}">${syI(SI+'b-'+p.n.toLowerCase(),'sy-pb')}<span class="sy-pg" aria-hidden="true">${p.g}</span><strong>${p.n}</strong><span class="sy-pp">${degTxt(p.lon)}</span><em>${p.retro?'℞ retrograde':''}</em><i class="nm-chev r" aria-hidden="true"></i></button>`).join('')}</div>
+ <details class="sy-how"><summary>How this is worked out</summary><p>Geocentric, tropical zodiac, ${evt(now)}.</p></details>
+ <section class="sy-navy sy-rx"><h2>Retrograde Windows</h2>${nmDiv}${rx.length?rx.map(w=>`<details class="sy-rw"><summary><i class="sy-st4" aria-hidden="true"></i><strong>${w.planet}</strong><span>${w.start?d(w.start):'Before the search window'} – ${w.end?d(w.end)+(w.endSign!=null?' in '+sIdx(w.endSign).name:''):'beyond the next year'}${w.start&&w.start<=now&&(!w.end||w.end>=now)?'<b>now</b>':''}</span><i class="nm-chev" aria-hidden="true"></i></summary><p>${w.start&&w.sign!=null?`Begins in ${sIdx(w.sign).name}. `:''}Traditionally a time to review ${PM[w.planet]}.</p></details>`).join(''):'<p>No retrograde periods in the next year.</p>'}</section>
+ ${nmSh('Coming Sign Changes')}<div class="sy-evs sy-ing${all?'':' few'}">${all?'':syI('arch','sy-arch')}${(all?ing:ing.slice(0,5)).map(syEvRow).join('')}</div>
+ ${ing.length>5?`<div class="nm-btns sy-one">${syBtn('data-sy="all"',all?'Show Fewer':`Show All ${ing.length} Sign Changes`)}</div>`:''}
+ ${nmSh('Each Planet Today')}<div class="sy-chips">${Object.keys(PLK).map(P=>`<button data-sky="pl:${P}">${P}</button>`).join('')}</div>
+ ${nmSh('Continue Your Journey')}<div class="nm-btns">${syBtn('data-go="you" data-t="cycles"','How They Touch You','book')}${syBtn('data-go="discover" data-t="calendar"','Cosmic Calendar',CI+'rl-m-cal')}</div>`;
+ return syPg('planets','Planets',830,800,rlTop('Planets','The celestial archetypes that shape your sky.'),flow)}
+/* ----- Astrology Library: a library of celestial knowledge ----- */
+function syLib(){
+ const rows=(libraryView().match(/<div class="list">([\s\S]*)<\/div><\/div>\s*$/)||[])[1]||'';
+ const flow=`<div class="sy-scroll">${syTabs(LIB_TABS,V.lib.tab,k=>`data-act="libtab" data-k="${k}"`,'Library')}</div>
+ <div class="field rl-find sy-find"><label class="sr-only" for="libq">Search the library</label><input type="search" id="libq" value="${esc(V.lib.q)}" placeholder="Search the library…"></div>
+ <div class="sy-lib">${rows}</div>`;
+ return syPg('lib','Astrology Library',830,700,rlTop('Astrology Library','The timeless wisdom of the cosmos'),flow)}
+{const SYV={event:syEvent,'event-ritual':syRitual,'saved-events':sySaved,moon:syMoon,planets:syPlanets,library:syLib};
+ const vd=views.discover;views.discover=()=>A&&K&&SYV[tab()]?SYV[tab()]():vd();
+ const vh=views.horoscope;views.horoscope=()=>A&&K&&tab()==='sign'?syHoro():vh()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-sy]');if(!t)return;const a=t.dataset.sy;
+ if(a==='del'){V.syDel=t.dataset.ref;render();const d=document.querySelector('.sy .rl-dlg');return d&&d.scrollIntoView({block:'center'})}
+ if(a==='keep'){V.syDel=null;return render()}
+ if(a==='all'){V.syAll=!V.syAll;return render()}});
 {const vt=views.tarot;views.tarot=()=>tab()==='home'?oracleHome():vt()}
 SECTIONS.home.label='Ritual';SECTIONS.home.tabs=[['today','Ritual']];
 fit();
