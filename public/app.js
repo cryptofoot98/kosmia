@@ -6664,6 +6664,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-sy]');if(!
  if(a==='del'){V.syDel=t.dataset.ref;render();const d=document.querySelector('.sy .rl-dlg');return d&&d.scrollIntoView({block:'center'})}
  if(a==='keep'){V.syDel=null;return render()}
  if(a==='all'){V.syAll=!V.syAll;return render()}});
+// every way to the user's sign (the sign on Sky, ?open=sign, "Today's Horoscope" links) opens the Horoscope page
+addEventListener('click',e=>{if(!A||!K)return;const t=e.target.closest('[data-skp="sign"],[data-sky="sign"]');if(!t)return;
+ e.stopImmediatePropagation();e.preventDefault();V.skp=null;V.spk=false;V.exploreSign=null;go('horoscope','sign')},true);
 {const vt=views.tarot;views.tarot=()=>tab()==='home'?oracleHome():vt()}
 SECTIONS.home.label='Ritual';SECTIONS.home.tabs=[['today','Ritual']];
 fit();
