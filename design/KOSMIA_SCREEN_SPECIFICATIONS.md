@@ -157,3 +157,29 @@ dots (changing tab returns to the first page; each row opens `/you/placement`), 
 about my chart", and "How this is worked out". Without a birth time, Houses explains that it needs the time and place;
 without a birth date the page offers "Add birth details".
 
+### My Numbers (`/discover/numerology`, `/discover/life-path`, `/discover/name-within`, `/discover/cycles`)
+
+Four full painted pages. Numerology: two doors (Life Path, The Name Within) with the reader's numbers. Life Path: the
+medallion with the number, the message, seven rows that open (Key Strengths, Challenges, Purpose & Growth, Relationships,
+Reflection, The Calculation, Birthday Number), Save, New Search (anyone's date), Personal Year. The Name Within: what the
+name carries, the four numbers, the alternative name, the letters (vowels in gold) and the letter tablet, Save, New
+Search. Personal Year: the number in the sun, the message, the month banner (by season and hemisphere), day, next year
+and universal year banners, Pinnacles, New Search. Each page keeps its no-date and other-person states.
+
+### My Relationships (`/you/people`, `/you/person`, `/you/person-edit`)
+
+The list: Add Someone, search (from four people), one row per person (sign, connection, vignette), Compare Two People,
+Compatibility & Connections, the privacy note. Empty: the still life, Add Someone, Compatibility & Connections. Compare:
+the swans; choose two people (chosen ones take the lily card), Explore Their Connection → Relationship Insights, Cancel.
+A person: name, connection and sign over the scene; Personal Details (pencil → edit); Birth Details, or the Add Birth
+Details card; Your Connection; Available Experiences (Zodiac Compatibility, Relationship Insights, Birth Chart
+Comparison; one that lacks details opens the edit form); Your Readings; Remove (a painted sheet; with readings it offers
+keeping or removing them) and Edit Details. Add/Edit: name, connection, consent, birth date, time, place, sign, what the
+details open, Save.
+
+### Connections and its readings (`/discover/connections`, `affinity`, `insights`, `synastry`, `conn-reading`)
+
+Connections: three doors and My Relationships. Each reading page: choose the people or signs, explore, then the reading
+as chapters that open, An Invitation to Reflect, Save to My Readings, Reflect in My Journal, Go Deeper. Birth Chart
+Comparison shows which details each person has, and its planet chapters hold aspects that open. A saved reading opens
+on its type's page with Reflect in My Journal and Delete (a painted sheet).

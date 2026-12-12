@@ -6273,6 +6273,256 @@ function sgName(){
 }
 {const SGV={signs:sgHome,numbers:sgNumbers,sync:sgSync,number:sgNumberReading,'sync-reading':sgSyncReading,patterns:sgPatterns,pattern:sgPattern,numerology:sgNumerology,'life-path':sgLifePath,'name-within':sgName};
  const vd=views.discover;views.discover=()=>{const f=window.KSG?SGV[tab()]:null;const h=f&&f();return h||vd()}}
+/* ---------- My Numbers as painted pages: Numerology, Life Path, The Name Within and Personal Year ----------
+   Each is a full page like My Cosmic Identity: one painting (/k/a/c/nm-<page>.webp: night sky, scroll, still life or
+   flowers, closing landscape) under the shared frame and wordmark, with the paper growing with the words. Cards,
+   medallions, banners, rings, table panel and marks are paintings; every number, name, date and word is live. */
+const nmPg=(k,title,T,B,top,flow,foot='',H=1980)=>{const sl=(y,h,inner,px=0)=>`<div class="ox-sl" style="height:calc(var(--u)*${h}${px?' + 1px':''});${px?'margin-top:-1px;':''}background-image:url(${CI}nm-${k}.webp);background-position:0 calc(var(--u)*${-y}${px?' + 1px':''})">${inner}</div>`;
+ return nightSub(`<div class="sub">${hdr(title,{back:false})}<div class="ox ox-kx ox-ci ox-nm">
+ ${sl(0,T,`<p class="kx-word ox-a" aria-hidden="true">KOSMIA</p>${top}`)}
+ <div class="ci-gap nm-gap"><div class="ci-flow nm-flow">${flow}</div></div>
+ ${sl(H-B,B,foot+'<i class="kx-fb" aria-hidden="true"></i>',1)}
+ <i class="kx-ft" aria-hidden="true"></i><i class="kx-fs" aria-hidden="true"></i></div></div>`,'dj ss kx ci nm nm-'+k+' orx')};
+const nmI=(f,c)=>`<i class="${c}" aria-hidden="true" style="background-image:url(${f[0]==='/'?f:CI+'nm-'+f}.webp)"></i>`;
+const nmDiv='<i class="ci-div nm-div" aria-hidden="true"></i>';
+const nmOrn='<i class="ci-div nm-orn ox-a" aria-hidden="true"></i>';
+const nmBtn=(at,l,ic='',k='')=>`<button class="btn ci-btn nm-btn${k?' '+k:''}" ${at}>${ic?nmI('m-'+ic,'nm-bi'):''}<span>${l}</span></button>`;
+const nmMine=(k,has)=>has?nmBtn(`data-act="nsmine" data-k="${k}"`,'Back to my own reading'):nmBtn('data-act="cpopen"','Complete my Birth Details');
+const nmAcc=(ic,t,s,body,n='',k='')=>`<details class="nm-acc${k?' '+k:''}"><summary>${ic?nmI(ic,'nm-ai'):''}<span class="nm-at"><strong>${t}</strong>${s?`<span>${s}</span>`:''}</span>${n?`<b class="nm-num">${n}</b>`:''}<i class="nm-chev" aria-hidden="true"></i></summary><div class="nm-ab">${body}</div></details>`;
+const nmDim=l=>`<div class="nm-list dim">${l.map(([ic,t,s])=>`<div class="nm-acc"><div class="nm-sm">${nmI(ic,'nm-ai')}<span class="nm-at"><strong>${t}</strong><span>${s}</span></span></div></div>`).join('')}</div>`;
+const nmSh=(t,k='')=>`<h2 class="nm-sh${k?' '+k:''}"><i aria-hidden="true"></i><span>${t}</span><i aria-hidden="true"></i></h2>`;
+const nmSoul=(n,who)=>{const x=soul(n);return `<p class="nm-msg">${who?esc(who)+', '+x[0].charAt(0).toLowerCase()+x[0].slice(1):x[0]}</p><p class="nm-msg">${x[1]}</p><p class="nm-q">“${x[2][0]}”</p><p class="nm-by">${x[2][1]}</p>`};
+const nmAsk=(lead,field,btns)=>`<section class="nm-ask">${lead?`<p class="nm-msg">${lead}</p>`:''}${field}<div class="nm-btns">${btns}</div></section>`;
+const NM_LP=[['i-star','Key Strengths','Your natural gifts'],['i-peak','Challenges','Lessons to grow from'],['i-tree','Purpose &amp; Growth','How to align with your path'],['i-birds','Relationships','How you love and connect'],['i-ball','Reflection','A question to carry'],['i-sphere','The Calculation','How your number was found'],['i-moon','Birthday Number','The energy of your birth day']];
+const NM_NW=[['/k/a/j/ic-sun','Expression Number','Your natural abilities and purpose'],['i-roses','Soul Urge Number','Your inner desires'],['/k/a/j/ic-ball','Personality Number','How you show up to the world'],['/k/a/j/mn-new','Maturity Number','Who you grow into']];
+function nmHome(){
+ const bd=hasBirthDate()?S.birth.date:'',L=bd?N.lifePath(bd).r.n:0,nm=nameNums(S.fullName),E=nm&&nm.expression.r.n;
+ const door=(k,t,n,txt,to)=>`<button class="nm-door ${k}" data-go="discover" data-t="${to}"><b class="nm-dn">${n||'✶'}</b><span class="nm-dt"><strong>${t}</strong><em>${n?n+' · '+N.MEANING[n][0]:t==='Life Path'?'Your Life Path':t}</em><span>${txt}</span></span><i class="nm-chev r" aria-hidden="true"></i></button>`;
+ return nmPg('home','Numerology',470,1080,`<p class="ox-t nm-t nm-caps ox-a" role="heading" aria-level="1">Numerology</p>${nmOrn}<p class="ci-lead nm-lead ox-a">The hidden symbolism of your birth and name.</p>`,
+  door('lp','Life Path',L,'The symbolic journey revealed through your date of birth.','life-path')+nmDiv+door('nw','The Name Within',E,'The qualities, desires and expression in your name.','name-within')
+  +`<p class="nm-note">${L?'Calculated from your birth date':'Add your birth date to your birth details to reveal your Life Path'}${E?' and your full birth name.':'; the Name Within reads your full birth name.'}</p>`+nmDiv);
+}
+function nmLife(){
+ const other=!!V.ns.lp,d=other?V.lpOther:(hasBirthDate()?S.birth.date:''),who=other?'':firstOf(S.name||S.fullName);
+ const lead='Discover the meaning behind your numbers and the path you are here to walk. Your Life Path reveals your gifts, lessons and the opportunities that shape your journey.';
+ const pg=(intro,flow)=>nmPg('life','Life Path',770,870,`<p class="ox-t ci-t nm-t ox-a" role="heading" aria-level="1">Life Path</p><p class="nm-kick ox-a">${other?'The road a soul chose':(who?esc(who)+', ':'')+'the road your soul chose'}</p><p class="ci-lead nm-lead ox-a">${other?'Another soul’s journey':'Your soul’s journey'}</p>${nmOrn}<p class="nm-intro ox-a">${intro}</p>`,flow);
+ if(other&&!d)return pg('Find anyone’s Life Path from their date of birth.',nmAsk('',`<div class="field"><label for="lpd">Their date of birth</label><div class="inp"><input type="date" id="lpd"></div></div>`,nmBtn('data-act="lpgo"','Their Life Path','','pri')+nmMine('lp',hasBirthDate())));
+ if(!d)return pg(lead,nmAsk('Add your date of birth to your birth details, or look up anyone’s Life Path.','',nmBtn('data-act="cpopen"','Complete my Birth Details','','pri')+nmBtn('data-act="nsearch" data-k="lp"','New Search','find'))+nmDim([['i-star','Your Life Path Number','Your core purpose'],['i-peak','Key Strengths','Your natural gifts'],['i-tree','Challenges','Lessons to grow from'],['i-ball','Guidance','How to align with your path']]));
+ const L=N.lifePath(d),bd=N.birthday(d),n=L.r.n,M=N.MEANING[n],X=LPX[n]||LPX[n%9||9],ch=x=>x.chain.length>1?x.chain.join(' → '):String(x.n);
+ const B=[`<p>${X[0]}</p>`,`<p>${X[1]}</p>`,`<p>${X[2]}</p>`,`<p>${LPREL[n]||LPREL[n%9||9]}</p>`,`<p class="nm-q">“${LPQ[n]||LPQ[n%9||9]}”</p>`,
+  `<p class="sg-calc">Birth date ${ymdLong(d)}<br>Month ${L.m}: ${ch(L.parts.month)}<br>Day ${L.d}: ${ch(L.parts.day)}<br>Year ${L.y}: ${String(L.y).split('').join(' + ')} = ${L.parts.year.chain.slice(1).join(' → ')}<br>Together: ${L.parts.month.n} + ${L.parts.day.n} + ${L.parts.year.n} = ${L.total}${L.r.chain.length>1?' → '+L.r.chain.slice(1).join(' → '):''}</p><p class="nm-sm2">Method: month, day and year are each reduced to a single digit or a master number (11, 22, 33), then added and reduced again.</p>`,
+  `<p><strong>${bd.n} · ${N.MEANING[bd.n][0]}</strong></p><p>The day you were born adds a gift to your path: ${N.MEANING[bd.n][1]}.</p>`];
+ return pg(other?`The Life Path of someone born ${ymdLong(d)}.`:lead,
+  `<section class="nm-card nm-lpc">${nmI('medal','nm-medal')}<b class="nm-mn" aria-hidden="true">${n}</b><div class="nm-cr"><p class="nm-k" aria-label="${other?'Their':'Your'} Life Path Number ${n}">${other?'Their':'Your'} Life Path Number</p><h2>${M[0]}</h2><p class="nm-kw">${M[1].split(/,\s*/).map(cap).join(' · ')}</p><p>${M[2]}</p></div>${nmDiv}<p class="nm-k c">A message for ${other?'this path':'you'}</p>${nmSoul(n,who)}</section>
+  <div class="nm-list">${NM_LP.map(([ic,t,s],i)=>nmAcc(ic,t,s,B[i],i===6?bd.n:'')).join('')}</div>
+  <div class="nm-btns">${other?'':nmBtn('data-ss="savelp"','Save to My Readings','save','pri')}${nmBtn('data-act="nsearch" data-k="lp"','New Search','find')}${other?nmMine('lp',hasBirthDate()):nmBtn('data-go="discover" data-t="cycles"','Personal Year','cal')}</div>`);
+}
+function nmName(){
+ const other=!!V.ns.nw,nm=nameNums(other?V.oName:S.fullName),alt=other?null:nameNums(S.altName),L=!other&&hasBirthDate()?N.lifePath(S.birth.date):null,who=firstOf(other?V.oName:(S.name||S.fullName));
+ const lead='Your name carries a vibration and a story. Discover what your name reveals about your personality, purpose and life path.';
+ const pg=(intro,flow)=>nmPg('name','The Name Within',790,750,`<p class="ox-t ci-t nm-t ox-a" role="heading" aria-level="1">The Name Within</p><p class="nm-kick ox-a">${other?'Another name’s numbers':'The music in your name'}</p>${nmOrn}<p class="nm-intro ox-a">${intro}</p>`,flow);
+ if(other&&!nm)return pg('Discover the numbers in anyone’s name: use their full name at birth.',nmAsk('',`<div class="field"><label for="fn2">Their full name</label><div class="inp"><input type="text" id="fn2" value="${esc(V.oName||'')}" placeholder="Their full name at birth"></div></div>`,nmBtn('data-act="nwgo"','Reveal their numbers','','pri')+nmMine('nw',!!nameNums(S.fullName))));
+ if(!nm)return pg(lead,nmAsk('Add your full name at birth to your birth details, or look up anyone’s name.','',nmBtn('data-act="cpopen"','Complete my Birth Details','','pri')+nmBtn('data-act="nsearch" data-k="nw"','New Search','find'))+nmDim([NM_NW[0],NM_NW[1],NM_NW[2],['/k/a/j/mn-new','Destiny Number','Your life purpose']]));
+ const tbl=`<table class="ltable"><tr>${N.TABLE.map(([v])=>`<th>${v}</th>`).join('')}</tr>${[0,1,2].map(r=>`<tr>${N.TABLE.map(([,ls])=>`<td>${ls[r]||''}</td>`).join('')}</tr>`).join('')}</table>`;
+ const letters=x=>`<div class="letters">${x.letters.map(l=>`<span class="lt${l.vowel?' v':''}"><b>${l.c}</b><i>${l.v}</i></span>`).join('')}</div>`;
+ const rows=x=>{const e=x.expression.r.n,m=L&&e?N.reduce(L.r.n+e):null;
+  return nmAcc(NM_NW[0][0],NM_NW[0][1],NM_NW[0][2],`${numBlock('Expression (Destiny): who you are becoming',x.expression,true)}<p>${N.MEANING[e]?N.MEANING[e][2]:''}</p>`,e||'')
+  +nmAcc(NM_NW[1][0],NM_NW[1][1],NM_NW[1][2],numBlock('Soul Urge: what your heart longs for',x.soul,true),(x.soul&&x.soul.r.n)||'')
+  +nmAcc(NM_NW[2][0],NM_NW[2][1],NM_NW[2][2],numBlock('Personality: how others first meet you',x.personality,true),(x.personality&&x.personality.r.n)||'')
+  +(m?nmAcc(NM_NW[3][0],NM_NW[3][1],NM_NW[3][2],`<p>Your Life Path (${L.r.n}) and Expression (${e}) together: ${L.r.n} + ${e} = ${L.r.n+e}${m.chain.length>1?' → '+m.chain.slice(1).join(' → '):''}. <strong>${N.MEANING[m.n][0]}</strong>: ${N.MEANING[m.n][1]}, the qualities that tend to ripen in the second half of life.</p>`,m.n):'')};
+ const lrow=(x,t)=>nmAcc('i-scroll',t,'Vowels are highlighted',letters(x),'','nm-let');
+ return pg(other?`The numbers in the name <strong>${esc(V.oName)}</strong>.`:lead,
+  `${nm.expression.r.n?`<section class="nm-carry">${nmI('stem-l','nm-stem l')}${nmI('stem-r','nm-stem r')}${nmSh(other?'What this name carries':'What your name carries','st')}${nmSoul(nm.expression.r.n,who)}${nmI('strip-sun','nm-strip')}</section>`:''}
+  <div class="nm-list">${rows(nm)}</div>
+  ${alt?`${nmSh('The name you use now','st')}<div class="nm-list">${rows(alt)}</div><p class="nm-note">Your birth name is read as the blueprint you arrived with; the name you use now as the way you have chosen to express it.</p>`:''}
+  ${nmSh('Your letters','st')}<div class="nm-list">${lrow(nm,'Your letters')}${alt?lrow(alt,'The name you use now'):''}</div>
+  ${nmSh('The Pythagorean letter table','st')}<div class="nm-list"><details class="nm-acc nm-tbl"><summary><div class="nm-tab">${nmI('tablet','nm-tabi')}${tbl}</div><span class="nm-at"><span>How each letter is counted in your numerology reading.</span></span><i class="nm-chev" aria-hidden="true"></i></summary><div class="nm-ab"><p>Accents are ignored (É counts as E), as are hyphens, apostrophes and spaces. Each word of a name is reduced on its own, then the words are added and reduced again, keeping master numbers 11, 22 and 33.</p></div></details></div>
+  <div class="nm-btns">${other?'':nmBtn('data-ss="savenw"','Save to My Readings','','pri')+nmI('m-bow','nm-bow')}${nmBtn('data-act="nsearch" data-k="nw"','New Search')}${other?nmMine('nw',!!nameNums(S.fullName)):''}</div>`);
+}
+// the season outside the reader's window: by the month, turned round for the southern half of the world, which is read
+// from the device's time zone (no location is asked for)
+const NM_SOUTH=/^(Australia\/|Antarctica\/|Pacific\/(Auckland|Chatham|Fiji|Tongatapu|Apia|Rarotonga|Tahiti|Noumea|Norfolk|Easter|Port_Moresby|Guadalcanal|Efate|Pago_Pago|Niue|Gambier|Pitcairn|Marquesas|Wallis|Funafuti|Fakaofo)|America\/(Argentina\/|Buenos_Aires|Cordoba|Mendoza|Catamarca|Jujuy|Rosario|Santiago|Punta_Arenas|Montevideo|Asuncion|La_Paz|Lima|Sao_Paulo|Campo_Grande|Cuiaba|Bahia|Maceio|Recife|Araguaina|Porto_Velho|Rio_Branco)|Africa\/(Johannesburg|Maputo|Harare|Lusaka|Windhoek|Gaborone|Maseru|Mbabane|Blantyre|Lubumbashi|Luanda|Dar_es_Salaam)|Indian\/(Mauritius|Reunion|Antananarivo|Mayotte|Comoro|Kerguelen)|Atlantic\/(Stanley|St_Helena|South_Georgia))/;
+const nmSeason=mo=>{let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ return ['winter','spring','summer','autumn'][Math.floor((mo%12)/3+(NM_SOUTH.test(tz)?2:0))%4]};
+function nmYear(){
+ const other=!!V.ns.cy,who=other?'':firstOf(S.name||S.fullName);
+ const pg=(flow,foot)=>nmPg('year','Personal Year',640,foot?1370:1050,`<p class="ox-t nm-t nm-caps ox-a" role="heading" aria-level="1">Personal Year</p><p class="ci-lead nm-lead ox-a">${other?'The season they are walking through':who?esc(who)+', the season you are walking through':'The season you are walking through'}</p>${nmOrn}`,flow,foot?`<div class="nm-foot ox-a">${foot}</div>`:'',foot?2300:1980);
+ if(!other&&!hasBirthDate())return pg(nmAsk('Your personal cycles are counted from your birth day and month. Add your date of birth to your birth details, or look up anyone’s cycles.','',nmBtn('data-act="cpopen"','Complete my Birth Details','','pri')+nmBtn('data-act="nsearch" data-k="cy"','New Search')));
+ if(other&&!V.cyOther)return pg(nmAsk('Find anyone’s personal cycles from their date of birth.',`<div class="field"><label for="cyd">Their date of birth</label><div class="inp"><input type="date" id="cyd"></div></div>`,nmBtn('data-act="cygo"','See their cycles','','pri')+nmMine('cy',hasBirthDate())));
+ const [y,mo,d]=dkey().split('-').map(Number),b=other?V.cyOther:S.birth.date,py=N.personalYear(b,y),pyn=N.personalYear(b,y+1),pm=N.personalMonth(b,y,mo),pdd=N.personalDay(b,y,mo,d),uy=N.universalYear(y),by=Number(b.slice(0,4));
+ const mname=ymdLong(dkey(),{month:'long',year:'numeric'}),q=soul(py.r.n)[2];
+ return pg(`<section class="nm-yc">${nmI('vig','nm-vig')}<div class="nm-cr"><h2>${other?'Their':'Your'} Personal Year · ${y}</h2><div class="nm-nl"><b class="nm-sun">${py.r.n}</b><p class="nm-it">${cap(N.CYCLE[py.r.n])}.</p></div><p>Birth month ${Number(b.slice(5,7))} + birth day ${Number(b.slice(8,10))} + year ${y}, each reduced: total ${py.total} → ${py.r.n}</p><p>${other?'Their':'Your'} Personal Year runs with the calendar year, 1 January to 31 December ${y}.</p></div>
+  ${nmDiv}<p class="nm-msg">${other?'':who?esc(who)+', ':''}${(YEAR[py.r.n]||YEAR[py.r.n%9||9]).replace(/^This/,other||!who?'This':'this')}</p><p class="nm-q">“${q[0]}”</p><p class="nm-by">${q[1]}</p>${nmI('strip-peaks','nm-strip')}</section>
+  ${nmSh('Personal Month · '+mname)}<div class="nm-ban month" style="background-image:url(${CI}nm-ban-${nmSeason(mo)}.webp)"><b class="nm-num">${pm.r.n}</b><p>${cap(N.CYCLE[pm.r.n].replace('a year','a month'))}.</p></div>
+  ${nmSh('Personal Day · '+ymdLong(dkey(),{weekday:'long',day:'numeric',month:'long'}))}<div class="nm-ban day"><b class="nm-num">${pdd.r.n}</b><p>${cap(N.CYCLE[pdd.r.n].replace('a year','a day'))}.</p></div>
+  ${nmSh('Next Year · '+(y+1))}<div class="nm-ban next"><p>Personal Year <strong>${pyn.r.n}</strong>: ${N.CYCLE[pyn.r.n]}.</p></div>
+  ${nmSh('Universal Year · '+y)}<div class="nm-ban univ"><b class="nm-sun">${uy.n}</b><p>${uy.n}: the shared backdrop for everyone, ${N.CYCLE[uy.n]}.</p></div>
+  ${nmSh('Pinnacles and Challenges','pl')}<p class="nm-note">Four long chapters of life, counted from ${other?'the':'your'} birth date.</p>
+  <div class="nm-pin"><table><tr><th>Ages</th><th>Years</th><th>Pinnacle</th><th>Challenge</th></tr>${N.pinnacles(b).map(p=>`<tr><td>${p.from}${p.to!=null?'–'+p.to:'+'}</td><td>${by+p.from}${p.to!=null?'–'+(by+p.to):' onward'}</td><td>${p.p} · ${N.MEANING[p.p][0]}</td><td>${p.c}</td></tr>`).join('')}</table></div>
+  <p class="nm-note">The first pinnacle ends at age 36 minus your Life Path number; the next two last nine years each; the fourth runs for the rest of life.</p>
+  ${other?`<p class="nm-note nm-for">Cycles for someone born ${ymdLong(b)}</p><div class="nm-btns">${nmMine('cy',hasBirthDate())}</div>`:''}`,nmBtn('data-act="nsearch" data-k="cy"','New Search','','pri'));
+}
+{const NMV={numerology:nmHome,'life-path':nmLife,'name-within':nmName,cycles:nmYear};const vd=views.discover;views.discover=()=>NMV[tab()]?NMV[tab()]():vd()}
+/* ---------- My Relationships as painted pages: the list (with its empty and compare states) and a person ---------- */
+const rlPg=(k,title,T,B,top,flow,over='')=>{const sl=(y,h,inner,px=0)=>`<div class="ox-sl" style="height:calc(var(--u)*${h}${px?' + 1px':''});${px?'margin-top:-1px;':''}background-image:url(${CI}rl-${k}.webp);background-position:0 calc(var(--u)*${-y}${px?' + 1px':''})">${inner}</div>`;
+ return nightSub(`<div class="sub">${hdr(title,{back:false})}<div class="ox ox-kx ox-ci ox-nm">
+ ${sl(0,T,`<p class="kx-word ox-a" aria-hidden="true">KOSMIA</p>${top}`)}
+ <div class="ci-gap nm-gap"><div class="ci-flow nm-flow">${flow}</div></div>
+ ${sl(1980-B,B,'<i class="kx-fb" aria-hidden="true"></i>',1)}
+ <i class="kx-ft" aria-hidden="true"></i><i class="kx-fs" aria-hidden="true"></i>${over}</div></div>`,'dj ss kx ci nm rl rl-'+k+' orx')};
+const rlI=(f,c)=>`<i class="${c}" aria-hidden="true" style="background-image:url(${CI}rl-${f}.webp)"></i>`;
+const rlBtn=(at,l,ic='',k='')=>`<button class="btn ci-btn nm-btn${k?' '+k:''}" ${at}>${ic?rlI('m-'+ic,'nm-bi'):''}<span>${l}</span></button>`;
+const RL_VIG={partner:'sea',interest:'roses',friend:'flowers',family:'home',colleague:'olive'};
+const rlSub=p=>{const s=mcSignOf(p);return [mcCatL(p),s&&sg(s).name].filter(Boolean).join(' · ')};
+const rlG=p=>{const s=mcSignOf(p);return s?sg(s).g:'✦'};
+const rlChev='<i class="nm-chev r" aria-hidden="true"></i>';
+const rlTxt=(t,s)=>`<span class="nm-at"><strong>${t}</strong>${s?`<span>${s}</span>`:''}</span>`;
+function rlList(){
+ const q=(V.mcPq||'').trim().toLowerCase(),all=cnPeople(),l=all.filter(p=>!q||[p.name,mcCatL(p),mcSignOf(p)&&sg(mcSignOf(p)).name].join(' ').toLowerCase().includes(q)),cmp=V.mcCmp||[],on=V.mcCmpOn&&all.length>1;
+ const top=s=>`<p class="ox-t nm-t nm-caps ox-a" role="heading" aria-level="1">My Relationships</p><p class="ci-lead nm-lead ox-a">${s}</p>${nmOrn}`;
+ const priv='<p class="nm-note">People you keep stay private to you. Their birth details are kept only when they are happy for you to keep them.</p>';
+ const hub=rlBtn('data-go="discover" data-t="connections"','Compatibility &amp; Connections');
+ if(!all.length)return rlPg('list','My Relationships',480,900,top('The people who matter in your cosmic journey.'),
+  `${rlI('empty','rl-pic')}<h2 class="rl-h">No relationships yet</h2><p class="nm-msg rl-tx">Add the people who are part of your world — a partner, family member, friend or anyone you wish to explore more deeply through the wisdom of the stars.</p>${nmDiv}<div class="nm-btns">${rlBtn('data-mc="add"','Add Someone','','dk')}${hub}</div>${priv}`);
+ const row=p=>{const sel=cmp.includes(p.id),v=RL_VIG[p.cat]||'stars';
+  return on?`<button class="rl-row rl-p${sel?' sel':''}" role="checkbox" aria-checked="${sel}" data-mc="cmp" data-id="${esc(p.id)}"><b class="rl-ring">${rlG(p)}</b>${rlTxt(esc(p.name),rlSub(p))}${sel?'':rlI('v-'+v,'rl-vig')}${rlChev}</button>`
+  :`<button class="rl-row rl-p" data-mc="person" data-id="${esc(p.id)}"><b class="rl-ring">${rlG(p)}</b>${rlTxt(esc(p.name),rlSub(p))}${rlI('v-'+v,'rl-vig')}${rlChev}</button>`};
+ const rows=`<div class="nm-list rl-list">${l.map(row).join('')||'<p class="nm-msg">No one matches.</p>'}</div>`;
+ if(on)return rlPg('list','My Relationships',480,900,top('Every connection brings another universe into yours.'),
+  `${rlI('swans','rl-swans')}<h2 class="rl-caps">Compare Two People</h2><p class="nm-note rl-cn">Explore the dynamic between two souls.</p>${rows}<p class="nm-note">Choose two people (${cmp.length} of 2).</p>${nmDiv}<div class="nm-btns">${rlBtn(`data-mc="cmpgo" ${cmp.length===2?'':'disabled'}`,'Explore Their Connection','','dk')}${rlBtn('data-mc="cmpoff"','Cancel')}</div>`);
+ return rlPg('list','My Relationships',480,900,top('Every connection brings another universe into yours.'),
+  `<div class="nm-list rl-list"><button class="rl-row rl-add" data-mc="add"><b class="rl-ring">+</b>${rlTxt('Add Someone','Only a name or nickname is needed.')}</button>
+  ${all.length>3?`<div class="field rl-find"><label for="mcpq" class="sr-only">Search your relationships</label>${nmI('m-find','rl-fi')}<input type="search" id="mcpq" placeholder="Search your relationships…" value="${esc(V.mcPq||'')}" autocomplete="off"></div>`:''}</div>
+  ${rows}${nmDiv}<div class="nm-list rl-list">${all.length>1?`<button class="rl-row rl-cmp" data-mc="cmpon">${rlI('m-rings','rl-ci')}<span class="rl-cl">Compare Two People</span>${rlChev}</button>`:''}<button class="rl-row rl-cmp" data-go="discover" data-t="connections">${rlI('i-wheel','rl-ci')}<span class="rl-cl">Compatibility &amp; Connections</span>${rlChev}</button></div>${priv}`);
+}
+function rlPerson(){
+ const p=cnPerson(V.cnPid);
+ if(!p)return rlPg('list','My Relationships',480,900,`<p class="ox-t nm-t nm-caps ox-a" role="heading" aria-level="1">My Relationships</p>${nmOrn}`,`<p class="nm-msg rl-tx">This person is no longer here.</p><div class="nm-btns">${rlBtn('data-go="you" data-t="people"','My Relationships','','dk')}</div>`);
+ const sgn=mcSignOf(p),S1=sgn&&sg(sgn),reads=cnReads().filter(r=>(r.pids||[]).includes(p.id)),mine=myChart(),full=p.date&&!p.unk&&p.time&&p.place,meFull=mine&&mine.known,nm=esc(p.name),cat=mcCatL(p),id=esc(p.id);
+ const ch=t=>`<h2 class="nm-sh st rl-ch"><i aria-hidden="true"></i><span>${t}</span><i aria-hidden="true"></i></h2>`;
+ const dr=(ic,k,v,x='')=>`<div>${ic}<dt>${k}</dt><dd>${v}</dd>${x}</div>`;
+ const door=(ic,t,s,at)=>`<button class="rl-row rl-x" ${at}>${rlI('i-'+ic,'nm-ai')}${rlTxt(t,s)}${rlChev}</button>`;
+ const ed=`data-mc="edit" data-id="${id}"`;
+ const conn=`${nm} is ${cat?`your ${cat.toLowerCase()}`:'in your relationships'}${S1?`, ${/^[AEIOU]/.test(S1.name)?'an':'a'} ${S1.name}, bringing ${SIGN_KEYS[sgn].map(x=>x.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1')} to your connection.`:`. Add their zodiac sign or birth date to see what they bring to your connection.`}`;
+ const del=V.cnDel===p.id?`<div class="rl-ov"><div class="rl-dlg" role="alertdialog" aria-labelledby="rl-dh">${rlI('lily-l','rl-ll')}${rlI('lily-r','rl-lr')}<h2 class="rl-h" id="rl-dh">Remove ${nm}<br>from My Relationships?</h2>${nmDiv}<p>${reads.length?`${reads.length===1?'One saved reading includes':reads.length+' saved readings include'} ${nm}. You can keep ${reads.length===1?'it':'them'} in My Readings, or remove ${reads.length===1?'it':'them'} too.`:`This will remove ${nm} from your account.`}</p><div class="rl-db${reads.length?' col':''}">${reads.length?rlBtn(`data-cn="delp" data-id="${id}" data-all="0"`,'Remove, keep the readings','','dk')+rlBtn(`data-cn="delp" data-id="${id}" data-all="1"`,'Remove them and the readings'):rlBtn(`data-cn="delp" data-id="${id}" data-all="0"`,'Remove','','dk')}${rlBtn('data-cn="delno"','Cancel')}</div></div></div>`:'';
+ return rlPg('person',p.name,870,730,`<p class="nm-kick rl-kick ox-a">My Relationships</p><p class="ox-t ci-t nm-t rl-name ox-a" role="heading" aria-level="1">${nm}</p><p class="ci-lead nm-lead ox-a">${rlSub(p)||'In My Relationships'}</p>${nmOrn}<b class="rl-med ox-a" aria-hidden="true">${rlG(p)}</b>`,
+ `<section class="rl-card">${ch('Personal Details')}<dl class="rl-dl">${dr(rlI('m-person','rl-di'),'Name',nm)}${dr(rlI('m-heart','rl-di'),'Connection',cat||'Not chosen',`<button class="rl-pen" ${ed} aria-label="Edit details">${rlI('m-pencil','rl-di')}</button>`)}${S1?dr(`<b class="rl-di rl-dg" aria-hidden="true">${S1.g}</b>`,'Zodiac Sign',S1.name):''}</dl></section>
+ ${p.date?`<section class="rl-card rl-bd">${ch('Birth Details')}<dl class="rl-dl">${dr(rlI('m-cal','rl-di'),'Date of Birth',ymdLong(p.date,{day:'numeric',month:'long',year:'numeric'}))}${dr(rlI('m-clock','rl-di'),'Time of Birth',p.time&&!p.unk?esc(p.time):'Unknown')}${p.place?dr(rlI('m-pin','rl-di'),'Place of Birth',esc(p.place)):''}</dl>${rlI('birth','rl-bl')}</section>`
+  :`<section class="rl-addb"><h2 class="rl-caps">Add Birth Details</h2><p>Add ${nm}’s birth information, with their permission, to explore a deeper and more personalised connection.</p>${rlBtn(ed,'Add Birth Details','','dk')}</section>`}
+ <section class="rl-card rl-conn">${rlI('vine-l','rl-vl')}${rlI('vine-r','rl-vr')}${ch('Your Connection')}<p class="nm-q">${conn}</p></section>
+ <section class="rl-card rl-exp"><h2 class="rl-caps rl-ae">Available Experiences</h2>
+ <div class="nm-list rl-list">${door('wheel','Zodiac Compatibility',sgn?'Explore the natural harmony between your signs.':`Add ${nm}’s zodiac sign or birth date to open this.`,sgn?`data-mc="pz" data-id="${id}"`:ed)}
+ ${door('birds','Relationship Insights','Understand your unique bond, strengths and challenges.',`data-cn="withp" data-t="insights" data-id="${id}"`)}
+ ${door('moon','Birth Chart Comparison',!p.date?`Add ${nm}’s birth date, with their permission, to open this.`:full&&meFull?'Explore the connection through both birth charts.':'A limited comparison: houses and Rising need both birth times and places.',p.date?`data-cn="withp" data-t="synastry" data-id="${id}"`:ed)}</div></section>
+ ${nmSh('Your Readings','st')}${reads.length?`<div class="nm-list rl-list">${reads.map(r=>`<button class="rl-row rl-rd" data-cn="openr" data-id="${esc(r.id)}">${rlTxt(CN_TYPES[r.type],ymdLong(r.day,{day:'numeric',month:'long',year:'numeric'}))}${rlChev}</button>`).join('')}</div>`:`<div class="rl-none">${rlI('books','rl-bk')}<p>Readings about ${nm} will appear here and in My Readings once you explore a connection.</p></div>`}
+ <div class="nm-btns">${rlBtn(`data-cn="del" data-id="${id}"`,'Remove '+nm,'bin','dk')}${rlBtn(ed,'Edit Details','pencil')}</div>`,del);
+}
+{const vy=views.you;views.you=()=>tab()==='people'?rlList():tab()==='person'?rlPerson():vy()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-cn=del]'))setTimeout(()=>{const d=document.querySelector('.rl-dlg');if(d)d.scrollIntoView({block:'center'})},60)});
+/* ---------- Adding or editing someone, Connections and its three readings, as painted pages of the same family ---------- */
+const rlTop=(t,sub,x='',k='')=>`<p class="ox-t nm-t nm-caps rl-tt${k?' '+k:''} ox-a" role="heading" aria-level="1">${t}</p><p class="ci-lead nm-lead ox-a">${sub}</p>${nmOrn}${x}`;
+const rlIc=ic=>ic[0]==='/'?ic:ic.slice(0,3)==='rl-'?CI+ic:ic;
+const rlChaps=l=>`<div class="nm-list rl-chap">${l.filter(x=>x&&x[2]).map(([ic,t,b,s],i)=>nmAcc(rlIc(ic),t,s||'',b).replace('<details','<details'+(i?'':' open'))).join('')}</div>`;
+const rlVines=rlI('vine-l','rl-vl')+rlI('vine-r','rl-vr');
+const rlQuote=q=>q?`<section class="rl-card rl-conn rl-qt">${rlVines}${nmSh('An Invitation to Reflect','st')}<p class="nm-q">“${esc(q)}”</p></section>`:'';
+const rlHero=(t,k)=>`<div class="rl-hero" id="cnres">${nmDiv}<h2 class="rl-h">${t}</h2>${k?`<p class="nm-note rl-kw">${k}</p>`:''}</div>`;
+const rlActs=saved=>`<div class="nm-btns">${rlBtn(`data-cn="keep" ${saved?'disabled':''}`,saved?'In My Readings':'Save to My Readings','','dk')}${rlBtn('data-cn="journal"','Reflect in My Journal','pencil')}</div>`;
+const rlPills=h=>h.replace(/<button class="btn ghost" ([^>]*)>([^<]*)<\/button>/g,(m,a,l)=>rlBtn(a,l));
+const rlNext=l=>`<div class="nm-list rl-list">${l.map(([ic,t,s,at])=>`<button class="rl-row rl-x" ${at}>${rlI('i-'+ic,'nm-ai')}${rlTxt(t,s)}${rlChev}</button>`).join('')}</div>`;
+const RL_ZI=['i-star','i-tree','/k/a/j/ic-dove','i-moon','/k/a/j/ic-quill','rl-i-birds','i-birds','i-peak','/k/a/j/ic-lotus'];
+const RL_II={essence:'i-star',together:'rl-i-birds',emotional:'i-moon',communication:'/k/a/j/ic-quill',support:'/k/a/j/ic-dove',tension:'i-peak',boundaries:'i-sphere',growth:'i-tree',answer:'i-ball',nurture:'/k/a/j/ic-lotus'};
+const RL_GI={sun:'/k/a/j/ic-sun',moon:'i-moon',mercury:'/k/a/j/ic-quill',venus:'rl-i-birds',mars:'i-peak',jupiter:'i-tree',saturn:'/k/a/j/ic-hourglass',outer:'i-sphere'};
+const rlP=x=>`<p>${esc(x)}</p>`;
+function rlEdit(){
+ const id=V.cnPid,isNew=id==='new'||!cnPerson(id),p=isNew?(V.cnDraft&&!V.cnDraft.id?V.cnDraft:(V.cnDraft={name:'',rel:'',cat:'',sign:'',date:'',time:'',unk:false,place:'',consent:false})):(V.cnDraft&&V.cnDraft.id===id?V.cnDraft:(V.cnDraft=Object.assign({},cnPerson(id)))),P=V.places.cnp||{};
+ const sgn=p.sign||(p.date?sunSign(p.date):''),mine=myChart(),ex=[['Save relationship',!!(p.name||'').trim()],['Zodiac compatibility',!!sgn],['Relationship insights',!!(p.name||'').trim()],['Full birth chart comparison',!!(p.consent&&p.date&&!p.unk&&p.time&&p.place&&mine&&mine.known)]];
+ return rlPg('form',isNew?'Add Someone':'Edit '+p.name,760,730,`<p class="nm-kick rl-kick ox-a">My Relationships</p><p class="ox-t ci-t nm-t rl-name ox-a" role="heading" aria-level="1">${isNew?'Add Someone':'Edit '+esc(p.name)}</p><p class="ci-lead nm-lead ox-a">${isNew?'Only a name or nickname is needed.':'Keep their details as you know them.'}</p>${nmOrn}`,
+ `<section class="rl-card rl-f">${nmSh('Who They Are','st')}
+ <div class="field mc-f1"><label for="cp-name">Name or nickname</label><input type="text" id="cp-name" data-cn="pf" data-k="name" value="${esc(p.name||'')}" autocomplete="off"></div>
+ <div class="field"><label for="mc-cat">Your connection</label><select id="mc-cat"><option value="">Choose, if you like</option>${MC_CAT.map(([k,l])=>`<option value="${k}" ${p.cat===k?'selected':''}>${l}</option>`).join('')}</select></div></section>
+ <section class="rl-card rl-f">${nmSh('Birth Details · Optional','st')}<label class="row cn-cb"><input type="checkbox" class="cb" data-cn="pf" data-k="consent" ${p.consent?'checked':''}> <span>They are happy for me to keep their birth details</span></label>
+ <div class="field"><label for="cp-date">Date of birth</label><input type="date" id="cp-date" data-cn="pf" data-k="date" value="${esc(p.date||'')}"></div>
+ <label class="row cn-cb"><input type="checkbox" class="cb" data-cn="pf" data-k="unk" ${p.unk?'checked':''}> <span>I don’t know their birth time</span></label>${p.unk?'':`<div class="field"><label for="cp-time">Time of birth</label><input type="time" id="cp-time" data-cn="pf" data-k="time" value="${esc(p.time||'')}"></div>`}
+ <div class="field"><label for="cnp-q">Place of birth</label><div class="row nowrap"><input type="text" id="cnp-q" value="${esc(P.q!=null?P.q:p.place||'')}" placeholder="Town or city" autocomplete="off"><button class="btn ghost sm" data-cn="psearch" data-slot="p">Search</button></div>
+ ${P.busy?'<p class="muted small">Searching…</p>':''}${P.results?(P.results.length?`<ul class="places">${P.results.map((r,i)=>`<li><button class="link" data-cn="ppick" data-slot="p" data-i="${i}">${esc([r.name,r.admin1,r.country].filter(Boolean).join(', '))}</button></li>`).join('')}</ul>`:'<p class="muted small">No places found.</p>'):''}${p.place&&!P.results?`<p class="muted small">${esc(p.place)}</p>`:''}</div>
+ <div class="field"><label for="cp-sign">Zodiac sign, if known</label><select id="cp-sign" data-cn="pf" data-k="sign"><option value="">${p.date?sg(sunSign(p.date)).name+' (from the date)':'Not known'}</option>${SIGNS.map(x=>`<option value="${x.id}" ${p.sign===x.id?'selected':''}>${x.name}</option>`).join('')}</select></div></section>
+ <section class="rl-card rl-exp rl-exl"><h2 class="rl-caps rl-ae">Available Experiences</h2>${ex.map(([l,ok],i)=>`<p class="rl-ex${ok?' on':''}">${rlI(['m-person','i-wheel','i-birds','i-moon'][i],'rl-xi')}<span>${l}</span><i class="rl-tick" aria-hidden="true"></i><span class="sr-only">${ok?'available':'not yet available'}</span></p>`).join('')}</section>
+ ${ex[3][1]?'':'<p class="nm-note">A full birth chart comparison needs their date, time and place of birth, and your own complete birth details. Everything else works with what you know.</p>'}
+ <div class="nm-btns">${rlBtn('data-cn="savep"',isNew?'Save Relationship':'Save Changes','','dk')}</div>`);
+}
+function rlHub(){
+ const n=cnPeople().length,door=(i,t,txt,to)=>`<button class="nm-door rl-door d${i}" data-go="discover" data-t="${to}" style="background-image:url(${CI}rl-door${i}.webp)"><span class="nm-dt"><strong>${t}</strong><span>${txt}</span></span></button>`;
+ return rlPg('hub','Connections',720,730,rlTop('Connections','Discover the invisible threads that bring us together.'),
+ door(1,'Zodiac Compatibility','The natural harmony, differences and potential between two signs.','affinity')+door(2,'Relationship Insights','The dynamics, strengths and challenges between two people.','insights')+door(3,'Birth Chart Comparison','A deeper connection through two birth charts.','synastry')
+ +nmDiv+`<div class="nm-list rl-list"><button class="rl-row rl-cmp" data-go="you" data-t="people">${rlI('m-rings','rl-ci')}<span class="rl-cl">My Relationships${n?` · ${n} ${n===1?'person':'people'}`:''}</span>${rlChev}</button></div>`);
+}
+const rlZBody=z=>rlChaps(z.sections.map(([t,x],i)=>[RL_ZI[i]||'i-star',t,rlP(x)]))+rlQuote(z.reflect);
+const rlIBody=r=>rlChaps(CN_INS.map(([k,t])=>[RL_II[k],t,r[k]?rlP(r[k]):'']))+rlQuote(r.reflection);
+const rlMeds=(a,b)=>`<b class="rl-med a ox-a" aria-hidden="true">${a?sg(a).g:'✦'}</b><b class="rl-med b ox-a" aria-hidden="true">${b?sg(b).g:'✦'}</b>`;
+function rlZod(){
+ const L=V.love,a=L.a||S.sign,b=L.b,z=L.done&&a&&b?cnZodiac(a,b):null;
+ return rlPg('zod','Zodiac Compatibility',850,730,rlTop('Zodiac Compatibility','The natural harmony between two signs.',rlMeds(a,b),'sm'),
+ `<section class="rl-card rl-f"><div class="rl-two">${(cnSignSel('za','First sign',a)+cnSignSel('zb','Second sign',b)).replace(/(<option[^>]*>)[^A-Za-z<]+/g,'$1')}</div></section>
+ <div class="nm-btns">${rlBtn(`data-cn="zgo" ${b?'':'disabled'}`,'Explore Their Connection','','dk')}</div>
+ ${z?`${rlHero(`${sg(a).name} &amp; ${sg(b).name}`,esc(z.title))}${rlZBody(z)}${rlActs(L.saved)}
+ ${nmSh('Go Deeper','st')}${rlNext([['birds','Relationship Insights','Add the people and the nature of your bond.','data-cn="tonext" data-t="insights"'],['moon','Birth Chart Comparison','Compare two complete birth charts.','data-cn="tonext" data-t="synastry"']])}
+ <p class="nm-note">Sign compatibility is a symbolic starting point for reflection, not a measure of any relationship.</p>`:''}`);
+}
+const rlWait=(k,t,T,msg)=>rlPg(k,t,T,730,rlTop(t,'','','sm'),`<p class="nm-msg rl-tx rl-wait">${msg}</p>`);
+function rlIns(){
+ const X=cnX(),R=X.res&&X.res.kind==='insight'?X.res:null;
+ if(X.busy)return rlWait('ins','Relationship Insights',780,'Kassandra is reading your connection…');
+ return rlPg('ins','Relationship Insights',780,730,rlTop('Relationship Insights','The dynamics, strengths and challenges between two people.','','sm'),
+ `<section class="rl-card rl-f">${cnPick('a','First person')}</section><section class="rl-card rl-f">${cnPick('b','Second person')}</section>
+ <section class="rl-card rl-f">${cnRelPick()}<div class="field rl-q"><label for="cnq">What would you like to understand? <i>(Optional)</i></label><textarea id="cnq" rows="2" maxlength="300" placeholder="Why do we communicate so differently?">${esc(X.q||'')}</textarea></div></section>
+ <div class="nm-btns">${rlBtn('data-cn="igo"','Explore Their Connection','','dk')}</div>
+ ${R?`${rlHero(`${esc(R.na)} &amp; ${esc(R.nb)}`,`${esc(CN_RELN[R.rel]||'')} · ${esc(sg(R.sa).name)} and ${esc(sg(R.sb).name)}`)}${rlIBody(R.r)}${rlActs(R.saved)}
+ ${cnNewSaveBtns()?`<div class="nm-btns">${rlPills(cnNewSaveBtns())}</div>`:''}
+ ${nmSh('Go Deeper','st')}${rlNext([['moon','Birth Chart Comparison','Continue with these two people and their full birth charts.','data-cn="tonext" data-t="synastry"']])}
+ <p class="nm-note">${R.r.ai?'Read by Kassandra with AI. ':'Read from Kosmia’s book of connections. '}Astrology is offered as a symbolic mirror for reflection; it cannot know another person’s thoughts or feelings.</p>`:''}`);
+}
+function rlChtBody(R){
+ const s=R.syn,r=R.r,line=x=>`${esc(R.na)}’s ${x.a} ${x.g} ${esc(R.nb)}’s ${x.b}`;
+ const asp=x=>{const c=CN_ASP[x.n]||['','',''];return `<details class="rl-asp"><summary><span><strong>${line(x)}</strong><em>${cap(x.n)} · ${PM[x.a]} and ${PM[x.b]}</em></span><i class="nm-chev" aria-hidden="true"></i></summary><div>
+  <p><strong>Its meaning:</strong> ${esc(R.na)}’s ${x.a} (${PM[x.a]}) and ${esc(R.nb)}’s ${x.b} (${PM[x.b]}) ${ASPT[x.n]}.</p><p><strong>A possible strength:</strong> ${c[0]}</p><p><strong>A possible challenge:</strong> ${c[1]}</p><p><strong>To nurture it:</strong> ${c[2]}</p>
+  <p class="small">${x.a} in ${x.sa}, ${x.b} in ${x.sb}; ${x.n} with an orb of ${x.orb}°.</p></div></details>`};
+ const harm=s.aspects.filter(x=>CN_HARM.includes(x.n)),tens=s.aspects.filter(x=>CN_TENS.includes(x.n));
+ const tab=`<div class="rl-tb"><table class="cn-tab cn-pl"><tr><th></th><th>${esc(R.na)}</th><th>${esc(R.nb)}</th></tr>${s.pa.map(p=>`<tr><td>${p.n}</td><td>${esc(p.s)}</td><td>${esc((s.pb.find(q=>q.n===p.n)||{s:'·'}).s)}</td></tr>`).join('')}${!s.pa.some(p=>p.n==='Ascendant')&&s.pb.some(p=>p.n==='Ascendant')?`<tr><td>Ascendant</td><td>·</td><td>${esc(s.pb.find(p=>p.n==='Ascendant').s)}</td></tr>`:''}</table></div>
+ ${s.limited?`<p class="small">${!s.ta&&!s.tb?'Both birth times or places are':(!s.ta?esc(R.na)+'’s':esc(R.nb)+'’s')+' birth time or place is'} missing, so houses and the Ascendant are left out${s.pa.concat(s.pb).some(p=>/ or /.test(p.s))?', and the Moon’s sign is uncertain, so its aspects are left out too':''}.</p>`:''}`;
+ const ch=[['rl-i-wheel','Your Two Birth Charts',tab,'The placements, side by side'],['i-star','The Essence of Your Connection',r.essence?rlP(r.essence):'','']]
+  .concat(CN_GROUPS.map(([pl,k,t,sub])=>{const l=s.aspects.filter(x=>x.grp===pl);return l.length?[RL_GI[k],t,`${r.groups&&r.groups[k]?rlP(r.groups[k]):''}${l.map(asp).join('')}`,sub]:null}))
+  .concat([s.houses.length?['/k/a/j/ic-moons','House Connections',s.houses.map(h=>`<p>${esc(h.who)}’s ${h.p} falls in ${esc(h.in)}’s ${h.h}${['st','nd','rd'][h.h-1]||'th'} house: ${HOUSE[h.h-1]}.</p>`).join(''),'Where each of you lands in the other’s life']:null,
+  ['i-birds','Harmonious Aspects',`<p>${harm.length?harm.map(line).join('; ')+'.':'No flowing aspects within orb; ease may come from elsewhere.'}</p>`,'Where you flow together'],
+  ['i-ball','Challenging Aspects',`<p>${tens.length?tens.map(line).join('; ')+'.':'No challenging aspects within orb.'}</p>`,'Where you learn from each other'],
+  ['/k/a/j/ic-star','The Story of Your Two Skies',r.story?rlP(r.story):'',''],['/k/a/j/ic-lotus','Nurturing Your Connection',r.nurture?rlP(r.nurture):'','']]);
+ return `${rlHero(`${esc(R.na)} &amp; ${esc(R.nb)}`,`${esc(CN_RELN[R.rel]||'')} · ${s.aspects.length} meetings between your skies`)}${rlChaps(ch)}${rlQuote(r.reflection)}
+ ${R.view?'':`${rlActs(R.saved)}${cnNewSaveBtns()?`<div class="nm-btns">${rlPills(cnNewSaveBtns())}</div>`:''}`}
+ <p class="nm-note">${r.ai?'Interpreted by Kassandra with AI from positions calculated by Kosmia. ':'Positions calculated by Kosmia (tropical, geocentric); words from Kosmia’s own book. '}Symbolic, for reflection, never a verdict on a relationship.</p>`;
+}
+function rlCht(){
+ const X=cnX(),R=X.res&&X.res.kind==='chart'?X.res:null;
+ if(X.busy)return rlWait('cht','Birth Chart Comparison',900,'Kosmia is calculating both skies…');
+ const PA=cnWho('a'),PB=cnWho('b'),na=cnNeeds(PA),nb=cnNeeds(PB);
+ const cell=(ok,req)=>ok?'<span class="cn-ok"><i class="rl-tick on" aria-hidden="true"></i><span class="sr-only">Known</span></span>':`<span class="cn-miss">${req?'Needed':'For full chart'}</span>`;
+ const fix=P=>!P||P.isNew?'':P.me?(!P.date||P.unk||!P.place?`<button class="link rl-fix" data-go="discover" data-t="profile">Complete my birth details</button>`:''):(!P.date||P.unk||!P.place)?`<button class="link rl-fix" data-cn="editp" data-id="${esc(P.id)}">Complete ${esc(P.name)}’s birth details</button>`:'';
+ const table=PA&&PB?`<section class="rl-card rl-f">${nmSh('Birth Details','st')}<div class="rl-tb"><table class="cn-tab"><tr><th></th><th>${esc(PA.name||'First')}</th><th>${esc(PB.name||'Second')}</th></tr><tr><td>Birth date</td><td>${cell(na.date,1)}</td><td>${cell(nb.date,1)}</td></tr><tr><td>Birth time</td><td>${cell(na.time)}</td><td>${cell(nb.time)}</td></tr><tr><td>Birthplace</td><td>${cell(na.place)}</td><td>${cell(nb.place)}</td></tr></table></div>${fix(PA)}${fix(PB)}
+ ${na.date&&nb.date&&(!na.time||!nb.time||!na.place||!nb.place)?'<p class="muted small">Without both birth times and places, you can still compare: houses, Ascendants and other time-sensitive details are left out rather than guessed.</p>':''}</section>`:'';
+ return rlPg('cht','Birth Chart Comparison',900,730,rlTop('Birth Chart Comparison','Two skies, read side by side.','','sm'),
+ `<section class="rl-card rl-f">${cnPick('a','First person',true)}</section><section class="rl-card rl-f">${cnPick('b','Second person',true)}</section>${table}<section class="rl-card rl-f">${cnRelPick()}</section>
+ <div class="nm-btns">${rlBtn('data-cn="cgo"','Compare Birth Charts','','dk')}</div>${R?rlChtBody(R):''}`);
+}
+function rlRead(){
+ const d=cnReads().find(x=>x.id===(V.cnId||(V.q||{}).id));
+ if(!d)return rlPg('hub','Your Reading',720,730,rlTop('Your Reading','This reading is no longer here.'),`<p class="nm-msg rl-tx">It may have been removed on another device.</p><div class="nm-btns">${rlBtn('data-go="discover" data-t="connections"','Connections','','dk')}</div>`);
+ const day=ymdLong(d.day,{day:'numeric',month:'long',year:'numeric'}),k=d.type==='zodiac'?'zod':d.type==='insight'?'ins':'cht',T={zod:850,ins:780,cht:900}[k];
+ const body=d.type==='zodiac'?rlHero(`${esc(sg(d.signs[0]).name)} &amp; ${esc(sg(d.signs[1]).name)}`,esc(d.z.title))+rlZBody(d.z)
+  :d.type==='insight'?rlHero(`${esc(d.na)} &amp; ${esc(d.nb)}`,esc(CN_RELN[d.rel]||''))+(d.q?`<p class="nm-q rl-asked">You asked: “${esc(d.q)}”</p>`:'')+rlIBody(d.r):rlChtBody(Object.assign({view:true},d));
+ const del=V.cnDel===d.id?`<div class="rl-ov"><div class="rl-dlg" role="alertdialog" aria-labelledby="rl-dh">${rlI('lily-l','rl-ll')}${rlI('lily-r','rl-lr')}<h2 class="rl-h" id="rl-dh">Delete this reading?</h2>${nmDiv}<p>It will be removed from My Readings.</p><div class="rl-db">${rlBtn(`data-cn="delread" data-id="${esc(d.id)}"`,'Delete','','dk')}${rlBtn('data-cn="delno"','Keep it')}</div></div></div>`:'';
+ return rlPg(k,CN_TYPES[d.type],T,730,rlTop(CN_TYPES[d.type],day,k==='zod'?rlMeds(d.signs[0],d.signs[1]):'','sm'),
+ `${body}<div class="nm-btns">${rlBtn(`data-cn="rjournal" data-id="${esc(d.id)}"`,'Reflect in My Journal','pencil','dk')}${rlBtn(`data-cn="del" data-id="${esc(d.id)}"`,'Delete This Reading','bin')}</div>`,del);
+}
+{const vy=views.you;views.you=()=>tab()==='person-edit'?rlEdit():vy()}
+{const RLV={connections:rlHub,affinity:rlZod,insights:rlIns,synastry:rlCht,'conn-reading':rlRead};const vd=views.discover;views.discover=()=>RLV[tab()]&&(tab()!=='synastry'||(A&&K))?RLV[tab()]():vd()}
 {const vh=views.horoscope;views.horoscope=()=>(!A||!K||tab()==='sign')?vh():skyHome()}
 {const vt=views.tarot;views.tarot=()=>tab()==='home'?oracleHome():vt()}
 SECTIONS.home.label='Ritual';SECTIONS.home.tabs=[['today','Ritual']];

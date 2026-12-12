@@ -228,6 +228,48 @@ its lines, the dividers and the pill are Journal's and My Cosmic Identity's pain
 Differences from the model, by design: larger text; the hint sits below the two still lifes; the shared frame's corners
 and a swipe grip; the card for a chosen planet, the approximate-time note and the no-birth-date state are kept.
 
+### My Numbers (approved 12 December 2026)
+
+Models: `design/reference/my-cosmos-numbers-home-page.png`, `-life-page.png`, `-name-page.png`, `-year-page.png`. Four
+full painted pages in the Identity pattern, paper graded to the Ritual ivory, growing with their content.
+
+| File | What it is |
+|---|---|
+| `nm-home`, `nm-life`, `nm-name`, `nm-year` (.webp, 880x1980; Personal Year 880x2300) and `nm-*-gap` | The four pages and a strip of each page's own paper |
+| `nm-card-lp`, `nm-card-nw` | Numerology's two door cards (Sun disc with landscape; crescent with books), each number live in its disc |
+| `nm-medal` | Life Path medallion with lilies; the number is live |
+| `nm-i-star`, `-peak`, `-tree`, `-birds`, `-ball`, `-sphere`, `-moon`, `-roses`, `-scroll` | Row medallions and pictures |
+| `nm-m-save`, `-find`, `-cal`, `-ring`, `-sun`, `-bow` | Line marks, the number ring, the sun disc and the ribbon bow |
+| `nm-tablet`, `nm-table`, `nm-vig`, `nm-stem-l`, `nm-stem-r`, `nm-strip-sun`, `nm-strip-peaks` | Letter tablet (letters live), pinnacles table, year vignette, flower stems, landscape strips |
+| `nm-ban-winter`, `-spring`, `-summer`, `-autumn` | The month banner, chosen by month and hemisphere (southern time zones shift by two seasons) |
+| `nm-ban-day`, `nm-ban-next`, `nm-ban-univ`, `nm-banf` | The other three banners and the banner frame (from `bc-tabon`, middle cleared) |
+
+Made with `tools/kosmia-art/cosmos-pages/29-prep-numbers.py`, `30-paint-numbers.py`, `31-lift-numbers.py`.
+
+### My Relationships, Connections and the three readings (approved 12 December 2026)
+
+Models: `design/reference/my-cosmos-relationships-list-page.png`, `-empty-`, `-compare-`, `-daniel-`, `-theo-`,
+`-remove-page.png`. The list (with its empty and compare states) shares one page; every person shares another. The form,
+the Connections hub and the three readings were designed in the same family: invisible threads between universes,
+intertwined botanicals, constellations, celestial medallions, antique gold.
+
+| File | What it is |
+|---|---|
+| `rl-list`, `rl-person` (+ `-gap`) | The list page (armillary sphere, book, candle) and the person page (sunset scene with the navy medallion, the sign live in it) |
+| `rl-form`, `rl-hub`, `rl-zod`, `rl-ins`, `rl-cht` (+ `-gap`) | Add/Edit (sphere, books, candle, sealed envelope); Connections (Sun and Moon joined by stars over vines); Zodiac (wheel rising behind hills, two medallions with live signs); Insights (two doves on intertwined blossom); Chart Comparison (two overlapping astrolabe rings) |
+| `rl-door1`, `rl-door2`, `rl-door3` | The hub's three door cards |
+| `rl-v-sea`, `-flowers`, `-home`, `-olive`, `-roses`, `-stars` | Row vignettes by connection (partner, friend, family, colleague, romantic interest, other) |
+| `rl-sel`, `rl-swans`, `rl-empty` | Chosen card in compare (lilies, navy medallion), the swans scene, the empty-state still life |
+| `rl-addb`, `rl-birth`, `rl-vine-l`, `rl-vine-r`, `rl-books` | Add Birth Details card, the birth landscape, the vines, the books with crystals |
+| `rl-dlg`, `rl-lily-l`, `rl-lily-r` | The confirmation sheet and its lilies |
+| `rl-pill`, `rl-box` | The filled gold pill for main actions; the empty tick box (from Journal's `pc-check`) |
+| `rl-m-person`, `-heart`, `-cal`, `-clock`, `-pin`, `-bin`, `-pencil`, `-rings`, `rl-i-wheel`, `-birds`, `-moon` | Line marks and experience medallions |
+
+Fields, selects, chips, rows, panels, lines and chevrons are Journal's, Identity's, My Birth Chart's and My Numbers'
+painted pieces. Readings open as chapters (the first open); Birth Chart Comparison nests its aspects inside each
+planet's chapter. Made with `32-prep-relationships.py`, `33-paint-relationships.py`, `34-lift-relationships.py`,
+`35-paint-connections.py`, `36-lift-connections.py`.
+
 ## Earlier assets still in use
 
 `public/v22/` (the previous parchment screens) still serves the Cosmic Calendar landing and the art used by pop-ups and
