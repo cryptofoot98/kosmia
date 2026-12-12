@@ -377,3 +377,56 @@ html body.tp.tp.tp #app#app#app>.mo-sh.orx .kx-f input::placeholder,& .kx-f inpu
 &.ci .ci-need .ci-btn{margin:0!important}
 &.ci .ci-need .ci-small{text-align:center!important;font-style:italic!important;font-size:calc(var(--u)*27)!important;text-wrap:balance}
 &.ci .ci-flow .ci-btn{font:500 calc(var(--u)*22)/1 'EB Garamond',Georgia,serif!important;letter-spacing:.24em!important;text-transform:uppercase!important;color:#2c1b09!important}
+/* My Birth Chart (/you/chart): the same full painted page as My Cosmic Identity (/k/a/c/bc-page.webp). The wheel is the
+   app's layered wheel, laid on the empty round of paper between the lily with its books and the armillary sphere. Tabs,
+   pager marks and the lilies at the foot of the list are paintings (/k/a/c/bc-*.webp); the list's panel, its lines and
+   the pill are Journal's painted pieces. Five entries show at a time; the paper grows with them. */
+&.bc .bc-t{top:calc(var(--u)*205)}
+&.bc .bc-lead{top:calc(var(--u)*271)}
+&.bc .bc-orn{left:calc(var(--u)*250);top:calc(var(--u)*309);width:calc(var(--u)*380);margin:0!important;--sx:50%}
+&.bc .bc-when{z-index:3;left:calc(var(--u)*70);right:calc(var(--u)*70);top:calc(var(--u)*351);text-align:center;font:400 calc(var(--u)*27)/1.2 'EB Garamond',Georgia,serif!important;color:var(--ox-ink)!important;text-wrap:balance}
+&.bc .bc-wheel{z-index:2;left:calc(50% - var(--u)*333);top:calc(var(--u)*420);width:calc(var(--u)*666);height:calc(var(--u)*666);padding:0!important;display:block!important}
+&.bc .bc-wheel .wheel-c.cw{display:block;width:100%!important;height:100%!important;filter:drop-shadow(0 calc(var(--u)*10) calc(var(--u)*18) rgba(70,44,12,.42))!important}
+&.bc .bc-hint{z-index:3;left:calc(var(--u)*230);right:calc(var(--u)*230);top:calc(var(--u)*1272);text-align:center;font:400 calc(var(--u)*25)/1.2 'EB Garamond',Georgia,serif!important;color:var(--ox-ink)!important;text-wrap:balance}
+&.bc .bc-flow{padding-top:0;margin-bottom:calc(var(--u)*-150)}
+&.bc .bc-div{margin:calc(var(--u)*4) calc(var(--u)*250) calc(var(--u)*24)!important;--sx:50%}
+&.bc .bc-note{margin:0 calc(var(--u)*90) calc(var(--u)*14)!important;text-align:center!important;font-style:italic!important;font-size:calc(var(--u)*25)!important;text-wrap:balance}
+/* a chosen planet */
+&.bc .bc-sel{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;margin:calc(var(--u)*6) calc(var(--u)*64) calc(var(--u)*22);padding:calc(var(--u)*30) calc(var(--u)*40) calc(var(--u)*34);border:0 solid transparent;border-image:url(/k/a/j/pc-panel.webp) 60 fill/calc(var(--u)*34)/0 stretch;text-align:center}
+&.bc .bc-sel h3{margin:0!important;padding:0!important;font:500 calc(var(--u)*42)/1.15 'EB Garamond',Georgia,serif!important;color:#231505!important;text-align:center!important}
+&.bc .bc-sel p{text-align:center!important}&.bc .bc-sel .bc-sh{font-style:italic!important;font-size:calc(var(--u)*26)!important}&.bc .bc-sel .bc-sk{margin-top:calc(var(--u)*6)!important;font-size:calc(var(--u)*30)!important}
+&.bc .bc-sel .ci-btn{margin-top:calc(var(--u)*20)!important}
+/* tabs: three painted buttons */
+&.bc .bc-tabs{display:flex;gap:calc(var(--u)*12);margin:0 calc(var(--u)*78) calc(var(--u)*26)!important}
+&.bc .bc-flow .bc-tab{all:unset;box-sizing:border-box;flex:1 1 0;display:grid;place-items:center;height:calc(var(--u)*72);border:0 solid transparent;border-image:url(/k/a/c/bc-tab.webp) 0 90 fill/0 calc(var(--u)*38)/calc(var(--u)*8) stretch;cursor:pointer;-webkit-tap-highlight-color:transparent;
+ font:500 calc(var(--u)*23)/1 'EB Garamond',Georgia,serif!important;letter-spacing:.14em!important;text-indent:.14em;text-transform:uppercase!important;color:#2c1b09!important}
+&.bc .bc-flow .bc-tab:first-child{flex-grow:1.25}
+&.bc .bc-flow .bc-tab[aria-checked=true]{border-image-source:url(/k/a/c/bc-tabon.webp);border-image-outset:calc(var(--u)*12)}
+/* the list: a painted panel, a painted line between entries */
+&.bc .bc-list{position:relative;box-sizing:border-box;margin:0 calc(var(--u)*46)!important;padding:calc(var(--u)*14) calc(var(--u)*34) calc(var(--u)*18);border:0 solid transparent;border-image:url(/k/a/j/pc-panel.webp) 60 fill/calc(var(--u)*34)/0 stretch}
+&.bc .bc-flow .bc-row{all:unset;box-sizing:border-box;position:relative;display:grid;grid-template-columns:calc(var(--u)*104) 1fr;column-gap:0;width:100%;padding:calc(var(--u)*18) 0 calc(var(--u)*22);background:url(/k/a/j/pc-line.webp) 50% 100%/100% calc(var(--u)*3) no-repeat;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}
+&.bc .bc-row>*{grid-column:2}
+&.bc .bc-flow .bc-row .bc-g{grid-column:1;grid-row:1/span 3;align-self:center;justify-self:center;font:400 calc(var(--u)*58)/1 'EB Garamond','Apple Symbols','Segoe UI Symbol','Noto Sans Symbols2',serif!important;color:#2a1908!important}
+&.bc .bc-flow .bc-row .bc-d{font:italic 400 calc(var(--u)*25)/1.2 'EB Garamond',Georgia,serif!important}
+&.bc .bc-flow .bc-row strong{margin:calc(var(--u)*2) 0;font:600 calc(var(--u)*34)/1.15 'EB Garamond',Georgia,serif!important;color:#231505!important}
+&.bc .bc-flow .bc-row .bc-x{font:italic 400 calc(var(--u)*27)/1.24 'EB Garamond',Georgia,serif!important}
+&.bc .bc-none{padding:calc(var(--u)*40) calc(var(--u)*30);text-align:center!important;font-style:italic!important}
+&.bc .bc-pg{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*44);height:calc(var(--u)*84);margin-top:calc(var(--u)*4)}
+&.bc .bc-flow .bc-ar{all:unset;box-sizing:border-box;width:calc(var(--u)*76);height:calc(var(--u)*76);background:url(/k/a/c/bc-ar-r.webp) 50% 50%/auto calc(var(--u)*30) no-repeat;cursor:pointer;-webkit-tap-highlight-color:transparent}
+&.bc .bc-flow .bc-ar.l{background-image:url(/k/a/c/bc-ar-l.webp)}
+&.bc .bc-flow .bc-ar[disabled]{opacity:.32;cursor:default}
+&.bc .bc-dots{display:flex;align-items:center;gap:calc(var(--u)*16)}
+&.bc .bc-dots i{width:calc(var(--u)*16);height:calc(var(--u)*16);background:url(/k/a/c/bc-dot.webp) 50%/contain no-repeat}
+&.bc .bc-dots i.on{background-image:url(/k/a/c/bc-doton.webp)}
+&.bc .bc-lil{position:absolute;z-index:2;bottom:calc(var(--u)*-34);width:calc(var(--u)*190);height:calc(var(--u)*250);background:50% 100%/contain no-repeat;pointer-events:none}
+&.bc .bc-lil.l{left:calc(var(--u)*-52);background-image:url(/k/a/c/bc-lil-l.webp)}&.bc .bc-lil.r{right:calc(var(--u)*-52);background-image:url(/k/a/c/bc-lil-r.webp)}
+/* explore further */
+&.bc .bc-flow .bc-ef{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*24);margin:calc(var(--u)*44) calc(var(--u)*120) calc(var(--u)*20)!important;padding:0!important;border:0!important;background:none!important;font:600 calc(var(--u)*36)/1.2 'EB Garamond',Georgia,serif!important;color:#2a1908!important;white-space:nowrap}
+&.bc .bc-ef::before,&.bc .bc-ef::after{display:none!important}
+&.bc .bc-ef i{flex:1;height:calc(var(--u)*6);background:url(/k/a/c/ci-line-l.webp) 0 50%/100% 100% no-repeat}&.bc .bc-ef i:last-child{background-image:url(/k/a/c/ci-line-r.webp)}
+&.bc .bc-ask{width:calc(var(--u)*744)!important;height:calc(var(--u)*78)!important;margin:0 auto!important}
+&.bc .bc-how{margin-top:calc(var(--u)*16)!important}
+&.bc .bc-need{z-index:3;left:0;right:0;top:calc(var(--u)*420 + var(--u)*120);padding:0 calc(var(--u)*150)}
+&.bc .bc-gap{background-image:url(/k/a/c/bc-gap.webp)}
+&.bc .bc-gap::before{background-image:url(/k/a/c/bc-page.webp);background-position:0 calc(var(--u)*-1320 + 1px)}
+&.bc .bc-gap::after{background-image:url(/k/a/c/bc-page.webp);background-position:0 calc(var(--u)*-1420)}

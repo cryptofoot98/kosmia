@@ -5434,22 +5434,39 @@ function mcHome(){
  ${ssDoor('⚙','My Preferences','Make Kosmia your own.','data-go="you" data-t="preferences"')}</div>`,'home');
 }
 /* ---------- My Birth Chart and Cosmic Placement ---------- */
+/* My Birth Chart: a full painted page (/k/a/c/bc-page.webp: night sky, scroll, the faint botanical drawings, the lily
+   with its books and the armillary sphere with its crystals, paper, closing landscape) under the shared frame. The wheel
+   stays the layered component it was (painted sky, sign figures and centre scene, with the planets, houses and markers
+   drawn live on top). Tabs, the list's panel, pager marks and flanking lilies are painted pieces under the live words;
+   the list shows five at a time and the paper grows with it. */
+const BC_T=1320,BC_B=420,BC_N=5;
 function mcChart(){
  const c=myChart(),v=V.mcCh||'placements';
- if(!c)return mcPage(`${hdr('My Birth Chart',{sub:'The celestial map of the moment you were born.'})}${mcNeed('Add your birth date to draw your chart. A birth time and place add your Rising sign and houses.')}`);
+ const sl=(y,h,inner,px=0)=>`<div class="ox-sl" style="height:calc(var(--u)*${h}${px?' + 1px':''});${px?'margin-top:-1px;':''}background-image:url(${CI}bc-page.webp);background-position:0 calc(var(--u)*${-y}${px?' + 1px':''})">${inner}</div>`;
+ const page=(top,flow)=>nightSub(`<div class="sub">${hdr('My Birth Chart',{back:false})}<div class="ox ox-kx ox-ci ox-bc">
+ ${sl(0,BC_T,`<p class="kx-word ox-a" aria-hidden="true">KOSMIA</p><p class="ox-t ci-t bc-t ox-a" role="heading" aria-level="1">My Birth Chart</p><p class="ci-lead bc-lead ox-a">Your Celestial Blueprint</p><i class="ci-div bc-orn ox-a" aria-hidden="true"></i>${top}`)}
+ <div class="ci-gap bc-gap"><div class="ci-flow bc-flow">${flow}</div></div>
+ ${sl(1980-BC_B,BC_B,'<i class="kx-fb" aria-hidden="true"></i>',1)}
+ <i class="kx-ft" aria-hidden="true"></i><i class="kx-fs" aria-hidden="true"></i></div></div>`,'dj ss kx ci bc orx');
+ if(!c)return page(`<div class="ci-need bc-need ox-a"><p class="ci-note">Add your birth date to draw your chart. A birth time and place add your Rising sign and houses.</p><button class="btn ci-btn" data-go="settings" data-t="birth">Add birth details</button><p class="ci-small">Only what you know is needed. Kosmia shows what your details allow, and nothing is ever guessed.</p></div>`,'');
  const b=S.birth,sel=c.pl.find(p=>p.n===V.chartSel),asc=c.known&&c.ang?Math.floor(c.ang.asc/30):null;
- let body;
- if(v==='houses')body=asc==null?'<p class="muted center">Houses need your birth time and birthplace.</p>':HOUSE.map((h,i)=>{const s=sIdx(asc+i),inn=c.pl.filter(p=>p.house===i+1).map(p=>p.n);return `<button class="dr-entry" data-mc="pl" data-p="house:${i+1}"><span class="dr-d">${CJ_ORD(i+1)} House · ${s.name}${inn.length?' · '+inn.join(', '):''}</span><strong>${HOUSE_T[i]}</strong><span class="dr-x">The area of ${h}.</span></button>`}).join('');
- else if(v==='aspects')body=c.asp.slice(0,18).map((a,i)=>`<button class="dr-entry" data-mc="pl" data-p="aspect:${i}"><span class="dr-d">${cap(a.n)} · orb ${a.orb.toFixed(1)}°</span><strong>${a.a.n} ${a.g} ${a.b.n}</strong><span class="dr-x">Your ${pmOf(a.a.n)} and ${pmOf(a.b.n)} ${ASPT[a.n]}.</span></button>`).join('')||'<p class="muted center">No major aspects within the orbs used.</p>';
- else body=c.pl.map(p=>{const un=p.n==='Moon'&&c.moonRange;return `<button class="dr-entry" data-mc="pl" data-p="planet:${p.n}"><span class="dr-d">${un?'Sign uncertain without a birth time':degTxt(p.lon)}${p.house?' · '+CJ_ORD(p.house)+' House':''}${p.retro?' · retrograde':''}</span><strong>${p.g} ${p.n} in ${un?'an uncertain sign':sIdx(p.sign).name}</strong><span class="dr-x">How you experience ${pmOf(p.n)}: ${un?'it depends on your birth time':STYLE[sIdx(p.sign).id]}.</span></button>`}).join('')+(asc!=null?`<button class="dr-entry" data-mc="pl" data-p="planet:Ascendant"><span class="dr-d">${degTxt(c.ang.asc)}</span><strong>AC ${sIdx(asc).name} Rising</strong><span class="dr-x">How you meet the world: ${STYLE[sIdx(asc).id]}.</span></button>`:'');
- return mcPage(`${hdr('My Birth Chart',{sub:'Your Celestial Blueprint'})}
- <p class="jx-meta">${ymdLong(b.date,{day:'numeric',month:'long',year:'numeric'})}${b.unk||!b.time?' · birth time unknown':' · '+esc(b.time)+(b.cert==='approx'?' (approximate)':'')}${b.place?' · '+esc(b.place):''}</p>${mcApprox()}
- <div class="wheel-wrap wheel-free mc-wheel">${chartWheel(c)}</div>
- ${sel?mbox(`<h3><span class="glyph">${sel.g}</span> ${sel.n} in ${sel.n==='Moon'&&c.moonRange?'an uncertain sign':sIdx(sel.sign).name}</h3>${sel.house?`<p class="center small">${CJ_ORD(sel.house)} House</p>`:''}<p class="center">${esc(cap(pmOf(sel.n)))}.</p><button class="btn ghost" data-mc="pl" data-p="planet:${sel.n}">Explore this placement</button>`):'<p class="muted center small">Select a planet to explore its placement.</p>'}
- <div class="fchips ss-chips">${[['placements','Placements'],['houses','Houses'],['aspects','Aspects']].map(([k,t])=>`<button class="fchip" role="radio" aria-checked="${v===k}" data-mc="ch" data-v="${k}">${t}</button>`).join('')}</div>
- <div class="dr-book">${body}</div>
- ${ssHead('Explore Further')}<div class="ss-acts"><button class="btn ghost" data-act="kasask" data-q="Explain my birth chart simply: my Sun, Moon and Rising, and the one aspect most worth understanding.">Ask Kassandra about my chart</button></div>
- <details class="how"><summary>How this is worked out</summary><p>Tropical zodiac, geocentric positions from the Astronomy Engine ephemeris, using your birth time in the historical local time of ${esc(b.tz||'your birthplace')}. Houses are whole-sign. Aspect orbs: 8° for conjunctions and oppositions, 6° for squares and trines, 4° for sextiles.</p></details>`,'chart');
+ const row=(k,g,d,t,x)=>`<button class="bc-row" data-mc="pl" data-p="${k}"><span class="bc-g" aria-hidden="true">${g}</span><span class="bc-d">${d}</span><strong>${t}</strong><span class="bc-x">${x}</span></button>`;
+ let rows,none='';
+ if(v==='houses'){rows=asc==null?[]:HOUSE.map((h,i)=>{const s=sIdx(asc+i),inn=c.pl.filter(p=>p.house===i+1).map(p=>p.n);return row('house:'+(i+1),ROMAN(i+1),`${CJ_ORD(i+1)} House · ${s.name}${inn.length?' · '+inn.join(', '):''}`,HOUSE_T[i],`The area of ${h}.`)});none='Houses need your birth time and birthplace.'}
+ else if(v==='aspects'){rows=c.asp.slice(0,18).map((a,i)=>row('aspect:'+i,a.g,`${cap(a.n)} · orb ${a.orb.toFixed(1)}°`,`${a.a.n} ${a.g} ${a.b.n}`,`Your ${pmOf(a.a.n)} and ${pmOf(a.b.n)} ${ASPT[a.n]}.`));none='No major aspects within the orbs used.'}
+ else rows=c.pl.map(p=>{const un=p.n==='Moon'&&c.moonRange;return row('planet:'+p.n,p.g,`${un?'Sign uncertain without a birth time':degTxt(p.lon)}${p.house?' · '+CJ_ORD(p.house)+' House':''}${p.retro?' · retrograde':''}`,`${p.n} in ${un?'an uncertain sign':sIdx(p.sign).name}`,`How you experience ${pmOf(p.n)}: ${un?'it depends on your birth time':STYLE[sIdx(p.sign).id]}.`)}).concat(asc!=null?[row('planet:Ascendant','AC',degTxt(c.ang.asc),`${sIdx(asc).name} Rising`,`How you meet the world: ${STYLE[sIdx(asc).id]}.`)]:[]);
+ const np=Math.max(1,Math.ceil(rows.length/BC_N)),pg=Math.min(np-1,Math.max(0,V.mcPg||0)),nm={placements:'placements',houses:'houses',aspects:'aspects'}[v];
+ const pager=np>1?`<div class="bc-pg" role="group" aria-label="Page ${pg+1} of ${np}"><button class="bc-ar l" data-mc="pg" data-v="${pg-1}" aria-label="Earlier ${nm}" ${pg?'':'disabled'}></button><span class="bc-dots" aria-hidden="true">${Array.from({length:np},(_,i)=>`<i${i===pg?' class="on"':''}></i>`).join('')}</span><button class="bc-ar r" data-mc="pg" data-v="${pg+1}" aria-label="More ${nm}" ${pg<np-1?'':'disabled'}></button></div>`:'';
+ return page(`<p class="bc-when ox-a">${ymdLong(b.date,{day:'numeric',month:'long',year:'numeric'})}${b.unk||!b.time?' · birth time unknown':' · '+esc(b.time)+(b.cert==='approx'?' (approximate)':'')}${b.place?' · '+esc(b.place):''}</p>
+ <div class="wheel-wrap wheel-free mc-wheel bc-wheel ox-a">${chartWheel(c)}</div>
+ ${sel?'':'<p class="bc-hint ox-a">Select a planet to explore its placement.</p>'}`,
+ `${sel?`<div class="bc-sel"><h3><span class="glyph">${sel.g}</span> ${sel.n} in ${sel.n==='Moon'&&c.moonRange?'an uncertain sign':sIdx(sel.sign).name}</h3>${sel.house?`<p class="bc-sh">${CJ_ORD(sel.house)} House</p>`:''}<p class="bc-sk">${esc(cap(pmOf(sel.n)))}.</p><button class="btn ci-btn" data-mc="pl" data-p="planet:${sel.n}">Explore this placement</button></div>`:''}
+ ${mcApprox().replace('class="muted small center"','class="bc-note"')}<i class="ci-div bc-div" aria-hidden="true"></i>
+ <div class="bc-tabs" role="radiogroup" aria-label="What to show">${[['placements','Placements'],['houses','Houses'],['aspects','Aspects']].map(([k,t])=>`<button class="bc-tab" role="radio" aria-checked="${v===k}" data-mc="ch" data-v="${k}">${t}</button>`).join('')}</div>
+ <div class="bc-list"><i class="bc-lil l" aria-hidden="true"></i><i class="bc-lil r" aria-hidden="true"></i>${rows.length?rows.slice(pg*BC_N,pg*BC_N+BC_N).join(''):`<p class="bc-none">${none}</p>`}${pager}</div>
+ <h2 class="bc-ef"><i aria-hidden="true"></i><span>Explore Further</span><i aria-hidden="true"></i></h2>
+ <button class="btn ci-btn bc-ask" data-act="kasask" data-q="Explain my birth chart simply: my Sun, Moon and Rising, and the one aspect most worth understanding.">Ask Kassandra about my chart</button>
+ <details class="how ci-how bc-how"><summary><span>How this is worked out</span></summary><p>Tropical zodiac, geocentric positions from the Astronomy Engine ephemeris, using your birth time in the historical local time of ${esc(b.tz||'your birthplace')}. Houses are whole-sign. Aspect orbs: 8° for conjunctions and oppositions, 6° for squares and trines, 4° for sextiles.</p></details>`);
 }
 function mcPlacementData(c,k){
  const [t,v]=k.split(':');
@@ -5631,7 +5648,8 @@ document.addEventListener('click',e=>{
  if(a==='close'){if(((history.state&&history.state.d)||0)>0)return history.back();return go('home')}
  if(a==='light'){V.mcZ=v;return go('you','zodiac')}
  if(a==='z'){V.mcZ=V.mcZ===v?'':v;return render()}
- if(a==='ch'){V.mcCh=v;return render()}
+ if(a==='ch'){V.mcCh=v;V.mcPg=0;return render()}
+ if(a==='pg'){V.mcPg=+v||0;return render()}
  if(a==='pl'){V.mcP=t.dataset.p;if(/^planet:/.test(V.mcP))V.chartSel=V.mcP.slice(7);return go('you','placement')}
  if(a==='cv'){V.mcCv=v;return render()}
  if(a==='tr'){V.mcT=t.dataset.k;return go('you','transit')}

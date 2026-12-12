@@ -206,6 +206,28 @@ Differences from the model, by design: text is larger than the model's (which wo
 page is longer; the upper-corner lilies, arch and crescent are the shared frame's; a swipe grip sits under KOSMIA; the
 state without a birth date (not in the model) uses the same page with Journal's painted panel and pill.
 
+### My Birth Chart (approved 12 December 2026)
+
+Model: `design/reference/my-cosmos-birth-chart-page.png`. The same full painted page as My Cosmic Identity, paper graded
+to the Ritual ivory, growing with the list.
+
+| File | What it is |
+|---|---|
+| `bc-page.webp` (880x1980) | Night sky, the scroll with its curled ends, faint botanical drawings at both edges, an empty round of paper for the wheel, the lily with two books (left) and the armillary sphere with crystals (right), plain paper, the sunset landscape with lilies |
+| `bc-gap.webp` | A strip of the page's own paper (mirrored rows), repeated as the page grows |
+| `bc-tab`, `bc-tabon` | A tab and the chosen tab (gold double line and soft glow), stretched by nine-slice |
+| `bc-ar-l`, `bc-ar-r`, `bc-dot`, `bc-doton` | The pager's arrows and dots |
+| `bc-lil-l`, `bc-lil-r` | The lilies that flank the foot of the list |
+
+The wheel is the app's layered wheel (`chartWheel` in `public/app.js`): painted sky (`/art/atlas/chart-sky.webp`), the
+twelve painted sign figures (`csg-*`) and the centre landscape (`chart-scene.webp`), with planets, house lines and
+numbers, AC/MC and retrograde marks drawn live for each person; the ring turns with the Rising sign. The list's panel,
+its lines, the dividers and the pill are Journal's and My Cosmic Identity's painted pieces. Made with
+`tools/kosmia-art/cosmos-pages/27-paint-chart.py` and `28-lift-chart.py`.
+
+Differences from the model, by design: larger text; the hint sits below the two still lifes; the shared frame's corners
+and a swipe grip; the card for a chosen planet, the approximate-time note and the no-birth-date state are kept.
+
 ## Earlier assets still in use
 
 `public/v22/` (the previous parchment screens) still serves the Cosmic Calendar landing and the art used by pop-ups and

@@ -147,3 +147,13 @@ each with its triangle, percentage, bar and caption) with "How this is worked ou
 keywords, text, "Explore your Life Path" → `/discover/life-path`). Everything is drawn from the user's own chart.
 Without a birth date the page shows a note and "Add birth details". When the Moon's sign is uncertain, Your Emotional
 World offers "Add it".
+
+### My Birth Chart (`/you/chart`)
+
+A full painted page that rises from My Cosmos and closes by swiping down. Title, subtitle, the birth line (date, time or
+"birth time unknown", place), the layered wheel (tap a planet to show its card with "Explore this placement" →
+`/you/placement`), the hint, three tabs (Placements, Houses, Aspects), the list five entries at a time with arrows and
+dots (changing tab returns to the first page; each row opens `/you/placement`), Explore Further with "Ask Kassandra
+about my chart", and "How this is worked out". Without a birth time, Houses explains that it needs the time and place;
+without a birth date the page offers "Add birth details".
+
