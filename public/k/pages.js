@@ -67,7 +67,7 @@ journal:{title:'Journal',sub:'A personal space for reflection,<br>intention and 
   +S.map(([, ,h,,go,[a,b,c,e]])=>K.hot(a,b,c,e,go,h.replace('&amp;','and'))).join('')+K.hot(262,1122,704,1238,'/tarot/today','Write in My Journal',54)}},
 
 cosmos:{title:'My Cosmos',sub:'Your astrological world<br>and personal insights.',foot:'#8f8a55',
- build:K=>{const S=[[290,580,'Who You Are','Your Sun, Moon<br>and Rising.','/you/identity',[120,372,458,664]],[668,580,'My Birth Chart','Your chart and<br>your cycles now.','/you/chart',[500,372,838,664]],
+ build:K=>{const S=[[290,580,'My Cosmic Identity','Your Sun, Moon<br>and Rising.','/you/identity',[120,372,458,664]],[668,580,'My Birth Chart','Your chart and<br>your cycles now.','/you/chart',[500,372,838,664]],
    [290,822,'My Numbers','Life Path, name<br>and year.','/discover/numerology',[120,686,458,918]],[668,822,'My Relationships','Your people and<br>how you meet.','/you/people',[500,686,838,918]]];
   return S.map(([x,y,h,d])=>K.t(x,y,h,'k-h','font-size:36px')+K.t(x,y+44,d,'k-d','font-size:23.5px')).join('')
   +K.t(512,968,'Settings','k-h','font-size:39px')+K.t(512,1006,'Membership, account, notifications &amp; ritual times.','k-d','font-size:22px')

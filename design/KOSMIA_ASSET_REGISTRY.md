@@ -175,6 +175,37 @@ page; My Readings keeps "Sort and filter" and Today keeps its "Private · kept a
 models do not show; the icons for dreams, synchronicities, Kassandra and numbers are new paintings in the same hand;
 when a list grows long the paper extends but the edge vines do not repeat.
 
+## My Cosmos sub-pages (`public/k/a/c/`)
+
+### My Cosmic Identity (approved 12 December 2026)
+
+Model: `design/reference/my-cosmos-identity-page.png`. A full page like Kassandra's: one painting, 880 pixels wide, under
+the shared frame, crescent and KOSMIA, with the paper graded to the Ritual ivory. Its top and its closing landscape are
+shown with a strip of its own paper between them, which grows with the words. Every picture and piece is a painting on
+transparency laid under the live words; none is drawn in CSS.
+
+| File | What it is |
+|---|---|
+| `ci-page.webp` (880x1980) | Night sky, the cloud arch with its gold line and star, the Sun and Moon faces, the scroll curls, plain paper, the sunrise landscape with its path, cypresses and lilies |
+| `ci-gap.webp` | A strip of the page's own paper (mirrored rows), repeated as the page grows |
+| `ci-sphere`, `ci-crystals`, `ci-peak`, `ci-sea`, `ci-staff` | The section pictures: armillary sphere with lilies, crystals, mountain in clouds, Moon over the sea, caduceus with the Venus sign |
+| `zn-<sign>.webp` (12) | The Sun sign's figure for "Your Nature", all in the hand of the model's lion |
+| `ci-star`, `ci-line-l`, `ci-line-r` | The divider: a star between two fine lines |
+| `ci-panel.webp` | The Elemental Balance panel with its vines, flowers and lavender |
+| `tri-<element>.webp` (4), `bar-track`, `bar-<element>.webp` (4) | The four element triangles, the bar track and the four fills |
+| `ci-card.webp` | The Life Path card: outline and a leaf spray in each upper corner; it fades into the landscape |
+
+Live on top (`public/k/or.css`, My Cosmic Identity section): title and subtitle, every heading and paragraph, the
+element names, percentages, bar lengths and captions (ordered by strength), "How this is worked out", the Life Path
+number, name, keywords and text, and the button (the painted pill `/k/a/j/pc-btn.webp`). Made with
+`tools/kosmia-art/cosmos-pages/`: `24-paint-identity.py` (page, pictures, sign figures, panel, card, small pieces),
+`key12.py` (lengthens the sky, grades the paper with `oracle-pages` grading, lifts each painting to transparency),
+`26-cut-pieces.py` (star, lines, triangles, bars).
+
+Differences from the model, by design: text is larger than the model's (which would be about 10px on a phone), so the
+page is longer; the upper-corner lilies, arch and crescent are the shared frame's; a swipe grip sits under KOSMIA; the
+state without a birth date (not in the model) uses the same page with Journal's painted panel and pill.
+
 ## Earlier assets still in use
 
 `public/v22/` (the previous parchment screens) still serves the Cosmic Calendar landing and the art used by pop-ups and

@@ -5499,21 +5499,34 @@ function mcElements(c){
  const pts=c.pl.filter(p=>!(p.n==='Moon'&&c.moonRange)).map(p=>sIdx(p.sign).el).concat(c.known&&c.ang?[sIdx(Math.floor(c.ang.asc/30)).el]:[]),n=pts.length,cnt={Fire:0,Earth:0,Air:0,Water:0};pts.forEach(e=>cnt[e]++);
  return Object.entries(cnt).map(([e,v])=>[e,Math.round(v/n*100),v]).sort((a,b)=>b[1]-a[1]);
 }
+/* My Cosmic Identity: a full painted page (/k/a/c/ci-page.webp: night sky, cloud arch with the Sun and Moon, paper,
+   closing landscape) under the shared frame. Every section's picture, the sign's figure, the dividers, the element panel
+   and the life-path card are paintings laid under the live words; the paper grows with what there is to say. */
+const CI='/k/a/c/',CI_T=520,CI_B=480;
 function mcIdentity(){
  const c=myChart();
- if(!c)return mcPage(`${hdr('My Cosmic Identity',{sub:'Your nature, strengths and potential for growth.'})}${mcNeed('Add your birth date to see your Cosmic Identity drawn from your own chart.')}`);
+ const sl=(y,h,inner,px=0)=>`<div class="ox-sl" style="height:calc(var(--u)*${h}${px?' + 1px':''});${px?'margin-top:-1px;':''}background-image:url(${CI}ci-page.webp);background-position:0 calc(var(--u)*${-y}${px?' + 1px':''})">${inner}</div>`;
+ const page=flow=>nightSub(`<div class="sub">${hdr('My Cosmic Identity',{back:false})}<div class="ox ox-kx ox-ci">
+ ${sl(0,CI_T,`<p class="kx-word ox-a" aria-hidden="true">KOSMIA</p><p class="ox-t ci-t ox-a" role="heading" aria-level="1">My Cosmic Identity</p><p class="ci-lead ox-a">Your nature, strengths and potential for growth.</p>`)}
+ <div class="ci-gap"><div class="ci-flow">${flow}</div></div>
+ ${sl(1980-CI_B,CI_B,'<i class="kx-fb" aria-hidden="true"></i>',1)}
+ <i class="kx-ft" aria-hidden="true"></i><i class="kx-fs" aria-hidden="true"></i></div></div>`,'dj ss kx ci orx');
+ if(!c)return page(`<div class="ci-need"><p class="ci-note">Add your birth date to see your Cosmic Identity drawn from your own chart.</p><button class="btn ci-btn" data-go="settings" data-t="birth">Add birth details</button><p class="ci-small">Only what you know is needed. Kosmia shows what your details allow, and nothing is ever guessed.</p></div>`);
  const s=mcSign(c,'Sun'),m=mcSign(c,'Moon'),r=mcAsc(c),ve=mcSign(c,'Venus'),me=mcSign(c,'Mercury'),el=mcElements(c),nm=firstName(),lp=N.lifePath(S.birth.date).r.n,M=N.MEANING[lp]||N.MEANING[lp%9||9];
  const por=`${nm?esc(nm)+', y':'Y'}our ${s.name} Sun is associated with ${SIGN_KEYS[s.id].join(', ').toLowerCase()}${m?`, and your ${m.name} Moon with ${SIGN_KEYS[m.id].slice(0,2).join(' and ').toLowerCase()}`:''}${r?`; with ${r.name} rising, you may meet the world ${STYLE[r.id].split(',')[0]}`:''}. ${el[0][0]} is your strongest element, bringing ${EL_TXT[el[0][0]][1]}${el[3][2]===0?`, while ${el[3][0]} is absent from your chart, a quality you may find yourself drawn to in others`:''}. ${m&&m.el!==s.el?`Your Sun and Moon speak different elemental languages, ${s.el.toLowerCase()} and ${m.el.toLowerCase()}: part of you may seek ${EL_TXT[s.el][1].split(',')[0]}, while another needs ${EL_TXT[m.el][1].split(',')[0]}. Both belong to you.`:m?`Your Sun and Moon share the element of ${s.el.toLowerCase()}, so what you want and what you need often move together.`:''}`;
- return mcPage(`${hdr('My Cosmic Identity',{sub:'Your nature, strengths and potential for growth.'})}
- ${ssHead('Your Cosmic Portrait')}<div class="dr-text"><p>${por}</p></div>
- ${ssHead('Your Nature')}<div class="dr-text"><p>${esc(SIGN_BLURB[s.id])}</p></div>
- ${ssHead('Your Strengths')}<div class="dr-text"><p>${esc([...new Set([s,m,r].filter(Boolean).flatMap(x=>SIGN_KEYS[x.id]))].join(' · '))}</p></div>
- ${ssHead('Your Growth Opportunities')}<div class="dr-text"><p>${esc(SIGN_GROW[s.id])}${m&&m.id!==s.id?' '+esc(SIGN_GROW[m.id]):''}</p></div>
- ${ssHead('Your Emotional World')}<div class="dr-text"><p>${m?`With your Moon in ${m.name}, your feelings tend to move ${STYLE[m.id]}. You may feel most at peace when there is room for ${SIGN_KEYS[m.id][0].toLowerCase()}.`:`The Moon changed sign on your birth day, so your emotional world depends on your birth time. <button class="link" data-go="settings" data-t="birth">Add it</button>`}</p></div>
- ${ssHead('Your Way of Connecting')}<div class="dr-text"><p>With Venus in ${ve.name}, you tend to love ${STYLE[ve.id]}. With Mercury in ${me.name}, you tend to think and speak ${STYLE[me.id]}.</p></div>
- ${ssHead('Your Elemental Balance')}<div class="mc-el">${el.map(([e,pc])=>`<div><span><b>${e}</b> ${pc}%</span><i><b class="el-${e.toLowerCase()}" style="width:${pc}%"></b></i><em>${EL_TXT[e][0]}</em></div>`).join('')}</div>
- <details class="how"><summary>How this is worked out</summary><p>Each of the ten planets counts once${c.moonRange?' (the Moon is left out while its sign is uncertain)':''}${c.known?', and so does your Rising sign':''}, by the element of its sign. It is a symbolic distribution of your chart, not a measure of personality or emotional ability.</p></details>
- ${ssHead('Your Life Path')}${mbox(`<p class="dr-d center">Your Life Path Number</p><p class="mc-lp">${lp}</p><h3>${esc(M[0])}</h3><p class="center small">${esc(M[1].split(/,\s*/).map(cap).join(' · '))}</p><p class="center">${esc(M[2]||'')}</p><button class="btn ghost" data-go="discover" data-t="life-path">Explore Your Life Path</button>`,'dr-q')}`,'id');
+ const pic=(f,k='')=>`<i class="ci-pic ${k}" aria-hidden="true" style="background-image:url(${CI}${f}.webp)"></i>`,div='<i class="ci-div" aria-hidden="true"></i>';
+ const sec=(f,h,t,k='')=>`<section class="ci-s ${k}">${pic(f)}<h2 class="ci-h">${h}</h2><p>${t}</p></section>`;
+ return page(`<section class="ci-s ci-por"><h2 class="ci-h ci-hr"><span>Your Cosmic Portrait</span><i class="ci-rule" aria-hidden="true"></i></h2>${pic('ci-sphere')}<p>${por}</p></section>${div}
+ ${sec('zn-'+s.id,'Your Nature',esc(SIGN_BLURB[s.id]),'ci-zn')}${div}
+ ${sec('ci-crystals','Your Strengths',esc([...new Set([s,m,r].filter(Boolean).flatMap(x=>SIGN_KEYS[x.id]))].join(' · ')))}${div}
+ ${sec('ci-peak','Your Growth Opportunities',esc(SIGN_GROW[s.id])+(m&&m.id!==s.id?' '+esc(SIGN_GROW[m.id]):''))}${div}
+ ${sec('ci-sea','Your Emotional World',m?`With your Moon in ${m.name}, your feelings tend to move ${STYLE[m.id]}. You may feel most at peace when there is room for ${SIGN_KEYS[m.id][0].toLowerCase()}.`:`The Moon changed sign on your birth day, so your emotional world depends on your birth time. <button class="link" data-go="settings" data-t="birth">Add it</button>`)}${div}
+ ${sec('ci-staff','Your Way of Connecting',`With Venus in ${ve.name}, you tend to love ${STYLE[ve.id]}. With Mercury in ${me.name}, you tend to think and speak ${STYLE[me.id]}.`)}${div}
+ <h2 class="ci-h ci-hw">Your Elemental Balance</h2>
+ <div class="ci-el">${el.map(([e,pc])=>`<div><i class="ci-tri" aria-hidden="true" style="background-image:url(${CI}tri-${e.toLowerCase()}.webp)"></i><span class="ci-en">${e} &nbsp;${pc}%</span><span class="ci-bar"><b style="width:${pc}%;border-image-source:url(${CI}bar-${e.toLowerCase()}.webp)${pc?'':';display:none'}"></b></span><em>${EL_TXT[e][0]}</em></div>`).join('')}</div>
+ <details class="how ci-how"><summary><span>How this is worked out</span> ›</summary><p>Each of the ten planets counts once${c.moonRange?' (the Moon is left out while its sign is uncertain)':''}${c.known?', and so does your Rising sign':''}, by the element of its sign. It is a symbolic distribution of your chart, not a measure of personality or emotional ability.</p></details>
+ <h2 class="ci-h ci-hr ci-hw"><span>Your Life Path</span><i class="ci-rule" aria-hidden="true"></i></h2>
+ <div class="ci-lp"><p class="ci-n" aria-label="Life Path Number ${lp}">${lp}</p><h3>${esc(M[0])}</h3><p class="ci-kw">${esc(M[1].split(/,\s*/).map(cap).join(' · '))}</p><p class="ci-lt">${esc(M[2]||'')}</p><button class="btn ci-btn" data-go="discover" data-t="life-path">Explore Your Life Path</button></div>`);
 }
 /* ---------- My Relationships, a person, and adding or editing someone ---------- */
 const MC_CAT=[['partner','Partner','romantic'],['interest','Romantic interest','romantic'],['friend','Friend','friendship'],['family','Family','family'],['colleague','Colleague','professional'],['other','Other','other']];

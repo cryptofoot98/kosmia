@@ -132,8 +132,18 @@ is set by where it was opened from and can be changed only when editing.
 ## My Cosmos — The Personal Sanctuary
 Subtitle: "Your astrological world and personal insights."
 
-Who You Are → `/you/identity` · My Birth Chart → `/you/chart` · My Numbers → `/discover/numerology` ·
+My Cosmic Identity → `/you/identity` · My Birth Chart → `/you/chart` · My Numbers → `/discover/numerology` ·
 My Relationships → `/you/people` · Settings ("Membership, account, notifications & ritual times.") → `/you/preferences`.
 
-Personal: when the app knows them, Who You Are shows the user's Sun, Moon and Rising, and My Numbers their Life Path.
+Personal: when the app knows them, My Cosmic Identity shows the user's Sun, Moon and Rising, and My Numbers their Life Path.
 The seated woman is part of the landscape, never inside a tile. This is the only screen with a prominent figure.
+
+### My Cosmic Identity (`/you/identity`)
+
+A full painted page that rises from My Cosmos and closes by swiping down. Top to bottom: title and subtitle in the cloud
+arch; Your Cosmic Portrait; Your Nature (with the figure of the user's Sun sign); Your Strengths; Your Growth
+Opportunities; Your Emotional World; Your Way of Connecting; Your Elemental Balance (four elements ordered by strength,
+each with its triangle, percentage, bar and caption) with "How this is worked out"; Your Life Path (number, name,
+keywords, text, "Explore your Life Path" → `/discover/life-path`). Everything is drawn from the user's own chart.
+Without a birth date the page shows a note and "Add birth details". When the Moon's sign is uncertain, Your Emotional
+World offers "Add it".

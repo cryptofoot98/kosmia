@@ -316,3 +316,64 @@ html body.tp.tp.tp #app#app#app>.mo-sh.orx .kx-f input::placeholder,& .kx-f inpu
 &.jr .jr-nm>*{position:relative;z-index:1}
 &.jr .jr-sb[aria-checked=true]{text-shadow:0 1px 1px rgba(96,62,20,.45)!important}
 &.jr .jr-nm{min-height:calc(var(--u)*380)!important;padding-bottom:calc(var(--u)*214)!important}
+/* My Cosmic Identity (/you/identity): a full page like Kassandra's, one painting (/k/a/c/ci-page.webp: night sky, cloud
+   arch with the Sun and Moon, paper, closing landscape) under the shared frame and wordmark. The paper between the arch
+   and the landscape grows with the words. Every picture, divider, panel, bar and card is a painting (/k/a/c/); the
+   sign's figure, the bars' lengths and all words are live. */
+&.ci>.mo-grip{top:calc(var(--pw,100vw)*147/960)!important}
+&.ci .ci-t{top:calc(var(--u)*212);font-size:calc(var(--u)*56)!important;letter-spacing:0!important}
+&.ci .ci-lead{z-index:3;left:0;right:0;top:calc(var(--u)*278);text-align:center;font:italic 500 calc(var(--u)*26)/1.2 'EB Garamond',Georgia,serif!important;color:var(--ox-ink)!important}
+&.ci .ci-gap{position:relative;z-index:2;flex:1 0 auto;margin-top:-1px;background:url(/k/a/c/ci-gap.webp) 0 0/100% auto repeat-y}
+&.ci .ci-gap::before,&.ci .ci-gap::after{content:'';position:absolute;left:0;right:0;height:calc(var(--u)*140);background:url(/k/a/c/ci-page.webp) 0 calc(var(--u)*-520 + 1px)/100% auto no-repeat;pointer-events:none}
+&.ci .ci-gap::before{top:0;-webkit-mask-image:linear-gradient(#000 20%,transparent);mask-image:linear-gradient(#000 20%,transparent)}
+&.ci .ci-gap::after{bottom:0;background-position:0 calc(var(--u)*-1360);-webkit-mask-image:linear-gradient(transparent,#000 80%);mask-image:linear-gradient(transparent,#000 80%)}
+&.ci .ci-flow{position:relative;z-index:1;display:flex;flex-direction:column;margin-bottom:calc(var(--u)*-146);padding-top:calc(var(--u)*2)}
+&.ci .ci-flow>*{margin:0}
+&.ci .ci-flow :is(p,span,strong,b,em,button,summary,h2,h3){font-family:'EB Garamond',Georgia,serif!important;color:var(--ox-ink)!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;letter-spacing:0!important;text-transform:none!important}
+&.ci .ci-flow p{margin:0!important;font:400 calc(var(--u)*28.5)/1.3 'EB Garamond',Georgia,serif!important;text-align:left!important}
+/* sections: the picture at the left, the heading and its words at the right */
+&.ci .ci-s{position:relative;box-sizing:border-box;min-height:calc(var(--u)*150);padding:0 calc(var(--u)*50) 0 calc(var(--u)*310)}
+&.ci .ci-h{margin:0 0 calc(var(--u)*4) calc(var(--u)*-58)!important;padding:0!important;border:0!important;background:none!important;font:600 calc(var(--u)*35)/1.2 'EB Garamond',Georgia,serif!important;text-align:left!important;color:#2a1908!important;white-space:nowrap}
+&.ci .ci-h::before,&.ci .ci-h::after{display:none!important}
+&.ci .ci-pic{position:absolute;left:calc(var(--u)*22);top:calc(var(--u)*-26);width:calc(var(--u)*250);height:calc(var(--u)*200);background:50% 50%/contain no-repeat;pointer-events:none}
+&.ci .ci-por{min-height:calc(var(--u)*400)}
+&.ci .ci-por .ci-h{margin-left:calc(var(--u)*-146)!important;margin-bottom:calc(var(--u)*14)!important}
+&.ci .ci-por .ci-pic{left:calc(var(--u)*22);top:calc(var(--u)*40);width:calc(var(--u)*272);height:calc(var(--u)*372)}
+&.ci .ci-hr{display:flex!important;align-items:center;gap:calc(var(--u)*18)}
+&.ci .ci-hw{margin:0 calc(var(--u)*50) calc(var(--u)*8) calc(var(--u)*164)!important}
+/* dividers: a painted star between two painted lines */
+&.ci :is(.ci-div,.ci-rule){display:block;height:calc(var(--u)*34);background:url(/k/a/c/ci-star.webp) var(--sx,30%) 50%/calc(var(--u)*34) auto no-repeat,url(/k/a/c/ci-line-l.webp) 0 50%/calc(var(--sx,30%) - var(--u)*22) calc(var(--u)*6) no-repeat,url(/k/a/c/ci-line-r.webp) 100% 50%/calc(100% - var(--sx,30%) - var(--u)*22) calc(var(--u)*6) no-repeat}
+&.ci .ci-div{margin:calc(var(--u)*12) calc(var(--u)*42) calc(var(--u)*10) calc(var(--u)*310)!important}
+&.ci .ci-rule{flex:1;min-width:0;--sx:40%}
+/* elemental balance: the panel and its vines are one painting; triangles, tracks and fills are painted pieces */
+&.ci .ci-el{position:relative;box-sizing:border-box;width:calc(var(--u)*880);height:calc(var(--u)*298);padding:calc(var(--u)*17) 0 0;background:url(/k/a/c/ci-panel.webp) 50% 0/calc(var(--u)*800) 100% no-repeat}
+&.ci .ci-el>div{position:relative;height:calc(var(--u)*67)}
+&.ci .ci-tri{position:absolute;left:calc(var(--u)*152);top:calc(var(--u)*2);width:calc(var(--u)*48);height:calc(var(--u)*44);background:50% 50%/contain no-repeat}
+&.ci .ci-en{position:absolute;left:calc(var(--u)*238);top:calc(var(--u)*6);font:400 calc(var(--u)*29)/1.1 'EB Garamond',Georgia,serif!important;white-space:nowrap}
+&.ci .ci-bar{position:absolute;left:calc(var(--u)*410);top:calc(var(--u)*13);width:calc(var(--u)*330);height:calc(var(--u)*16);background:url(/k/a/c/bar-track.webp) 0 0/100% 100% no-repeat}
+&.ci .ci-bar b{position:absolute;left:0;top:0;box-sizing:border-box;height:100%;min-width:calc(var(--u)*16);border:0 solid transparent;border-image:url(/k/a/c/bar-earth.webp) 0 25 fill/0 calc(var(--u)*8)/0 stretch}
+&.ci .ci-el em{position:absolute;left:calc(var(--u)*410);top:calc(var(--u)*36);font:italic 400 calc(var(--u)*25)/1.1 'EB Garamond',Georgia,serif!important;white-space:nowrap}
+&.ci .ci-how{margin:calc(var(--u)*14) calc(var(--u)*70) calc(var(--u)*22)!important;padding:0!important;border:0!important;background:none!important;text-align:center}
+&.ci .ci-how>summary{display:inline-block;list-style:none;cursor:pointer;padding:calc(var(--u)*8) calc(var(--u)*10);font:italic 400 calc(var(--u)*27)/1.2 'EB Garamond',Georgia,serif!important;-webkit-tap-highlight-color:transparent}
+&.ci .ci-how>summary::-webkit-details-marker{display:none}
+&.ci .ci-how>summary::before,&.ci .ci-how>summary::after{display:none!important}
+&.ci .ci-how>summary span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:calc(var(--u)*6);text-decoration-color:rgba(60,42,18,.8)}
+&.ci .ci-how>p{padding:calc(var(--u)*6) calc(var(--u)*20) 0;text-align:center!important;font-style:italic!important;font-size:calc(var(--u)*26)!important;text-wrap:balance}
+/* life path: the card's outline and leaves are painted; it opens downward into the landscape */
+&.ci .ci-lp{position:relative;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;width:calc(var(--u)*880);min-height:calc(var(--u)*430);padding:calc(var(--u)*40) calc(var(--u)*150) calc(var(--u)*36);text-align:center}
+&.ci .ci-lp::before{content:'';position:absolute;inset:0;background:url(/k/a/c/ci-card.webp) 50% 0/calc(var(--u)*786) auto no-repeat;-webkit-mask-image:linear-gradient(#000 calc(100% - var(--u)*210),transparent calc(100% - var(--u)*20));mask-image:linear-gradient(#000 calc(100% - var(--u)*210),transparent calc(100% - var(--u)*20));pointer-events:none}
+&.ci .ci-lp>*{position:relative}
+&.ci .ci-lp .ci-n{font-size:calc(var(--u)*29)!important;line-height:1!important;text-align:center!important}
+&.ci .ci-lp h3{margin:calc(var(--u)*6) 0 calc(var(--u)*8)!important;padding:0!important;font:italic 500 calc(var(--u)*48)/1.1 'EB Garamond',Georgia,serif!important;text-align:center!important;color:#231505!important}
+&.ci .ci-lp .ci-kw{font-size:calc(var(--u)*28)!important;text-align:center!important}
+&.ci .ci-lp .ci-lt{margin-top:calc(var(--u)*18)!important;text-align:center!important;text-wrap:balance}
+&.ci .ci-btn{box-sizing:border-box;display:grid!important;place-items:center;align-self:center;width:calc(var(--u)*556)!important;height:calc(var(--u)*70)!important;min-height:0!important;margin:calc(var(--u)*26) 0 0!important;padding:0!important;border:0 solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;border-image:url(/k/a/j/pc-btn.webp) 0 80 fill/0 calc(var(--u)*46)/0 stretch!important;
+ font:500 calc(var(--u)*22)/1 'EB Garamond',Georgia,serif!important;letter-spacing:.24em!important;text-indent:.24em;text-transform:uppercase!important;color:#2c1b09!important;-webkit-text-fill-color:#2c1b09!important}
+&.ci .ci-btn::before,&.ci .ci-btn::after{display:none!important}
+&.ci .ci-flow .link{all:unset;cursor:pointer;font:inherit!important;text-decoration:underline!important;text-underline-offset:calc(var(--u)*5)}
+/* without a birth date */
+&.ci .ci-need{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*26);padding:calc(var(--u)*30) calc(var(--u)*84) calc(var(--u)*40)}
+&.ci .ci-need .ci-note{box-sizing:border-box;width:100%;padding:calc(var(--u)*26) calc(var(--u)*40)!important;border:0 solid transparent;border-image:url(/k/a/j/pc-panel.webp) 60 fill/calc(var(--u)*34)/0 stretch;text-align:center!important;font-size:calc(var(--u)*32)!important;text-wrap:balance}
+&.ci .ci-need .ci-btn{margin:0!important}
+&.ci .ci-need .ci-small{text-align:center!important;font-style:italic!important;font-size:calc(var(--u)*27)!important;text-wrap:balance}
+&.ci .ci-flow .ci-btn{font:500 calc(var(--u)*22)/1 'EB Garamond',Georgia,serif!important;letter-spacing:.24em!important;text-transform:uppercase!important;color:#2c1b09!important}
