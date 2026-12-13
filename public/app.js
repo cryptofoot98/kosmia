@@ -4067,7 +4067,7 @@ function drSymbols(I){
 }
 function drReading(d,saved){
  const I=d.interp||{},since=dkey(new Date(Date.now()-29*DAY)),ks=drKeys(d);
- let fam='';if(!d.noPat){const P=drPatterns('30',d.id);for(const k of ks){const l=dreams().filter(x=>!x.noPat&&x.id!==d.id&&(x.day||'')>=since&&drKeys(x).includes(k));if(l.length){fam=`${drName(k)} has appeared in ${l.length+1} of your dreams this month.`;V.drFamK=k;break}}}
+ let fam='';if(!d.noPat){const P=drPatterns('30',d.id);for(const k of ks){const l=dreams().filter(x=>!x.noPat&&x.id!==d.id&&(x.day||'')>=since&&drKeys(x).includes(k));if(l.length){fam=`${drName(k)} ${/s$/.test(drName(k))?'have':'has'} appeared in ${l.length+1} of your dreams this month.`;V.drFamK=k;break}}}
  const kept=saved&&d.note;
  return `<div class="dr-hero"><h2>${esc(I.title||'Your Dream')}</h2><p class="dr-sub">Your dream interpretation${d.day?' · '+ymdLong(d.day,{day:'numeric',month:'long'}):''}</p>${(I.keywords||[]).length?`<p class="dr-kw">${I.keywords.slice(0,3).map(esc).join(' · ')}</p>`:''}</div>
  <details class="acc dr-yours"><summary><span class="lr-t"><strong>Your Dream</strong><span>${d.mood?'You woke feeling '+esc((DR_MOODL[d.mood]||d.mood).toLowerCase()):'As you remembered it'}</span></span><span class="lr-c">${IC.chev}</span></summary><div class="acc-b"><p class="pre">${esc(d.text||'')}</p></div></details>
@@ -6667,6 +6667,140 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-sy]');if(!
 // every way to the user's sign (the sign on Sky, ?open=sign, "Today's Horoscope" links) opens the Horoscope page
 addEventListener('click',e=>{if(!A||!K)return;const t=e.target.closest('[data-skp="sign"],[data-sky="sign"]');if(!t)return;
  e.stopImmediatePropagation();e.preventDefault();V.skp=null;V.spk=false;V.exploreSign=null;go('horoscope','sign')},true);
+/* ===== Oracle sub-pages II as painted pages: Sacred Numbers, Number Reading, Synchronicities, Dream Patterns, Dream
+   Archive and Your Dream. Each is one painting (public/k/a/o/oy-*.webp) under the shared frame, with painted furniture
+   and live words; every field, filter, reading and action of the earlier pages is kept. ===== */
+const oyPg=(k,title,T,B,top,flow,o={})=>{const sl=(y,h,inner,px=0)=>`<div class="ox-sl" style="height:calc(var(--u)*${h}${px?' + 1px':''});${px?'margin-top:-1px;':''}background-image:url(${OA}oy-${k}.webp);background-position:0 calc(var(--u)*${-y}${px?' + 1px':''})">${inner}</div>`;
+ return nightSub(`<div class="sub">${hdr(title,{back:false})}<div class="ox ox-kx ox-ci ox-nm">
+ ${sl(0,T,`<p class="kx-word ox-a" aria-hidden="true">KOSMIA</p>${top}`)}
+ <div class="ci-gap nm-gap"><div class="ci-flow nm-flow">${flow}</div></div>
+ ${sl(1980-B,B,'<i class="kx-fb" aria-hidden="true"></i>'+(o.end||''),1)}${o.tail?`<div class="ox-sl oy-tail" style="height:calc(var(--u)*${o.tail});margin-top:-1px;background-image:url(${OA}oy-${k}.webp)"></div>`:''}
+ <i class="kx-ft" aria-hidden="true"></i><i class="kx-fs" aria-hidden="true"></i>${o.over||''}</div></div>`,'dj ss kx ci nm rl sy oy oy-'+k+' orx')};
+const oyI=(f,c)=>`<i class="${c}" aria-hidden="true" style="background-image:url(${OA}oy-${f}.webp)"></i>`;
+const OYD=new Set('water flying snake house death falling teeth chase owl moon sun fire forest door key baby wedding exam lost bridge mountain mirror stairs money horse spider bird cat dog storm journey garden ocean'.split(' '));
+const oyBusy=(t,l)=>`<div class="sub">${hdr(t)}<div class="reading-anim">${ui('owl','ra-owl')}<p class="quote center">${l}</p></div></div>`;
+const oyRow=d=>`<button class="oy-row" data-ss="open" data-id="${esc(d.id)}">${d.type==='number'?`<span class="oy-rn${d.number.length>3?' sm':''}">${esc(d.number.length>4?d.number.slice(0,4)+'…':d.number)}</span>`:oyI('f-surprised','oy-ri')}<span class="nm-at"><strong>${esc(d.type==='number'?`${d.number} · ${(d.r||{}).title||''}`:(d.r||{}).title||'A Synchronicity')}</strong><span>${relDay(d.day)}</span></span><i class="nm-chev r" aria-hidden="true"></i></button>`;
+/* ----- Sacred Numbers ----- */
+function oyNum(){
+ const F=ssN();if(F.busy)return oyBusy('Sacred Numbers','Kassandra is reading your number…');
+ const recent=ssList().filter(d=>d.type==='number').slice(0,3),sh=(F.num||'').trim().slice(0,5);
+ const top=`${rlTop('Sacred Numbers','What number has been finding its way into your day?')}<span class="oy-disc ox-a${sh.length>2?(sh.length>3?' xs':' sm'):''}" id="oydisc" aria-hidden="true">${esc(sh||'7')}</span>`;
+ const flow=`<div class="oy-form"><label class="oy-lb" for="ssn">The number you noticed</label>
+ <div class="field oy-in"><input type="text" id="ssn" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Enter a number…" value="${esc(F.num)}"></div>
+ <p class="oy-lb">Frequently explored</p><div class="oy-coins">${SS_FREQ.map(n=>`<button data-ss="num" data-v="${n}" aria-pressed="${F.num===n}"${n.length>3?' class="sm"':''}>${n}</button>`).join('')}</div>
+ <i class="oy-dv dn" aria-hidden="true"></i>
+ <label class="oy-lb" for="ssc">What was happening when you noticed it? <em>(Optional)</em></label>
+ <div class="field oy-area qg"><textarea id="ssc" maxlength="400" rows="3" placeholder="A thought, a place, a feeling…">${esc(F.ctx)}</textarea>${oyI('quill-g','oy-q')}</div>
+ <div class="nm-btns">${syBtn('data-ss="numgo"','Reveal Its Meaning','','dk oy-st')}</div>
+ ${recent.length?`${nmSh('Recently explored')}<div class="oy-rows">${recent.map(oyRow).join('')}</div>`:''}</div>`;
+ return oyPg('num','Sacred Numbers',720,580,top,flow)}
+/* ----- Number Reading ----- */
+function oyRead(){
+ const d=ssGet(V.ssId||(V.q||{}).id);if(!d||d.type!=='number')return null;
+ const r=d.r||{},since=dkey(new Date(Date.now()-29*DAY)),seen=ssList().filter(x=>x.type==='number'&&x.number===d.number&&x.day>=since).length,hk='sign:'+d.id,hd=hearted(hk),t=r.title||'',num=d.shown&&d.shown.length<=6?d.shown:d.number;
+ const top=`${rlTop('Number Reading','The meaning behind the number you noticed.')}<span class="oy-mnum ox-a${num.length>3?(num.length>5?' xs':' sm'):''}" aria-label="${esc(d.number)}">${esc(num)}</span>
+ <svg class="oy-rbn ox-a" viewBox="0 0 520 90" role="heading" aria-level="2" aria-label="${esc(t)}"><path id="oyrb" d="M22 72 Q260 46 498 72" fill="none"/><text style="font-size:${Math.min(38,Math.round(1080/Math.max(t.length,12)))}px"><textPath href="#oyrb" startOffset="50%" text-anchor="middle">${esc(t)}</textPath></text></svg>`;
+ const pn=(h,b)=>`<section class="sy-panel oy-pn">${nmSh(h)}${b}</section>`;
+ const flow=`<p class="oy-date">${oyI('i-moon','oy-dm')}<span>${ymdLong(d.day,{day:'numeric',month:'long',year:'numeric'})}</span>${oyI('i-moon','oy-dm r')}</p>
+ ${pn('The Symbolism',`<p>${esc(r.symbolism||'')}</p>`)}${nmDiv}
+ ${pn('What It May Mean for You',`<p>${esc(r.meaning||'')}</p>${d.context?`<p class="oy-when"><b>You noticed it when:</b> ${esc(d.context)}</p>`:''}`)}${nmDiv}
+ ${nmSh('An Invitation to Reflect')}<div class="oy-scroll"><p class="sy-q">“${esc(r.reflection||'')}”</p></div>
+ ${seen>1?`<p class="nm-note">You have explored this number ${ssTimes(seen)} recently. Discover how it connects with other themes in your journey.</p>${syLink('data-go="discover" data-t="patterns"','Explore Your Patterns')}`:''}
+ <p class="nm-note">${r.ai?'Read by Kassandra with AI. ':'Read from Kosmia’s book of signs. '}Kept in My Readings. Signs are offered for reflection, not as predictions.</p>`;
+ const end=`<div class="oy-end nm-foot nm-btns">${ssList().some(x=>x.id===d.id)?syBtn(`data-heart="${esc(hk)}" aria-pressed="${hd}"`,hd?'In My Library':'Keep in My Library',SJ+(hd?'pc-heart':'pc-heart-o'),'cj-heart dk'):''}${syBtn(`data-ss="refl" data-id="${esc(d.id)}"`,'Reflect in My Journal',OA+'oy-i-book')}${syBtn('data-go="discover" data-t="readings"','My Readings',OA+'oy-i-cards')}</div>`;
+ return oyPg('nread','Number Reading',700,840,top,flow,{end})}
+/* ----- Synchronicities ----- */
+function oySync(){
+ const F=ssS(),rec=KS.state!=='idle'&&KS.target==='sync';if(F.busy)return oyBusy('Synchronicities','Kassandra is listening to your moment…');
+ const recent=ssList().filter(d=>d.type==='sync').slice(0,3);
+ const flow=`<div class="oy-form"><label class="oy-lb big" for="sst">What happened?</label>
+ <div class="field oy-area qb tall"><textarea id="sst" maxlength="1200" rows="4" placeholder="A meaningful coincidence, a recurring sign, a song, a phrase, a meeting…">${esc(F.text)}</textarea>${oyI('quill-b','oy-q')}</div>
+ <button class="oy-voice${rec?' on':''}" data-ss="mic"><strong>${rec?(KS.state==='listening'?'Listening… tap to finish':'Hearing you…'):'Tell it by voice'}</strong><span>${C.user?'Speak, and it is written down for you':'Sign in to describe it by voice'}</span></button>
+ <i class="oy-dv ds" aria-hidden="true"></i>
+ <p class="oy-lb big" id="oyfl">How did it make you feel? <em>(Optional)</em></p>
+ <div class="oy-feels" role="radiogroup" aria-labelledby="oyfl">${SS_FEEL.map(([k,l])=>`<button role="radio" aria-checked="${F.feel===k}" data-ss="feel" data-v="${k}">${oyI('f-'+k,'oy-fi')}<span>${l}</span></button>`).join('')}</div>
+ <button class="oy-gom" data-ss="syncgo"><span>Explore Its Meaning</span></button>
+ ${recent.length?`${nmSh('Recent moments')}<div class="oy-rows">${recent.map(oyRow).join('')}</div>`:''}</div>`;
+ return oyPg('sync','Synchronicities',860,580,rlTop('Synchronicities','Not everything is a coincidence.<br>Some moments arrive to be noticed.'),flow)}
+/* ----- Dream Patterns ----- */
+function oyPat(){
+ const R=drRange(),{rec}=drPatterns(R),all=dreams();
+ const rows=rec.map(p=>{const x=dsym(p.k),moods={};p.list.forEach(d=>{if(d.mood)moods[d.mood]=(moods[d.mood]||0)+1});
+  const others={};p.list.forEach(d=>drKeys(d).forEach(k=>{if(k!==p.k&&rec.some(r=>r.k===k))others[k]=(others[k]||0)+1}));
+  const mood=Object.entries(moods).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${(DR_MOODL[k]||k).toLowerCase()} ${drTime(n)}`);
+  const con=Object.entries(others).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>drName(k));
+  return `<details class="oy-pr"${V.drOpenK===p.k?' open':''} data-k="${esc(p.k)}"><summary><span class="oy-ov">${x?artOf(x.art,'oy-art'):oyI('d-star','oy-noart')}</span><span class="nm-at"><strong>${esc(x?x.name:p.name)}</strong><span>${x?x.keys.map(esc).join(' · '):'A symbol of your own'}</span></span><b class="oy-n">${p.n} times</b><i class="nm-chev" aria-hidden="true"></i></summary><div class="oy-pb">
+   <p>${esc(p.name)} has appeared in ${p.n} distinct dreams.${x?' '+esc(x.m):''}</p>
+   ${mood.length?`<p><b>The feeling around it:</b> you woke ${mood.join(', ').replace(/, ([^,]*)$/,' and $1')}. Consider whether it felt peaceful, overwhelming or inviting, and how that relates to your waking life.</p>`:`<p>Consider how it felt each time it appeared, and how that relates to your waking life.</p>`}
+   <p class="nm-k">Where it appeared</p>${p.list.map(d=>`<button class="oy-ent" data-act="dreamopen" data-id="${esc(d.id)}"><em>${ymdLong(d.day,{day:'numeric',month:'long'})}</em>${esc((d.interp||{}).title||'A Dream')}</button>`).join('')}
+   ${con.length?`<p><b>It often appears with:</b> ${con.map(esc).join(', ')}.</p>`:''}
+   <p class="sy-q">“${esc(x?x.q:'What is this symbol asking me to notice?')}”</p></div></details>`}).join('');
+ const top3=rec.slice(0,3),story=top3.length>1?`${top3.map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' and $1')} have returned to you in your dreams. Together, they may offer a meaningful starting point for exploring your feelings about ${[...new Set(top3.map(p=>((dsym(p.k)||{keys:['the unknown']}).keys[0]||'').toLowerCase()))].join(', ').replace(/, ([^,]*)$/,' and $1')}.`:'';
+ const flow=`<div class="oy-stats"><div class="oy-stat moon"><b>${all.length}</b><span>Dreams recorded</span></div><div class="oy-stat star"><b>${rec.length}</b><span>Recurring symbols</span></div></div>
+ ${syTabs(DR_RANGES,R,v=>`data-dr="range" data-v="${v}"`,'Time','sy-t4 oy-tabs')}
+ ${rec.length?`${nmSh('Your Recurring Symbols')}<div class="oy-rows">${rows}</div>${story?`<div class="oy-scroll"><h2>The Thread Connecting Them</h2><p>${esc(story)}</p></div>`:''}`
+ :`<div class="oy-scroll"><h2>Your dream world is beginning to unfold</h2><p>As you record more dreams, familiar symbols may begin to emerge. A symbol becomes a pattern once it appears in two different dreams.</p></div>`}
+ <div class="nm-btns">${syBtn('data-oy="record"','Record a Dream',OA+'oy-i-quill','dk')}</div>
+ <p class="nm-note">Only your saved dreams are read here, and none you have kept out of patterns.</p>`;
+ return oyPg('pat','Dream Patterns',680,520,rlTop('Dream Patterns','Discover the symbols that return<br>to you in your sleep.'),flow)}
+/* ----- Dream Archive ----- */
+function oyArchList(q){
+ q=(q||'').trim().toLowerCase();
+ const hit=d=>{if(!q)return true;const I=d.interp||{};return [I.title,d.text,(I.keywords||[]).join(' '),drKeys(d).map(drName).join(' '),(I.symbols||[]).map(s=>s.name).join(' '),DR_MOODL[d.mood]||'',ymdLong(d.day,{day:'numeric',month:'long',year:'numeric'})].join(' ').toLowerCase().includes(q)};
+ const l=dreams().filter(hit),by={};l.forEach(d=>(by[(d.day||'').slice(0,7)]=by[(d.day||'').slice(0,7)]||[]).push(d));
+ if(!l.length)return `<p class="nm-note oy-none">${q?'No dream holds those words yet.':'Your dreams will be kept here, month by month.'}</p>`;
+ return Object.keys(by).sort().reverse().map((m,i)=>`<p class="oy-month ${i%2?'b':'a'}"><i aria-hidden="true"></i><span>${ymdLong(m+'-01',{month:'long',year:'numeric'})}</span><i aria-hidden="true"></i></p>${by[m].map(d=>{const I=d.interp||{},ks=drKeys(d).slice(0,3),x=(d.text||'');
+  return `<button class="oy-card" data-act="dreamopen" data-id="${esc(d.id)}"><span class="oy-af">${dreamArt(d,'oy-art')}</span><span class="oy-cb"><strong>${esc(I.title||'A Dream Not Yet Read')}<em>${ymdLong(d.day,{day:'numeric',month:'short'})}</em></strong><span class="oy-cx">${esc(x.slice(0,80))}${x.length>80?'…':''}</span><span class="oy-cr">${ks.length?`<span class="oy-ci" role="img" aria-label="${esc(ks.map(drName).join(', '))}">${ks.map(k=>oyI('d-'+(OYD.has(k)?k:'star'),'oy-di')).join('')}</span>`:''}${d.mood?`<span class="oy-tag"><em>Feeling:</em> ${esc(DR_MOODL[d.mood]||d.mood)}</span>`:''}</span></span><i class="nm-chev r" aria-hidden="true"></i></button>`}).join('')}`).join('');
+}
+function oyArch(){
+ const top=`<p class="oy-kick ox-a" aria-hidden="true">Oracle</p>${rlTop('Dream Archive','The worlds you have visited<br>while you slept.')}`;
+ const flow=`<div class="field rl-find sy-find oy-find"><label for="drq" class="sr-only">Search dreams or symbols</label><input type="search" id="drq" placeholder="Search dreams or symbols…" value="${esc(V.drQ||'')}" autocomplete="off"></div>
+ <div class="oy-list" id="drlist">${oyArchList(V.drQ)}</div>
+ <div class="nm-btns">${syBtn('data-oy="record"','Record a Dream',OA+'oy-i-quill','oy-rec')}</div>`;
+ return oyPg('arch','Dream Archive',640,620,top,flow)}
+/* ----- Your Dream: a reading just made, or any dream from the archive ----- */
+function oyDream(d,o={}){
+ const I=d.interp,saved=!o.pending,E=V.drEdit===d.id,day=ymdLong(d.day,{day:'numeric',month:'long',year:'numeric'}),ttl=I?I.title||'Your Dream':'A Dream Not Yet Read';
+ const menu=saved&&V.oyMenu?`<div class="oy-menu ox-a" role="menu"><button role="menuitem" data-dr="edit" data-id="${esc(d.id)}">Add forgotten details</button>${I?`<button role="menuitem" data-dr="reread" data-id="${esc(d.id)}">Read it again</button>`:''}<button role="menuitem" data-dr="pat" data-id="${esc(d.id)}">${d.noPat?'Include in patterns':'Exclude from patterns'}</button><button role="menuitem" data-dr="del" data-id="${esc(d.id)}">Delete this dream</button></div>`:'';
+ const top=`<button class="oy-rb l ox-a" data-oy="back" aria-label="Back">${oyI('i-back','oy-ri')}</button><button class="oy-rb r2 ox-a" data-oxsh="${esc(ttl+'. A dream explored in Kosmia.')}" aria-label="Share">${oyI('i-share','oy-ri')}</button>${saved?`<button class="oy-rb r1 ox-a" data-oy="more" aria-haspopup="true" aria-expanded="${!!V.oyMenu}" aria-label="More"><b aria-hidden="true">•••</b></button>`:''}${rlTop('Your Dream','A dream recorded on '+day)}${menu}`;
+ const head=`<h2 class="oy-dt">${syI(SJ+'pc-star','oy-ds')}<span>${esc(ttl)}</span>${syI(SJ+'pc-star','oy-ds')}</h2>`;
+ let flow;
+ if(E)flow=`${head}<div class="oy-form"><label class="oy-lb" for="dte">Your dream, with what you have remembered since</label><div class="field oy-area tall"><textarea id="dte" maxlength="1000" rows="8">${esc(d.text||'')}</textarea></div></div>
+ <div class="nm-btns">${syBtn(`data-dr="reread" data-id="${esc(d.id)}"`,'Update the Interpretation','','dk')}${syBtn(`data-dr="keepedit" data-id="${esc(d.id)}"`,'Save the Details Only')}</div>`;
+ else if(!I)flow=`${head}<p class="oy-dx">${esc(d.text||'')}</p><div class="nm-btns">${syBtn(`data-dr="reread" data-id="${esc(d.id)}"`,'Explore My Dream','','dk oy-st')}</div>`;
+ else{
+  const ks=drKeys(d),th=ks.slice(0,3).map(drName),S2=(I.symbols||[]).slice(0,4),since=dkey(new Date(Date.now()-29*DAY));
+  let fam='',famK='';if(!d.noPat)for(const k of ks){const l=dreams().filter(x=>!x.noPat&&x.id!==d.id&&(x.day||'')>=since&&drKeys(x).includes(k));if(l.length){fam=`${drName(k)} ${/s$/.test(drName(k))?'have':'has'} appeared in ${l.length+1} of your dreams this month.`;famK=k;break}}
+  const sy=S2.map(s=>{const x=dsym(s.id)||DREAMS.find(y=>drBare(y.name).toLowerCase()===drBare(s.name).toLowerCase()),keys=(s.keys&&s.keys.length?s.keys:x?x.keys.slice(0,2):[]).filter(Boolean),m=s.keys&&s.keys.length?s.meaning:(x?x.m:s.meaning||'');return {s,x,keys,m}});
+  const on=sy.find((y,i)=>V.oySym===d.id+':'+i);
+  const hk='dream:'+d.id,hd=hearted(hk),kept=saved&&d.note;
+  flow=`${head}<p class="oy-dx">${esc(d.text||'')}</p>
+  <div class="oy-bar"><div>${oyI('i-moon','oy-bi')}<span><em>Emotion</em><b>${d.mood?esc(DR_MOODL[d.mood]||d.mood):'Not noted'}</b></span></div><div>${oyI('i-spark','oy-bi')}<span><em>Key themes</em><b>${esc((th.length?th:(I.keywords||[]).slice(0,3)).join(' · ')||'Your own')}</b></span></div></div>
+  ${sy.length?`${nmSh('Symbols Within Your Dream')}<div class="oy-syms n${sy.length}">${sy.map((y,i)=>`<button class="oy-sym" data-oy="sym" data-k="${esc(d.id+':'+i)}" aria-expanded="${V.oySym===d.id+':'+i}"><span class="oy-sf">${y.x?artOf(y.x.art,'oy-art'):oyI('d-star','oy-noart')}<b>${esc(y.s.name)}</b></span><span class="oy-sk">${y.keys.map(esc).join(' · ')}</span></button>`).join('')}</div>${on&&on.m?`<p class="oy-sm2"><b>${esc(on.s.name)}.</b> ${esc(on.m)}</p>`:''}`:''}
+  <section class="sy-panel oy-mean">${syI(CI+'rl-lily-l','oy-lily')}${nmSh('A Deeper Meaning')}${paras(I.beneath||I.meaning)}</section>
+  ${fam?`<p class="nm-note oy-fam">${esc(fam)}</p>${syLink(`data-dr="fam" data-k="${esc(famK)}"`,'Explore this pattern')}`:''}
+  <div class="oy-cloud"><em>An Invitation to Reflect</em><p>“${esc(I.reflection||PROMPTS.d[2])}”</p></div>
+  <div class="sy-two">${saved?syBtn(`data-heart="${esc(hk)}" aria-pressed="${hd}"`,hd?'In My Library':'Keep in My Library',SJ+(hd?'pc-heart':'pc-heart-o'),'cj-heart'):syBtn('data-dr="save"','Save to My Dreams',SJ+'pc-heart-o')}${syBtn(`data-dr="journal" data-id="${esc(d.id)}"`,kept?'Keep Writing':'Reflect in My Journal',OA+'oy-i-book')}</div>`}
+ if(!E){
+  if(saved)flow+=`<div class="oy-links"><button role="switch" aria-checked="${!d.noPat}" data-dr="pat" data-id="${esc(d.id)}">${oyI('i-eye','oy-li')}<span>${d.noPat?'Include in patterns':'Exclude from patterns'}</span></button>${I?`<button data-dr="reread" data-id="${esc(d.id)}">${oyI('i-again','oy-li')}<span>Read again</span></button>`:''}<button data-dr="del" data-id="${esc(d.id)}">${syI(CI+'rl-m-bin','oy-li')}<span>Delete this dream</span></button></div>${syLink(`data-dr="edit" data-id="${esc(d.id)}"`,'Add forgotten details')}`;
+  if(o.home)flow+=`${syLink('data-dr="new"','Record another dream')}<div class="sy-two oy-doors">${syBtn('data-go="discover" data-t="dream-patterns"','Dream Patterns',OA+'oy-i-spark')}${syBtn('data-go="discover" data-t="dream-journal"','Dream Archive',OA+'oy-i-moon')}</div>`;
+  if(I)flow+=`<p class="nm-note">${I.ai?'Read by Kassandra with AI. ':I.ai===false?'Read with Kosmia’s dream dictionary. ':''}Dream meanings are possible emotional associations, offered for reflection rather than prediction.</p>`}
+ const over=V.drDel===d.id?`<div class="rl-ov"><div class="rl-dlg" role="dialog" aria-modal="true" aria-label="Delete this dream?"><h2 class="rl-h">Delete this dream?</h2>${nmDiv}<p>This dream and its interpretation will be deleted. This cannot be undone.</p><div class="nm-btns">${syBtn(`data-dr="delyes" data-id="${esc(d.id)}"`,'Delete',CI+'rl-m-bin','dk')}${syBtn('data-dr="delno"','Keep It')}</div></div></div>`:'';
+ return oyPg('dream','Your Dream',640,360,top,flow,{over})}
+{const home=()=>{if(V.drBusy)return null;const P=drPending(),SV=!P&&V.drShow&&dreams().find(x=>x.id===V.drShow);return P?oyDream(P,{pending:true,home:true}):SV?oyDream(SV,{home:true}):null};
+ const OYV={numbers:oyNum,number:oyRead,sync:oySync,'dream-journal':oyArch,'dream-patterns':oyPat,dream:()=>{const d=dreams().find(x=>x.id===V.dreamId);return d&&!V.drBusy?oyDream(d):null},dreams:home,'new-dream':home};
+ const vd=views.discover;views.discover=()=>{const f=A&&K&&OYV[tab()];if(!f)return vd();const old=/^(dreams|new-dream)$/.test(tab())?vd():null;return f()||old||vd()};
+ const al=drArchiveList;drArchiveList=q=>A&&K?oyArchList(q):al(q)}
+addEventListener('click',e=>{const m=document.querySelector('.oy-menu');if(m&&!e.target.closest('[data-oy="more"]')){V.oyMenu=false;m.remove();const b=document.querySelector('[data-oy="more"]');if(b)b.setAttribute('aria-expanded','false')}},true);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-oy]');if(!t)return;const a=t.dataset.oy;
+ if(a==='back')return goBack();
+ if(a==='more'){V.oyMenu=!V.oyMenu;return render()}
+ if(a==='sym'){V.oySym=V.oySym===t.dataset.k?null:t.dataset.k;return render()}
+ if(a==='record'){if(drPending())drSavePending();V.drShow=null;return go('discover','dreams')}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-dr="del"]')){const d=document.querySelector('.oy .rl-dlg');if(d)d.scrollIntoView({block:'center'})}});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('oy-pr'))V.drOpenK=d.open?d.dataset.k:(V.drOpenK===d.dataset.k?null:V.drOpenK)},true);
+document.addEventListener('input',e=>{if(e.target.id!=='ssn')return;const o=document.getElementById('oydisc');if(!o)return;const v=e.target.value.replace(/[^0-9:]/g,'').slice(0,5);o.textContent=v||'7';o.className='oy-disc ox-a'+(v.length>2?(v.length>3?' xs':' sm'):'')});
+/* ===== end Oracle sub-pages II ===== */
 {const vt=views.tarot;views.tarot=()=>tab()==='home'?oracleHome():vt()}
 SECTIONS.home.label='Ritual';SECTIONS.home.tabs=[['today','Ritual']];
 fit();

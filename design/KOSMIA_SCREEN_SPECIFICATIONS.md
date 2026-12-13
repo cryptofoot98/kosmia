@@ -108,6 +108,32 @@ the menu bar, and closes by swiping down or tapping the grip. Kassandra's page f
 Known limits: the header keeps Oracle's daytime sky (the models show night) because the header is shared. The paper
 is the same ivory as the Ritual and Sky sub-pages (graded 11 December 2026).
 
+### Oracle pages II (Sacred Numbers, Number Reading, Synchronicities, Dream Patterns, Dream Archive, Your Dream)
+
+Full painted pages under the shared frame, crescent and KOSMIA (approved 13 December 2026). The paper grows with the words.
+
+- **Sacred Numbers** (`/discover/numbers`): the disc shows the number as it is typed (7 until then); "The number you
+  noticed", Frequently explored coins, "What was happening when you noticed it? (Optional)", Reveal its meaning,
+  Recently explored.
+- **Number Reading** (`/discover/number`): number in the disc, its title on the ribbon, date, The Symbolism, What It May
+  Mean For You (with "You noticed it when"), An Invitation to Reflect on the scroll; Keep in My Library, Reflect in My
+  Journal, My Readings on the closing landscape.
+- **Synchronicities** (`/discover/sync`): What happened?, Tell it by voice, six feeling pills (optional), Explore its
+  meaning, Recent moments. The reading (`/discover/sync-reading`) keeps the older look (no model).
+- **Dream Patterns** (`/discover/dream-patterns`): dreams recorded and recurring symbols, 7 / 30 / 90 days / All time,
+  recurring symbols as rows that open in place (meaning, feeling, where it appeared with links to each dream, what it
+  appears with, a question), The Thread Connecting Them, Record a dream.
+- **Dream Archive** (`/discover/dream-journal`): "Oracle" line, search, dreams grouped by month as cards (picture, title,
+  date, first lines, symbol icons, feeling) opening Your Dream; Record a dream.
+- **Your Dream** (`/discover/dream`, also the reading of a new dream): back, share and "…" (Add forgotten details, Read it
+  again, Exclude from patterns, Delete this dream) in round gold buttons; title, the dream, Emotion and Key Themes,
+  Symbols Within Your Dream (tap one for its meaning), A Deeper Meaning, the familiar-symbol line with Explore this
+  pattern, An Invitation to Reflect, Keep in My Library, Reflect in My Journal, the three links, and the note. Delete
+  asks first. A new dream shows Save to My Dreams.
+
+Known limits: the Your Dream scene is one painting for every dream; the owls in the Dream Patterns model's top corners
+sit behind the shared frame's lilies; the Dream Archive model's gold "ORACLE" arch is live text under the shared frame.
+
 ## Elements — The Botanical Temple
 Subtitle: "Stones, herbs and the lights within, gathered for your days."
 

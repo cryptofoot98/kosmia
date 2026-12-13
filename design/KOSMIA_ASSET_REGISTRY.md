@@ -135,6 +135,28 @@ Paper colour (11 December 2026): the six Oracle files were graded from the model
 Ritual and Sky sub-pages (centre about 247,227,196, toasting towards the edges), at the owner's request. Only the paper
 changed; scenes, blues, golds and landscapes were left as painted. Kassandra's sunlit sand stays slightly warmer.
 
+### Oracle pages II (`oy-*` in `public/k/a/o/`, approved 13 December 2026)
+
+Models: `design/reference/oracle-{sacred-numbers,number-reading,synchronicities,dream-patterns,dream-archive,your-dream}-page.png`.
+Full painted pages built like My Numbers: each is ONE painting 880 wide (sky extended above for the shared frame,
+crescent and KOSMIA), cut into a top slice, a parchment strip that repeats as the words grow (`oy-*-gap.webp`) and the
+closing landscape. No words are painted; the paper is the Ritual ivory.
+
+| File | What it is |
+|---|---|
+| `oy-num`, `oy-nread`, `oy-sync`, `oy-pat`, `oy-arch`, `oy-dream` (+ `-gap`) | The six pages: woman with the glowing number; the two muses with the disc, ribbon and cartouche; the ruined arch with hourglass, sphere and candle; the floating arches with Moon face and castle; the sleeping owl with books and stair; the house by the sea with the owl and door |
+| `oy-in`, `oy-area`, `oy-coin`, `oy-btnm`, `oy-voice`, `oy-scroll`, `oy-cloud` | Input pill, writing box with quill, navy number coin, gold button, voice row, quote scroll, cloud band |
+| `oy-feel`, `oy-feel-on`, `oy-f-*` | Feeling pill (and its lit state) with six small feeling icons |
+| `oy-stat-moon`, `oy-stat-star`, `oy-div-num`, `oy-div-sync`, `oy-month-a`, `oy-month-b` | Stat medallions, section dividers, month ornaments |
+| `oy-fr-oval`, `oy-fr-arch`, `oy-fr-arch2`, `oy-fr-round`, `oy-rb` | Gold frames for the symbol pictures and the round header buttons |
+| `oy-i-*` | Small line icons (back, share, eye, again, mic, cards, moon, spark, quill, heart, bin, book) |
+| `oy-d-*` | Small line icons for the 33 dream symbols, plus star, spiral and drop |
+
+Live on top: every title, number (the disc and coin show the reader's own number), date, dream text, symbol name,
+meaning and button label. Made with `tools/kosmia-art/oracle-pages/`: `16-paint-pages-ii.py` (pages),
+`17-paint-pieces-ii.py` (pieces), `18-key-pieces-ii.py` (grading, strips, keyed cut-outs), `19-build-oy-css.py`
+(writes the `oy` block of `or.css.src`); helpers `gen14.py`, `grade.py`, `key11.py`, `key12.py`, `key15.py`.
+
 ## Elements sub-pages (`public/k/a/e/`, approved 11 December 2026)
 
 Models: `design/reference/elements-herbal-cup-page.png`, `elements-crystals-page.png`, `elements-sacred-smoke-page.png`,
