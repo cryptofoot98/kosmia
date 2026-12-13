@@ -316,6 +316,48 @@ painted pieces. Readings open as chapters (the first open); Birth Chart Comparis
 planet's chapter. Made with `32-prep-relationships.py`, `33-paint-relationships.py`, `34-lift-relationships.py`,
 `35-paint-connections.py`, `36-lift-connections.py`.
 
+## Crystal pages (`public/k/a/e/cx-*`)
+
+Colour rule (owner, 13 December 2026): the background is the same for every stone (the approved lavender scene,
+never tinted). Only the stone itself and the medallion icons change: the five tile medallions (Meaning, Uses, Zodiac,
+Chakra, Origins) are repainted for each stone in its own colours over the same navy sky and gold rim
+(`cx-b-<chapter>-<stone>`, `26-paint-stone-medallions.py` then `key24.py`), shown on the overview tiles and at the top
+of each chapter. Never recolour by filter (rejected). Zodiac Affinities shows the app's horoscope sign medallions
+(`/art/atlas/sgm-<sign>.webp`) under "Particularly supportive for". All 17 stones have their own five medallions
+(Amethyst keeps the originals).
+Panels (`cx-card.webp`, `27-paint-panel.py`): a raised ivory card with a lit upper rim, a tan edge and a soft shadow
+beneath, as in the model; used as a border-image whose shadow sits outside the box.
+
+Models: `design/reference/elements-crystal-page.png` (the overview) and `elements-crystal-chapters.png` (the six
+chapters), both designed for Amethyst only. Every page type is ONE painting made with amethyst; for the other seventeen
+stones only the stone was repainted in place and is laid over the shared painting as a layer, so all crystals share
+exactly the same composition. Nothing here is used by herbs or chakras.
+
+| File | What it is |
+|---|---|
+| `cx-home` | The overview: sky, arch, the still life (lantern, books, flowers, armillary sphere), the scroll, six tiles with their medallions, sunset lake |
+| `cx-meaning`, `cx-uses`, `cx-zodiac`, `cx-chakra`, `cx-origins`, `cx-care` (+ `-gap`) | The six chapter pages with their scenes (stone on clouds; stone, candle bowl and lavender; stone before the zodiac wheel; the third-eye figure; geodes below mountains; stone in the golden bowl) |
+| `cx-<page>-<stone>` | The stone layer for each other crystal on `home`, `meaning`, `uses`, `zodiac`, `origins`, `care` (placed by `CX_POS` in app.js) |
+| `cx-chakra-crown`, `-throat`, `-heart`, `-solar-plexus`, `-sacral`, `-root` | The Chakra scene for each other chakra (the page itself is the third eye) |
+| `cx-b-meaning`, `-uses`, `-zodiac`, `-chakra`, `-origins`, `-care`, `cx-b-care-<stone>` | The tile medallions as badges for the chapter heads; the Care medallion once for each stone |
+| `cx-card` | The pale ivory panel (stretched by its border) |
+| `cx-i-*` | Gold line marks: spark, stars, leaf, sun, sit, moon, sprout, pin, check, heart, drop, flame |
+| `cx-c-*` | Cleansing vignettes: moon, smoke, selenite, water, sound, earth, sun, wind |
+| `cx-z-<sign>` | Twelve constellation medallions |
+| `cx-k-<chakra>` | Seven chakra emblems |
+
+Made with `tools/kosmia-art/crystal-pages/` (`20-paint-pages.py`, `gen21.py` stones, `22-paint-pieces.py`,
+`23-paint-care-medallions.py`, `key21.py` aligns each repainted stone to its page, `24-grade-and-key.py` grades page
+and stone together to the Ritual ivory, `25-build-cx-css.py`). The gold pill, ivory pills, star lines, chevron, back
+arrow and hearts are the existing shared pieces.
+
+## My Cosmic Cycles (`public/k/a/c/cy-*`)
+
+Model: `design/reference/cosmos-cycles-page.png`. `cy-cyc` (+ `-gap`) is the page; `cy-card` the row panel; `cy-tl` the
+timeline panel; `cy-bar-g` / `-b` / `-v` the bars (antique gold for long chapters, celestial blue for medium);
+`cy-dots`, `cy-dotsv`, `cy-tri` the timeline marks; `cy-m-<planet>` nine planet medallions (Pluto its own). Made with
+`tools/kosmia-art/cycles-page/`.
+
 ## Earlier assets still in use
 
 `public/v22/` (the previous parchment screens) still serves the Cosmic Calendar landing and the art used by pop-ups and

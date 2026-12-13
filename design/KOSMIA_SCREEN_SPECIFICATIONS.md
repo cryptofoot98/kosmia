@@ -238,3 +238,29 @@ Connections: three doors and My Relationships. Each reading page: choose the peo
 as chapters that open, An Invitation to Reflect, Save to My Readings, Reflect in My Journal, Go Deeper. Birth Chart
 Comparison shows which details each person has, and its planet chapters hold aspects that open. A saved reading opens
 on its type's page with Reflect in My Journal and Delete (a painted sheet).
+
+### A crystal (`/elements/item?id=<stone>`) and its chapters (`/elements/chapter?id=<stone>&c=<chapter>`)
+
+Overview: the stone's name and three words, its scene, a line on the scroll, Explore <Name> with six tiles (Meaning,
+Uses & Rituals, Zodiac Affinities, Chakra, Origins, Care & Cleansing), Add to my library (kept under Crystals in My
+Library), Write about it, All crystals. Each chapter: back arrow to the overview, the tile's medallion, "<Name> /
+<Chapter>", its scene, then painted panels. Meaning: a paragraph and At a glance (Keywords, Energy, Supports). Uses &
+Rituals: four ways that open in place, and How to keep it close. Zodiac Affinities: three signs it supports most and
+three more. Chakra: the chakra's scene, emblem, Sanskrit name and how the stone supports it. Origins: how it forms and
+three main sources. Care & Cleansing: three cleansing methods and three care tips. Every chapter ends with a Reflect
+prompt (Write in My Journal) and the crystals note. Herbs and chakras keep their own item page.
+
+One overview template and six chapter templates serve every stone: the chapter sets the scenery, the stone sets the
+featured crystal and the words. The back arrow returns to the stone's overview at the scroll position it was left at.
+Zodiac Affinities marks the reader's own sign (a line, a "Your sign" tag on its tile or a gold pill) only where the
+stone is traditionally linked to it. Each way in Uses & Rituals opens to Begin this ritual →
+`/elements/ritual?id=<stone>&c=uses`: five steps (Prepare, Arrive, the chosen practice, Stay, Keep) with Previous and
+Continue, closing words that can be added to the Journal or completed privately, then View My Words, Return to Uses &
+Rituals, Return to <Name>.
+
+### My Cosmic Cycles (`/you/cycles`)
+
+Now / Ahead / Past (the chosen one in antique gold). Chapters grouped as Milestones, The Longer Chapters and The Medium
+Cycles, each an illustrated row that opens to its dates and Read this chapter; The Short-Term Influences as compact
+entries that open their reading; The Chapters Ahead with bars drawn from the transits' own dates (gold long, blue
+medium); the reflective note; Continue Your Journey (Cosmic Calendar, Today's Sky).
