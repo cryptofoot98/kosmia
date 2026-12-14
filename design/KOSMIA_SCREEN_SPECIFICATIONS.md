@@ -37,6 +37,17 @@ Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune and Pluto each
 available), glyph, name and "Your cosmic sign", opening the sign's reading (`/horoscope?open=sign`). The Cosmic Calendar
 plaque opens `/discover/calendar`.
 
+**Cosmic Calendar** (`/discover/calendar`, model `design/reference/sky-cosmic-calendar.png`): one almanac page, a full
+painted sub-page of Sky; there is no separate landing and no page per kind of event. Header: "Cosmic Calendar" and
+"A guide to celestial movements and seasonal rhythms." in magnolia on the navy sky. Top to bottom: six filters in one
+row (All, Moon, Eclipses, Retrogrades, Seasons, Planets) that filter everything below in place; a Month / Timeline
+switch; in Month, the month with its arrows and month picker, the full-width calendar (a painted marker on each day with
+an event, gold disc on the chosen day, ring on today), the chosen day (its events, or "A quiet sky that day", the Moon's
+phase and sign, on a seasonal banner), then Month Highlights (four, or all); in Timeline, The Next Celestial Event,
+Ongoing, Coming Next by month and Explore the Following Month. Saved Events (up to three, and a link to the Saved Events
+page) close the page in both views. Every event row opens its Cosmic Event reading. `/discover/timeline` opens the same
+page in Timeline; `?open=cal-<kind>` still chooses a filter.
+
 Known limit: the bodies are about 27–35 points apart, under the 44-point target. Each tap area is the whole row
 (body and name, about 140 points wide). Spacing them further would change the approved composition.
 

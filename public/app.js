@@ -243,7 +243,7 @@ const OLD={'/oracle':'/tarot','/oracle/whispers':'/tarot/whisper','/oracle/tarot
  '/chart':'/discover/birth-chart','/birth-chart':'/discover/birth-chart','/name-numerology':'/discover/name-within','/birth-numerology':'/discover/life-path','/calendar':'/discover/calendar','/universe':'/settings','/horoscopes':'/horoscope'};
 const V={sec:'welcome',tab:{},period:'daily',hcat:'overview',exploreSign:null,q:{},love:{a:'',b:'',done:false},res:{a:'',b:'',done:false},syn:{name:'',date:'',time:'',unk:true,place:'',lat:'',lon:'',tz:'',done:false},
  tarot:{spread:'one',q:'',stage:'setup',picks:[],drawn:null,deck:null},chartSel:null,chartTab:'chart',paint:{},painting:false,say:null,auth:'up',busy:false,ob:'welcome',
- places:{},filter:{},search:'',edit:null,cal:{view:'list',month:'',day:''},jcal:{month:'',day:''},evOpen:null,birthDraft:null,jkey:'',jfilter:'all',jsearch:null,sheet:null,
+ places:{},filter:{},search:'',edit:null,cal:{view:'month',month:'',day:''},jcal:{month:'',day:''},evOpen:null,birthDraft:null,jkey:'',jfilter:'all',jsearch:null,sheet:null,
  dream:{text:'',mood:'',symbols:[],busy:false},ns:{},dreamId:'',lib:{tab:'guides',q:''},insTab:'insights'};
 const tab=()=>{const s=SECTIONS[V.sec];return s?(V.tab[V.sec]||s.tabs[0][0]):''};
 const tabLabel=(sec,t)=>{const x=(SECTIONS[sec]||{tabs:[]}).tabs.find(x=>x[0]===t);return x?x[1]:''};
@@ -286,7 +286,7 @@ function viewQuery(){
  if(V.sec==='discover'&&t==='conn-reading')return {id:V.cnId};
  if(V.sec==='discover'&&t==='saved')return {r:V.rk};
  if(V.sec==='discover'&&t==='person')return {p:V.cnPid};
- if(V.sec==='discover'&&t==='calendar')return {view:V.cal.view!=='list'?V.cal.view:'',month:V.cal.month&&V.cal.month!==dkey().slice(0,7)?V.cal.month:''};
+ if(V.sec==='discover'&&t==='calendar')return {view:V.cal.view==='list'?'list':'',month:V.cal.month&&V.cal.month!==dkey().slice(0,7)?V.cal.month:''};
  if(V.sec==='discover'&&t==='library')return {lib:V.lib.tab!=='guides'?V.lib.tab:''};
  return {};
 }
@@ -4791,38 +4791,6 @@ function calBmSet(e,patch){
 }
 const remTxt=r=>{if(!r)return '';const w=[r.before&&'the day before',r.day&&'on the day'].filter(Boolean);return w.length?`Reminder ${w.join(' and ')} at ${r.time||'08:00'}`:''};
 function calMarks(e){const b=calBm(evRef(e)),d=b?b.data:{};return [calSaved(b)?'✓ Saved':'',d.rem?'Reminder set':'',hearted('event:'+evRef(e))?'♥':'',d.ritual?'Ritual completed':''].filter(Boolean).map(x=>`<i>${x}</i>`).join('')}
-const calRow=(e,extra='')=>`<button class="dr-entry cal-ev" data-cal="open" data-ref="${esc(evRef(e))}"><span class="cal-i">${evArt(e,true)}</span><span class="cal-t"><span class="dr-d">${calType(e)} · ${extra||calCount(e)}</span><strong>${esc(calName(e))}</strong><span class="dr-s">${ymdLong(evDay(e),{weekday:'short',day:'numeric',month:'long'})}${e.dateOnly?'':' · '+fmt({hour:'2-digit',minute:'2-digit'},e.date)}</span><span class="cal-th">${esc(calTheme(e))}</span><span class="cal-mk">${calMarks(e)}</span></span></button>`;
-function calendarHome(){
- V.cal.f=V.cal.f||'';const month=V.cal.view==='month',nSaved=S.bookmarks.filter(b=>b.kind==='event').length;
- const head=`${hdr('Cosmic Calendar',{back:tab()==='timeline',sub:'Discover the rhythms of the universe and prepare for what lies ahead.'})}
- <div class="fchips ss-chips cal-view">${[['list','Timeline'],['month','Month']].map(([k,l])=>`<button class="fchip" role="radio" aria-checked="${(V.cal.view==='month'?'month':'list')===k}" data-cal="view" data-v="${k}">${l}</button>`).join('')}</div>
- <div class="fchips ss-chips rd-cats">${CAL_F.map(([k,l])=>`<button class="fchip" role="radio" aria-checked="${(V.cal.f||'')===k}" data-cal="f" data-v="${k}">${l}</button>`).join('')}</div>`;
- const foot=`<button class="dr-link" data-go="discover" data-t="saved-events">Saved Events${nSaved?` · ${nSaved}`:''} ${IC.chev}</button>`;
- return cjPage(head+(month?calMonth():calTimeline())+foot,'cal');
-}
-function calTimeline(){
- const span=V.cal.span||30,start=new Date(dkey()+'T00:00:00'),now=new Date();
- const all=K.events(start,new Date(+start+span*DAY)).filter(e=>evDay(e)>=dkey()&&calOk(e));
- const fut=all.filter(e=>e.dateOnly?evDay(e)>=dkey():e.date>=now),hero=fut.find(e=>calCat(e)!=='quarter')||fut[0];
- const ong=(!V.cal.f||V.cal.f==='retro')?calOngoing():[];
- const rest=all.filter(e=>e!==hero),by={};rest.forEach(e=>{const m=evDay(e).slice(0,7);(by[m]=by[m]||[]).push(e)});
- return `${hero?`<section class="cal-hero">${ssHead('The Next Celestial Event')}<button class="cal-hb" data-cal="open" data-ref="${esc(evRef(hero))}"><span class="cal-hi">${evArt(hero,true)}</span><span class="cal-cd">${calCount(hero)}</span><strong>${esc(calName(hero))}</strong><span class="cal-hd">${ymdLong(evDay(hero),{weekday:'long',day:'numeric',month:'long'})}${hero.dateOnly?'':' · '+fmt({hour:'2-digit',minute:'2-digit'},hero.date)}</span><span class="cal-th">${esc(calTheme(hero))}</span><span class="cal-mk">${calMarks(hero)}</span><span class="dr-link">Explore the event and its ritual ${IC.chev}</span></button></section>`:`<p class="muted center">No ${V.cal.f?CAL_F.find(x=>x[0]===V.cal.f)[1].toLowerCase():'events'} in the next ${span} days.</p>`}
- ${ong.length?`${ssHead('Ongoing')}<div class="dr-book">${ong.map(o=>calRow(o.e,`Ongoing${o.end?' until '+ymdLong(evDay(o.end),{day:'numeric',month:'long'}):''}`)).join('')}</div>`:''}
- ${rest.length?`${ssHead('Coming Next')}<div class="dr-book">${Object.keys(by).sort().map(m=>`<p class="dr-month">${ymdLong(m+'-01',{month:'long',year:'numeric'})}</p>${by[m].map(e=>calRow(e)).join('')}`).join('')}</div>`:''}
- ${span<360?`<button class="btn ghost" data-cal="more">Explore the following month</button>`:''}`;
-}
-function calMonth(){
- const today=dkey(),cur=today.slice(0,7),mk=V.cal.month||cur,[y,mo]=mk.split('-').map(Number),first=Date.UTC(y,mo-1,1);
- const prev=new Date(Date.UTC(y,mo-2,1)).toISOString().slice(0,7),next=new Date(Date.UTC(y,mo,1)).toISOString().slice(0,7);
- const evs=K.events(new Date(first-14*36e5),new Date(Date.UTC(y,mo,1)+14*36e5)).filter(e=>evDay(e).slice(0,7)===mk&&calOk(e)),byDay={};
- evs.forEach(e=>(byDay[evDay(e)]=byDay[evDay(e)]||[]).push(e));
- const days=new Date(Date.UTC(y,mo,0)).getUTCDate(),lead=(new Date(first).getUTCDay()+6)%7;
- const sel=V.cal.day&&V.cal.day.slice(0,7)===mk?V.cal.day:mk===cur?today:'';
- return `<div class="mnav cal-mnav"><button class="ibtn" data-cal="month" data-v="${prev}" aria-label="Previous month">${IC.back}</button><h2>${ymdLong(mk+'-01',{month:'long',year:'numeric'})}</h2><button class="ibtn flip" data-cal="month" data-v="${next}" aria-label="Next month">${IC.back}</button></div>
- ${mk!==cur?`<button class="dr-link cal-today" data-cal="month" data-v="${cur}">Return to today</button>`:''}
- <div class="jcal cal-grid" role="grid">${['M','T','W','T','F','S','S'].map(d=>`<div class="jc-d" role="columnheader">${d}</div>`).join('')}${Array.from({length:lead},()=>'<div></div>').join('')}${Array.from({length:days},(_,i)=>{const k=`${mk}-${String(i+1).padStart(2,'0')}`,es=byDay[k]||[],ph=es.find(e=>e.type==='moon');return `<button class="jc-c${k===today?' today':''}${k===sel?' sel':''}${k<today?' past':''}" data-cal="day" data-v="${k}" aria-label="${ymdLong(k)}${es.length?', '+es.length+' event'+(es.length>1?'s':''):''}"><span>${i+1}</span>${ph?pic('moons',phaseSlug(ph.name),'jc-moon'):es.length?'<i class="jc-star">✦</i>':''}</button>`}).join('')}</div>
- ${sel?`${ssHead(ymdLong(sel,{weekday:'long',day:'numeric',month:'long'}))}<div class="dr-book">${(byDay[sel]||[]).map(e=>calRow(e)).join('')||'<p class="muted center small">A quiet sky that day. Nothing is asked of you.</p>'}</div>`:'<p class="muted center small">Choose a day to see its events.</p>'}`;
-}
 /* the personal part of an event: the house it falls in (only with a birth time and place), the natal planets it touches
    and a question; without the details, the sign's relation to the reader's Sun and an offer to complete the profile */
 const CAL_HQ=['How would I like to show up in the world right now?','What do I truly value, and does my life reflect it?','What would I like to learn, say or understand?','What helps me feel at home within myself?','What brings me joy and lets me create?','Which daily habit would care for me best?','What do I bring to my closest relationships?','What am I ready to share, trust or let transform?','What larger meaning am I searching for?','What do I want to build in my work and public life?','Which friendships and hopes nourish me?','What needs rest, solitude or quiet healing?'];
@@ -5216,7 +5184,7 @@ function jxDayView(){
  ${ssHead('What the Day Brought')}${recv.length?`<div class="dr-book">${recv.join('')}</div>`:'<p class="muted center small">No Whisper or reading was kept on this day.</p>'}`,'jx');
 }
 /* ---------- routes, actions and typing ---------- */
-{const CJV={calendar:calendarHome,event:calEventView,'event-ritual':calRitualView,'saved-events':savedEventsView};const vd=views.discover;views.discover=()=>CJV[tab()]?CJV[tab()]():vd()}
+{const CJV={calendar:()=>syCal(),event:calEventView,'event-ritual':calRitualView,'saved-events':savedEventsView};const vd=views.discover;views.discover=()=>CJV[tab()]?CJV[tab()]():vd()}
 {const JXV={journal:jxHome,reflections:jxPages,pages:jxPages,today:jxToday,day:jxDayView,intentions:()=>{V.jxP='i';return jxIntentions()},gratitude:()=>{V.jxP='g';return jxGratitude()},practice:()=>V.jxP==='g'?jxGratitude():jxIntentions(),library:jxLibrary,write:jxWriteView,page:jxEntryView,month:jxMonthView};const vt=views.tarot;views.tarot=()=>JXV[tab()]?JXV[tab()]():vt()}
 // a blank page begun from elsewhere (a reading, a connection, the sky) is written on Write; a written page opens to be read
 {const oe=openEntry;openEntry=k=>{
@@ -5246,10 +5214,11 @@ document.addEventListener('click',e=>{
  const c=e.target.closest('[data-cal]');
  if(c){const a=c.dataset.cal,v=c.dataset.v;
   if(a==='view'){V.cal.view=v;if(v==='month')V.cal.day='';render();return syncUrl()}
-  if(a==='f'){V.cal.f=v;if(c.closest('.hc0')){const was=V.cal.sh;V.cal.sh=1;V.cal.shIn=!!was}return render()}
+  if(a==='f'){V.cal.f=v;V.cal.span=30;return render()}
   if(a==='more'){V.cal.span=(V.cal.span||30)+30;return render()}
   if(a==='month'){V.cal.month=v;V.cal.day='';render();return syncUrl()}
   if(a==='day'){V.cal.day=v;return render()}
+  if(a==='hl'){V.cal.hl=v;return render()}
   if(a==='open'){V.calRef=c.dataset.ref;V.calRem=null;V.calPath=null;return go('discover','event')}
   if(a==='openrem'){V.calRef=c.dataset.ref;V.calRem=c.dataset.ref;return go('discover','event')}
   if(a==='openev'){V.calDone=null;return goBack()}
@@ -6066,28 +6035,10 @@ const hpHd=(t,s,bare)=>`<div class="hp-hd">${bare?'':'<img src="/art/nav2/hd-moo
 const hpMe=()=>`<img class="hp-me" src="${SKY}or-me.webp" alt=""><button class="rit-hot" data-go="you" aria-label="My Cosmos" style="left:872px;top:103px;width:104px;height:104px;border-radius:50%"></button>`;
 const hpWrap=(cls,label,cur,body,over='')=>`<div class="rit hp0 ${cls}${cls==='hm0'?'':' kw'}" role="main" aria-label="${label}"><div class="rit-in"><div class="rit-sc">${body}</div><div class="rit-ft"></div>${over}${cls==='hm0'?'':'<div class="kfr"><i></i><i></i></div>'}${knNav(cur)}</div></div>`;
 const hpHot=(attr,label,x,y,w,h,r=40)=>`<button class="rit-hot" ${attr} aria-label="${label}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${r}px"></button>`;
-// Calendar: the wheel's six medallions choose what is shown; the scroll carries the next event of that kind
-const HK=1.4,hk=(x,y)=>[Math.round(512+(x-510)*HK),Math.round(880+(y-716)*HK)];
-const HCM=[['',509,518,'All',510,566],['moons',312,597,'Moon',312,657],['eclipses',710,597,'Eclipses',710,657],['retro',312,833,'Retrogrades',312,899],['planets',710,833,'Planets',710,899],['seasons',509,919,'Seasons',508,984]].map(([k,x,y,l,lx,ly])=>[k,...hk(x,y),l,...hk(lx,ly)]);
 function hcNext(){
  const start=new Date(dkey()+'T00:00:00'),now=new Date();
  const fut=K.events(start,new Date(+start+400*DAY)).filter(e=>calOk(e)&&(e.dateOnly?evDay(e)>=dkey():e.date>=now));
  return fut.find(e=>calCat(e)!=='quarter')||fut[0];
-}
-function calHomeP(){
- V.cal.f=V.cal.f||'';const f=V.cal.f,e=hcNext(),nm=(HCM.find(m=>m[0]===f)||HCM[0])[3],sh=!!V.cal.sh;
- // the wheel alone; choosing one of its medallions raises the parchment from below with that kind's next event,
- // and a swipe down lowers it again
- return hpWrap('hc0','Cosmic Calendar','calendar',`${hpHd('Cosmic Calendar','A guide to celestial movements<br>and astrological events.')}${hpMe()}
-  ${HCM.map(([k,x,y,l,lx,ly])=>`<i class="hc-on${sh&&f===k?' on':''}" style="left:${x-96*HK}px;top:${y-96*HK}px;width:${192*HK}px;height:${192*HK}px"></i><span class="hp-rb" style="left:${lx}px;top:${ly}px;font-size:${Math.round(30*HK)}px">${l}</span><button class="rit-hot" data-cal="f" data-v="${k}" aria-pressed="${sh&&f===k}" aria-label="${k?l:'All events'}" style="left:${x-98*HK}px;top:${y-98*HK}px;width:${196*HK}px;height:${206*HK}px;border-radius:50%"></button>`).join('')}`,
- `<div class="hc-sh${sh&&V.cal.shIn?' on':''}" id="hcsh" role="dialog" aria-label="${esc(nm)}: the next celestial event"${sh?'':' aria-hidden="true" inert'}><button class="hc-x" data-act="hcclose" aria-label="Close"></button><i class="mo-grip" aria-hidden="true"></i><div class="hc-shs"><div class="hc-shi">
-  <div class="hc-tg"><button data-hc="list" aria-label="Timeline: every coming event">Timeline</button><i></i><button data-hc="month" aria-label="Month view">Month</button></div>
-  <div class="hp-sm" style="left:512px;top:1214px">${f?esc(nm)+' · ':''}The Next Celestial Event</div>
-  ${e?`<span class="hc-pic">${evArt(e,true)||`<img src="${HP}cal-ev.webp" alt="">`}</span>
-  <div class="hc-ev" id="hcev"><div class="hk">${calCount(e)}</div><b>${esc(calName(e))}</b><em>${ymdLong(evDay(e),{weekday:'long',day:'numeric',month:'long'})}${e.dateOnly?'':' · '+fmt({hour:'2-digit',minute:'2-digit'},e.date)}</em><span>${esc(calTheme(e))}</span></div>
-  <u class="hc-go">Explore the Event &amp; Ritual</u>
-  ${hpHot(`data-cal="open" data-ref="${esc(evRef(e))}"`,esc(calName(e))+': explore the event and its ritual',120,1246,790,270,30)}`
-  :`<div class="hc-ev hc-none"><span>No ${nm.toLowerCase()} in the coming year.</span></div>`}</div></div></div>`);
 }
 function hpFit(){
  const b=document.getElementById('hcev');if(!b)return;const t=b.querySelector('b'),p=b.querySelector('span');let f=44,g=28;
@@ -6127,7 +6078,7 @@ function mcHomeP(){
   ${row(816,1082,'My Zodiac','Your Sun, Moon and Rising signs.','zodiac')}${row(816,1238,'My Cosmic Cycles','The chapters unfolding in your life.','cycles')}${row(816,1398,'My Preferences','Make Kosmia your own.','preferences')}`);
 }
 SECTIONS.discover.tabs.push(['timeline','Cosmic Calendar']);CPAGES.push('timeline');PARENT['discover/timeline']='discover/calendar';
-{const vd=views.discover;views.discover=()=>K&&tab()==='calendar'?calHomeP():tab()==='timeline'?calendarHome():vd()}
+{const vd=views.discover;views.discover=()=>K&&(tab()==='calendar'||tab()==='timeline')?syCal():vd()}
 {const vt2=views.tarot;views.tarot=()=>tab()==='journal'?jrHomeP():vt2()}
 // the journal opens from its cover: a tap lifts the cover, and it closes again once you leave for another place
 // the cover swings open on its spine, three pages turn after it, and the open book settles in (see ritual.css .jr-turn)
@@ -6622,6 +6573,67 @@ function sySaved(){
  <i class="sy-moons" aria-hidden="true"></i>${syLink('data-go="discover" data-t="calendar"','Return to Calendar')}`;
  const over=del?`<div class="rl-ov"><div class="rl-dlg" role="dialog" aria-modal="true" aria-label="Remove this event?"><h2 class="rl-h">Remove this event?</h2>${nmDiv}<p>${esc(del.d.name||'This event')} will leave Saved Events${del.d.rem?', and its reminder will be removed':''}.</p><div class="nm-btns">${syBtn(`data-cal="unsave" data-ref="${esc(del.b.ref)}"`,'Remove',CI+'rl-m-bin','dk')}${syBtn('data-sy="keep"','Keep It')}</div></div></div>`:'';
  return syPg('saved','Saved Events',470,1180,rlTop('Saved Events','The celestial moments you are watching for.'),flow,over)}
+/* ----- Cosmic Calendar: one almanac page. The six kinds of event filter everything in place; Month shows the calendar,
+   the chosen day and the month's highlights; Timeline shows what is coming; Saved Events stay within reach below ----- */
+PARENT['discover/calendar']='horoscope/overview';
+const SC_F=[['','All','all'],['moons','Moon','moons'],['eclipses','Eclipses','eclipses'],['retro','Retrogrades','retro'],['seasons','Seasons','seasons'],['planets','Planets','planets']];
+const scRank=e=>/eclipse/.test(e.k)?0:e.k==='new_moon'||e.k==='full_moon'?1:e.k==='station_retro'||e.k==='equinox'||e.k==='solstice'?2:e.k==='station_direct'||(e.k==='ingress'&&e.planet==='Sun')?3:calCat(e)==='quarter'?9:5;
+const scTime=e=>e.dateOnly?'':' · '+fmt({hour:'2-digit',minute:'2-digit'},e.date);
+// a retrograde runs from its station to the station direct
+function scSpan(e){
+ if(e.k!=='station_retro')return '';
+ const end=K.events(e.date,new Date(+e.date+200*DAY)).find(x=>x.type==='retrograde'&&x.planet===e.planet&&x.k==='station_direct');
+ return end?`${ymdLong(evDay(e),{day:'numeric',month:'short'})} – ${ymdLong(evDay(end),{day:'numeric',month:'short'})}`:'';
+}
+const scRow=(e,when)=>`<div class="sy-ev"><button class="sy-evb" data-cal="open" data-ref="${esc(evRef(e))}"><span class="sy-eva">${syArt(e)}</span><span class="nm-at sc-at"><strong>${esc(calName(e))}</strong><em>${when}</em><span>${esc(calTheme(e))}</span><span class="cal-mk">${calMarks(e)}</span></span><i class="nm-chev r" aria-hidden="true"></i></button></div>`;
+function scMonth(){
+ const today=dkey(),cur=today.slice(0,7),mk=V.cal.month||cur,[y,mo]=mk.split('-').map(Number),first=Date.UTC(y,mo-1,1);
+ const ym=(yy,mm)=>new Date(Date.UTC(yy,mm-1,1)).toISOString().slice(0,7),prev=ym(y,mo-1),next=ym(y,mo+1),[cy,cm]=cur.split('-').map(Number);
+ const opts=[...new Set([...Array.from({length:30},(_,i)=>ym(cy,cm+i-6)),mk])].sort();
+ const evs=K.events(new Date(first-14*36e5),new Date(Date.UTC(y,mo,1)+14*36e5)).filter(e=>evDay(e).slice(0,7)===mk&&calOk(e)),byDay={};
+ evs.forEach(e=>(byDay[evDay(e)]=byDay[evDay(e)]||[]).push(e));
+ const days=new Date(Date.UTC(y,mo,0)).getUTCDate(),lead=(new Date(first).getUTCDay()+6)%7,tail=(7-(lead+days)%7)%7;
+ const sel=V.cal.day&&V.cal.day.slice(0,7)===mk?V.cal.day:mk===cur?today:'',es=sel?byDay[sel]||[]:[];
+ const gap=n=>Array.from({length:n},()=>'<div class="sc-c sc-e" role="presentation"></div>').join('');
+ const grid=`<div class="sc-cal" role="grid" aria-label="${ymdLong(mk+'-01',{month:'long',year:'numeric'})}">${['M','T','W','T','F','S','S'].map(d=>`<div class="sc-wd" role="columnheader">${d}</div>`).join('')}${gap(lead)}${Array.from({length:days},(_,i)=>{const k=`${mk}-${String(i+1).padStart(2,'0')}`,l=byDay[k]||[],m=l.slice().sort((a,b)=>scRank(a)-scRank(b))[0];
+  return `<button class="sc-c${k===today?' today':''}${k===sel?' sel':''}" data-cal="day" data-v="${k}" aria-pressed="${k===sel}" aria-label="${ymdLong(k)}${l.length?', '+l.map(calName).join(', '):''}"><span class="sc-n">${i+1}</span>${m?`<i class="sc-mk">${syArt(m)}</i>`:''}</button>`}).join('')}${gap(tail)}</div>`;
+ const dm=sel?K.moon(new Date(sel+'T12:00:00')):null,pills=dm?`<div class="sc-pills"><button class="sc-pill" data-go="discover" data-t="moon" aria-label="${esc(dm.name)}: open The Moon">${syI('f-moons','sc-pi')}<span>${esc(dm.name)}</span></button><button class="sc-pill" data-go="discover" data-t="moon" aria-label="Moon in ${sIdx(dm.sign).name}: open The Moon"><b aria-hidden="true">${sIdx(dm.sign).g}</b><span>Moon in ${sIdx(dm.sign).name}</span></button></div>`:'';
+ const day=`<section class="sc-day" aria-live="polite"><i class="sc-ban" aria-hidden="true" style="background-image:url(${SI}sy-cal-${nmSeason(mo)}.webp)"></i><div class="sc-dh"><h2>${sel?ymdLong(sel,{weekday:'long',day:'numeric',month:'long'}):ymdLong(mk+'-01',{month:'long',year:'numeric'})}</h2>${nmDiv}${!sel?'<p class="sc-quiet">Choose a day to see its events.</p>':es.length?'':'<p class="sc-quiet">A quiet sky that day. Nothing is asked of you.</p>'}${pills}</div>${es.length?`<div class="sy-evs">${es.map(e=>scRow(e,e.dateOnly?'Date approximate':fmt({hour:'2-digit',minute:'2-digit'},e.date)+' your time')).join('')}</div>`:''}</section>`;
+ const hi=evs.filter(e=>calCat(e)!=='quarter'),all=V.cal.hl===mk,top=all?hi:hi.slice().sort((a,b)=>scRank(a)-scRank(b)||a.date-b.date).slice(0,4).sort((a,b)=>a.date-b.date);
+ const kind=V.cal.f?SC_F.find(x=>x[0]===V.cal.f)[1].toLowerCase()+' events':'events';
+ return `<div class="sc-mn"><button class="sc-ar" data-cal="month" data-v="${prev}" aria-label="Previous month"></button><label class="sc-ml"><span>${ymdLong(mk+'-01',{month:'long',year:'numeric'})}</span><i class="sc-dn" aria-hidden="true"></i><select data-calm aria-label="Choose a month">${opts.map(o=>`<option value="${o}"${o===mk?' selected':''}>${ymdLong(o+'-01',{month:'long',year:'numeric'})}</option>`).join('')}</select></label><button class="sc-ar r" data-cal="month" data-v="${next}" aria-label="Next month"></button></div>
+ ${mk!==cur?syLink(`data-cal="month" data-v="${cur}"`,'Return to today'):''}
+ ${grid}${day}
+ <section class="sc-hl">${nmSh('Month Highlights')}${top.length?`<div class="sy-evs">${top.map(e=>scRow(e,scSpan(e)||ymdLong(evDay(e),{day:'numeric',month:'long'}))).join('')}</div>`:`<p class="nm-note">No ${kind} this month.</p>`}
+ ${hi.length>4?syLink(`data-cal="hl" data-v="${all?'':mk}" aria-expanded="${all}"`,all?'Show fewer':`Show all ${hi.length} events`):''}</section>`;
+}
+function scTimeline(){
+ const start=new Date(dkey()+'T00:00:00'),now=new Date();
+ // a chosen kind always shows its next event: the view reaches as far as it is (within the year), a month at a time
+ if(V.cal.f){const nx=hcNext(),d=nx?Math.ceil((K.parseYmd(evDay(nx))-K.parseYmd(dkey()))/DAY)+1:0;if(d>(V.cal.span||30))V.cal.span=Math.ceil(d/30)*30}
+ const span=V.cal.span||30;
+ const all=K.events(start,new Date(+start+span*DAY)).filter(e=>evDay(e)>=dkey()&&calOk(e));
+ const fut=all.filter(e=>e.dateOnly?evDay(e)>=dkey():e.date>=now),hero=fut.find(e=>calCat(e)!=='quarter')||fut[0];
+ const ong=(!V.cal.f||V.cal.f==='retro')?calOngoing():[];
+ const rest=all.filter(e=>e!==hero),by={};rest.forEach(e=>{const m=evDay(e).slice(0,7);(by[m]=by[m]||[]).push(e)});
+ const kind=V.cal.f?SC_F.find(x=>x[0]===V.cal.f)[1].toLowerCase()+' events':'events';
+ return `${hero?`<section class="sy-panel sc-hero"><h3 class="sy-ph">The Next Celestial Event</h3>${nmDiv}<button class="sc-hb" data-cal="open" data-ref="${esc(evRef(hero))}"><span class="sy-eva">${syArt(hero)}</span><em>${calCount(hero)}</em><strong>${esc(calName(hero))}</strong><span class="sc-hd">${ymdLong(evDay(hero),{weekday:'long',day:'numeric',month:'long'})}${scTime(hero)}</span><span class="sc-th">${esc(calTheme(hero))}</span><span class="cal-mk">${calMarks(hero)}</span><u>Explore the event and its ritual</u></button></section>`:`<p class="nm-note">No ${kind} in the next ${span} days.</p>`}
+ ${ong.length?`${nmSh('Ongoing')}<div class="sy-evs">${ong.map(o=>scRow(o.e,`Ongoing${o.end?' until '+ymdLong(evDay(o.end),{day:'numeric',month:'long'}):''}`)).join('')}</div>`:''}
+ ${rest.length?`${nmSh('Coming Next')}${Object.keys(by).sort().map(m=>`<p class="sc-mo">${ymdLong(m+'-01',{month:'long',year:'numeric'})}</p><div class="sy-evs">${by[m].map(e=>scRow(e,ymdLong(evDay(e),{weekday:'short',day:'numeric',month:'long'})+scTime(e))).join('')}</div>`).join('')}`:''}
+ ${span<360?`<div class="nm-btns">${syBtn('data-cal="more"','Explore the Following Month')}</div>`:''}`;
+}
+function syCal(){
+ if(tab()==='timeline'){V.cal.view='list';V.tab.discover='calendar';history.replaceState(history.state,'',pathFor('discover','calendar',viewQuery()))}
+ V.cal.f=V.cal.f||'';const f=V.cal.f,list=V.cal.view==='list',today=dkey();
+ const sv=S.bookmarks.filter(b=>b.kind==='event').map(b=>({b,e:calFind(b.ref)})).filter(x=>x.e).map(x=>Object.assign(x,{day:evDay(x.e)})).sort((a,b)=>(a.day<today)-(b.day<today)||(a.day<today?(a.day<b.day?1:-1):(a.day>b.day?1:-1)));
+ const top=`<p class="ox-t nm-t sc-tt ox-a" role="heading" aria-level="1">Cosmic Calendar</p><p class="ci-lead nm-lead ox-a">A guide to celestial movements and seasonal rhythms.</p>${nmOrn}`;
+ const flow=`<div class="sc-fs" role="group" aria-label="Kinds of event">${SC_F.map(([k,l,ic])=>`<button class="sc-f" data-cal="f" data-v="${k}" aria-pressed="${f===k}"${k?'':' aria-label="All events"'}><i class="sc-fd" aria-hidden="true">${syI('f-'+ic+(f===k?'-on':''),'sc-fi')}</i><span>${l}</span></button>`).join('')}</div>
+ ${syTabs([['month','Month'],['list','Timeline']],list?'list':'month',v=>`data-cal="view" data-v="${v}"`,'Month or timeline','sc-vw')}
+ ${list?scTimeline():scMonth()}
+ ${nmSh('Saved Events'+(sv.length?` · ${sv.length}`:''))}${sv.length?`<div class="sy-evs">${sv.slice(0,3).map(x=>scRow(x.e,ymdLong(x.day,{weekday:'short',day:'numeric',month:'long',year:'numeric'}))).join('')}</div>`:'<p class="nm-note">Save an event, or set a reminder, and it will wait for you here.</p>'}
+ ${syLink('data-go="discover" data-t="saved-events"',sv.length>3?`See all ${sv.length} saved events`:'Open Saved Events')}`;
+ return syPg('cal','Cosmic Calendar',430,120,top,flow)}
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-calm]'))return;V.cal.month=t.value;V.cal.day='';render();syncUrl()});
 /* ----- The Moon: a moonlit landscape with the phases ahead ----- */
 function syMoon(){
  const now=new Date(),m=K.moon(now),ing=K.moonIngress(now),ph=K.lunarPhases(now,ahead3()),nn=ph.find(e=>e.k==='new_moon'),nf=ph.find(e=>e.k==='full_moon'),nl=nextLunar();
@@ -6852,7 +6864,7 @@ fit();
 // came from is waiting underneath). A sideways swipe on a place moves to the place beside it, the one dissolving into the
 // other. The Ritual's pop-ups rise and fall the same way. Reduced motion keeps every move but without the animation.
 {
-const MAIN={'/':'home','/horoscope':'horoscope','/tarot':'tarot','/discover/calendar':'calendar','/tarot/journal':'journal','/you':'you','/elements':'elements'};
+const MAIN={'/':'home','/horoscope':'horoscope','/tarot':'tarot','/tarot/journal':'journal','/you':'you','/elements':'elements'};
 const ORDER=['home','horoscope','tarot','elements','journal'];
 const BACK=['[data-act=back]','[data-ract=back]','[data-skx]','[data-act=skdx]','[data-act=tspreadback]','[data-act$=close]','.sg-bk','.hp-bk','.kz-back .ibtn','.tt-back'].join(',');
 const isMain=p=>p in MAIN;
@@ -6892,7 +6904,7 @@ const play=(kind,old,nw,keep)=>{
   old.animate([{opacity:1,transform:'none',filter:'blur(0)'},{opacity:0,transform:`scale(.96) translateX(${-dx}%)`,filter:'blur(8px)'}],{duration:t*.8,easing:EASE,fill:'forwards'}).onfinish=done}
 };
 // the clouds that carry you between the five places (see ritual.css)
-const KW={'/':'rit','/horoscope':'sky','/tarot':'or','/discover/calendar':'cal','/tarot/journal':'jr','/you':'cos'};
+const KW={'/':'rit','/horoscope':'sky','/tarot':'or','/tarot/journal':'jr','/you':'cos'};
 const kw=document.createElement('div');kw.id='kw';kw.setAttribute('aria-hidden','true');
 kw.innerHTML=`<div class="kw-in"><i class="kw-fog"></i><div class="kw-sc">
  <img class="kw-c kw-sea" src="/art/world/sea.webp" alt="" style="left:0;top:700px;width:1024px;height:1492px;transform-origin:50% 100%">
@@ -7418,7 +7430,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-cx]');if(!
   R.done=true;return keep()}});
 document.addEventListener('input',e=>{if(e.target.id==='cxin'&&V.cxR)V.cxR.text=e.target.value});
 /* ===== end Crystal pages ===== */
-const P22=['ritual','sky','calendar','oracle','elements','journal','cosmos'],F22={};let cur22=null;
+const P22=['ritual','sky','oracle','elements','journal','cosmos'],F22={};let cur22=null;
 const box=document.createElement('div');box.id='v22';document.body.append(box);
 const st=document.createElement('style');st.textContent=`#v22{position:fixed;inset:0;z-index:34;pointer-events:none}
 #v22 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity .46s ease;background:#f6cfa2}
@@ -7428,11 +7440,11 @@ body.v22 #app>.rit{visibility:hidden}body.v22 #app>.rit :is(#rov.on,#hcsh.on,.cp
 body.v22 #nav,body.v22 #t-back,body.v22 #t-front,body.v22 #kw,body.v22 #rtpill{visibility:hidden}`;document.head.append(st);
 const key=()=>{if(EMB||!S.sign||onboarding())return null;const t=tab();
  if(V.sec==='home')return S.welcomed?'ritual':null;if(V.sec==='horoscope')return t==='overview'?'sky':null;
- if(V.sec==='tarot')return t==='home'?'oracle':t==='journal'?'journal':null;if(V.sec==='discover')return t==='calendar'?'calendar':null;
+ if(V.sec==='tarot')return t==='home'?'oracle':t==='journal'?'journal':null;
  if(V.sec==='elements')return t==='home'?'elements':null;
  if(V.sec==='you')return t==='home'?'cosmos':null;return null};
 const src=k=>{const sg=S.sign||'aries',r=V.ritState?V.ritState():{d:'00000',eve:false};
- return `/${k==='calendar'?'v22':'k'}/${k}.html?live&embed&sign=${sg[0].toUpperCase()+sg.slice(1)}${k==='ritual'?`&${r.eve?'night':'day'}&done=${r.d}`:'&day'}`};
+ return `/k/${k}.html?live&embed&sign=${sg[0].toUpperCase()+sg.slice(1)}${k==='ritual'?`&${r.eve?'night':'day'}&done=${r.d}`:'&day'}`};
 const frame=k=>{let f=F22[k];if(!f){f=document.createElement('iframe');f.title=k;f.className='cold';box.append(f);F22[k]=f;if(k==='cosmos')f.addEventListener('load',()=>sayProf())}const u=src(k);if(f.dataset.u!==u){f.dataset.u=u;f.src=u}return f};
 const say=(f,m)=>{try{f.contentWindow.postMessage(m,location.origin)}catch(e){}};
 // My Cosmos shows you first: your name, your three lights, your birth and your Life Path, sent to its painted page
@@ -7448,13 +7460,13 @@ const sayProf=()=>{const f=F22.cosmos;if(f)say(f,{prof:prof()})};
 const UND={home:'ritual',horoscope:'sky',tarot:'oracle',elements:'elements',journal:'journal',you:'cosmos'};
 const PN=[['home','Ritual','ritual'],['horoscope','Sky','sky'],['tarot','Oracle','oracle'],['elements','Elements','el'],['journal','Journal','journal'],['you','My Cosmos','cos']];
 const pnav=document.createElement('nav');pnav.id='pnav';pnav.setAttribute('aria-label','Kosmia');document.body.append(pnav);
-function under(k){const ok=!k&&!EMB&&!!S.sign&&S.welcomed&&!onboarding()&&V.sec!=='welcome'&&V.sec!=='reset',u=ok?(V.sec==='discover'&&CPAGES.includes(tab())?'calendar':UND[navCur()]||'ritual'):null;
+function under(k){const ok=!k&&!EMB&&!!S.sign&&S.welcomed&&!onboarding()&&V.sec!=='welcome'&&V.sec!=='reset',u=ok?(UND[navCur()]||'ritual'):null;
  document.body.classList.toggle('v22u',!!u);document.documentElement.style.setProperty('--pk',Math.min(innerWidth,480)/390);
  for(const n in F22)F22[n].classList.toggle('un',n===u);
  if(u){const f=frame(u);f.classList.remove('cold');f.classList.add('un');const c=navCur();
   if(pnav.dataset.c!==c){pnav.dataset.c=c;pnav.innerHTML=PN.map(([n,l,i])=>`<button data-nav="${n}"${n===c?' aria-current="page"':''}><img src="/v22/a/n-${i}.webp" alt="">${l}</button>`).join('')}}}
 // short pages are slide-ups: they hug their content, so the place stays in view above them; long reads and writing fill the page
-const FULL=new Set(['tarot/reading','tarot/entry','tarot/write','tarot/day','tarot/page','tarot/month','discover/dream','discover/new-dream','discover/birth-chart','you/chart','you/identity','you/cycles','you/zodiac','you/placement','you/transit','discover/life-path','discover/name-within','discover/cycles','discover/number','discover/sync-reading','discover/pattern','discover/conn-reading','discover/saved','discover/synastry','discover/resonance','discover/timeline','discover/library','discover/moon','discover/planets','discover/event','kassandra/chat','horoscope/sign']);
+const FULL=new Set(['tarot/reading','tarot/entry','tarot/write','tarot/day','tarot/page','tarot/month','discover/dream','discover/new-dream','discover/birth-chart','you/chart','you/identity','you/cycles','you/zodiac','you/placement','you/transit','discover/life-path','discover/name-within','discover/cycles','discover/number','discover/sync-reading','discover/pattern','discover/conn-reading','discover/saved','discover/synastry','discover/resonance','discover/calendar','discover/timeline','discover/library','discover/moon','discover/planets','discover/event','kassandra/chat','horoscope/sign']);
 let shY=null,shT=0;const sh0=window.kShTop;window.kShTop=()=>shY==null?sh0():shY;
 function shape(){const B=document.body,st=B.style,a=$('#app:not(.mo-under):not(.mo-old)'),L=a&&(a.matches('.mo-sh')?a:a.querySelector(':scope>.mo-sh'));
  if(!L||!B.classList.contains('v22u')||!B.classList.contains('sheet')||B.classList.contains('sh-paint')){B.classList.remove('pfull','oxp');st.removeProperty('--sht');st.removeProperty('--sho');shY=null;return}

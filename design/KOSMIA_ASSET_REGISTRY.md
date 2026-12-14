@@ -358,7 +358,21 @@ timeline panel; `cy-bar-g` / `-b` / `-v` the bars (antique gold for long chapter
 `cy-dots`, `cy-dotsv`, `cy-tri` the timeline marks; `cy-m-<planet>` nine planet medallions (Pluto its own). Made with
 `tools/kosmia-art/cycles-page/`.
 
+## Cosmic Calendar almanac (`public/k/a/s/sy-cal*.webp`, `sy-f-*.webp`)
+
+Model: `design/reference/sky-cosmic-calendar.png`. One painted page of the Sky family (`syCal` in `public/app.js`):
+`sy-cal.webp` (880 × 1980: a level navy night sky that carries the title, a low bank of cloud, plain ivory paper graded
+to the Ritual ivory) with its paper strip `sy-cal-gap.webp`. Painted new and lifted to layers: the round filter
+medallions `sy-f-disc` (ivory) / `sy-f-discon` (navy, chosen) and six line icons `sy-f-<kind>` (their `-on` versions are
+the same lines in magnolia for the navy medallion); the raised, aged furniture with its own painted shadow:
+`sy-cal-calbox` (calendar and Month Highlights, with corner flourishes), `sy-cal-box` (the chosen day and the next
+event) and `sy-cal-card` (event rows and the Moon pills); the chosen-day disc `sy-cal-day`, the
+today ring `sy-cal-ring`, the month arrow `sy-cal-arrow`, and four seasonal day banners `sy-cal-<season>` (chosen as on
+My Numbers, by month and hemisphere). `sy-cal-hline` / `sy-cal-vline` are the Journal's painted lines cut tight for the
+grid. Tabs, dividers and event medallions are the shared Sky furniture. Made with
+`tools/kosmia-art/calendar-page/`.
+
 ## Earlier assets still in use
 
-`public/v22/` (the previous parchment screens) still serves the Cosmic Calendar landing and the art used by pop-ups and
+`public/v22/` (the previous parchment screens) still serves the art used by pop-ups and
 sub-pages. They will be replaced when the sub-pages are redesigned.
