@@ -4,3 +4,4 @@ public/config.js
 node_modules/
 supabase/.temp/
 .DS_Store
+__pycache__/
