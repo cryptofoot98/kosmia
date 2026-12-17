@@ -5,6 +5,12 @@ body.v22u #app.mo-under,body.v22u #nav,body.v22u #t-front,body.v22u #kw,body.v22
 body.v22u #app#app#app>.mo-sh:not(.rit),body.v22u #app.mo-sh{background:var(--pp)!important;color:var(--pi)!important;box-shadow:0 -1px 0 #b98f45,0 -4px 0 rgba(246,222,176,.95),0 -5px 0 rgba(154,116,50,.7),0 -12px 26px rgba(70,42,12,.35)!important}
 body.v22u #app#app#app>.mo-sh:not(.rit)::before,body.v22u #app#app#app>.mo-sh:not(.rit)::after{background:none!important;box-shadow:none!important}
 body.v22u .mo-grip{background:rgba(92,60,24,.5)!important;box-shadow:none!important}
+/* the way back on the pages that keep the older paper: the name of the page before, in place of the bare handle */
+body.v22u:is(.v22u,#z#z) .mo-sh:not(.orx)>.mo-grip.mo-bk{all:unset;box-sizing:border-box;position:absolute!important;z-index:40;left:50%!important;transform:translateX(-50%);display:flex;align-items:center;gap:6px;width:auto!important;height:44px!important;padding:0 14px;background:none!important;white-space:nowrap;cursor:pointer;pointer-events:auto;color:#231505!important}
+body.v22u:is(.v22u,#z#z) .mo-sh.jx:not(.orx)>.mo-grip.mo-bk,body.v22u:is(.v22u,#z#z) #app.mo-sh>.mo-grip.mo-bk{top:0!important}
+body.v22u:is(.v22u,#z#z) #app.mo-sh>.mo-bk+*{margin-top:40px!important}
+body.v22u:is(.v22u,#z#z) .mo-sh:not(.orx)>.mo-bk span{font:italic 500 14.5px/1 'EB Garamond',Georgia,serif;color:inherit}
+body.v22u:is(.v22u,#z#z) .mo-sh:not(.orx)>.mo-bk i{width:6px;height:6px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
 /* ink */
 body.v22u #app#app#app>.mo-sh:not(.rit) :is(h1,h2,h3,h4,p,span,b,strong,em,i,label,summary,th,td,dt,dd,li,small,div,a,button,legend,figcaption,blockquote,text){color:var(--pi)!important;text-shadow:none!important}
 body.v22u #app#app#app>.mo-sh:not(.rit) :is(.muted,.mn-sub,.small,.note,.mn-note,.ss-k,.kick,.label,.jx-meta,.evr-d,.dr-d,.keys,em){color:var(--pi2)!important}

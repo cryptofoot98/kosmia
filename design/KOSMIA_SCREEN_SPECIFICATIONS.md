@@ -269,9 +269,19 @@ stone is traditionally linked to it. Each way in Uses & Rituals opens to Begin t
 Continue, closing words that can be added to the Journal or completed privately, then View My Words, Return to Uses &
 Rituals, Return to <Name>.
 
-### My Cosmic Cycles (`/you/cycles`)
+### My Transits (`/you/cycles`)
 
 Now / Ahead / Past (the chosen one in antique gold). Chapters grouped as Milestones, The Longer Chapters and The Medium
 Cycles, each an illustrated row that opens to its dates and Read this chapter; The Short-Term Influences as compact
 entries that open their reading; The Chapters Ahead with bars drawn from the transits' own dates (gold long, blue
 medium); the reflective note; Continue Your Journey (Cosmic Calendar, Today's Sky).
+
+## Structure: merged pages, the way back, the ways onward
+
+- **One home for each thing.** My Zodiac is part of My Cosmic Identity ("Your Three Lights"). Dream Patterns is the Dreams view of **My Patterns** (Journal). Compatibility is **Name Comparison**, opened from Connections; it borrows the Zodiac Compatibility painting. The Daily Whisper lives in the Morning Ritual. The old Events page is the Cosmic Calendar. Old addresses lead to the new pages (`MOVED` in `app.js`).
+- **Horoscope.** Sky's own sign opens on This Week; links that say Today open Today.
+- **Kept things.** My Library, My Readings and Saved Events share one strip of three tabs (`keptTabs`). An event has one button, Keep This Event, and appears in both Saved Events and My Library.
+- **Sky tabs.** Calendar · Moon · Planets · Library.
+- **My Transits** opens from My Birth Chart.
+- **The way back.** In place of the bare handle, every sub-page names the page it was opened from ("‹ Sky"), under the KOSMIA header: light on night skies, ink on paper. Swiping down still works. It fades once a night-sky page is scrolled.
+- **Wander on.** Pages without onward doors of their own end with two related links (`WAYS` in `app.js`).

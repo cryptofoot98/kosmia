@@ -202,9 +202,9 @@ const SECTIONS={
  home:{label:'Home',tabs:[['today','Home']]},
  horoscope:{label:'Sky',tabs:[['overview','Your Sky'],['sign','Horoscope']]},
  tarot:{label:'Oracle',tabs:[['home','Oracle'],['spreads','Tarot'],['whisper','Daily Whisper'],['reading','Card Reading'],['journal','Journal'],['entry','Journal Entry'],['calendar','Journal Calendar'],['insights','Your Journal'],['history','Journal'],['reflections','My Pages'],['intentions','Intentions & Gratitude'],['gratitude','Intentions & Gratitude'],['library','My Library'],['write','Write'],['page','Journal Entry'],['month','Your Journey'],['today','Today’s Page'],['pages','My Pages'],['day','A Day in Your Journal'],['practice','Intentions & Gratitude']]},
- discover:{label:'Discover',tabs:[['home','Discover'],['dreams','Dream Interpretation'],['new-dream','New Dream'],['dream','Your Dream Meaning'],['dream-journal','Dream Archive'],['dream-patterns','Dream Patterns'],['birth-chart','Birth Chart'],['profile','My Birth Details'],['affinity','Zodiac Compatibility'],['resonance','Compatibility'],['synastry','Birth Chart Comparison'],['connections','Connections'],['insights','Relationship Insights'],['people','My Relationships'],['person','My Relationships'],['conn-reading','Your Reading'],['event','Cosmic Event'],['event-ritual','Event Ritual'],['saved-events','Saved Events'],['readings','My Readings'],['saved','Your Reading'],['life-path','Life Path'],['name-within','The Name Within'],['signs','Signs & Synchronicities'],['numbers','Sacred Numbers'],['number','Sacred Number'],['sync','Synchronicities'],['sync-reading','Synchronicity'],['patterns','Patterns'],['pattern','Pattern'],['numerology','Numerology'],['cycles','Personal Year'],['calendar','Cosmic Calendar'],['moon','The Moon'],['planets','Planets'],['events','Celestial Events'],['library','Astrology Library']]},
+ discover:{label:'Discover',tabs:[['home','Discover'],['dreams','Dream Interpretation'],['new-dream','New Dream'],['dream','Your Dream Meaning'],['dream-journal','Dream Archive'],['dream-patterns','Dream Patterns'],['birth-chart','Birth Chart'],['profile','My Birth Details'],['affinity','Zodiac Compatibility'],['resonance','Name Comparison'],['synastry','Birth Chart Comparison'],['connections','Connections'],['insights','Relationship Insights'],['people','My Relationships'],['person','My Relationships'],['conn-reading','Your Reading'],['event','Cosmic Event'],['event-ritual','Event Ritual'],['saved-events','Saved Events'],['readings','My Readings'],['saved','Your Reading'],['life-path','Life Path'],['name-within','The Name Within'],['signs','Signs & Synchronicities'],['numbers','Sacred Numbers'],['number','Sacred Number'],['sync','Synchronicities'],['sync-reading','Synchronicity'],['patterns','My Patterns'],['pattern','Pattern'],['numerology','Numerology'],['cycles','Personal Year'],['calendar','Cosmic Calendar'],['moon','The Moon'],['planets','Planets'],['events','Celestial Events'],['library','Astrology Library']]},
  kassandra:{label:'Kassandra',tabs:[['chat','Kassandra'],['history','Past Conversations']]},
- you:{label:'My Cosmos',tabs:[['home','My Cosmos'],['chart','My Birth Chart'],['placement','Cosmic Placement'],['zodiac','My Zodiac'],['identity','My Cosmic Identity'],['cycles','My Cosmic Cycles'],['transit','Personal Transit'],['people','My Relationships'],['person','Relationship Profile'],['person-edit','Add Someone'],['preferences','My Preferences']]},
+ you:{label:'My Cosmos',tabs:[['home','My Cosmos'],['chart','My Birth Chart'],['placement','Cosmic Placement'],['zodiac','My Zodiac'],['identity','My Cosmic Identity'],['cycles','My Transits'],['transit','Personal Transit'],['people','My Relationships'],['person','Relationship Profile'],['person-edit','Add Someone'],['preferences','My Preferences']]},
  settings:{label:'Profile',tabs:[['account','My Account'],['birth','My Birth Details'],['notifications','Notifications'],['privacy','Privacy & My Data'],['display','Display & Accessibility'],['subscription','My Membership'],['ritual','My Ritual Times'],['region','Language & Region']]}
 };
 const MAIN=['home','horoscope','tarot','discover','kassandra','you'];
@@ -221,12 +221,12 @@ function navCur(){const t=tab();
  if(V.sec==='kassandra')return tab()==='history'?'journal':'tarot';
  if(V.sec==='elements')return 'elements';
  if(V.sec==='settings'||V.sec==='you')return 'you';
- if(V.sec==='discover')return ['numerology','connections','affinity','insights','synastry','conn-reading','resonance'].includes(t)?'you':['readings','saved'].includes(t)?'journal':DPAGES.includes(t)?'tarot':YPAGES.includes(t)?'you':'horoscope';
+ if(V.sec==='discover')return ['numerology','connections','affinity','insights','synastry','conn-reading','resonance'].includes(t)?'you':['readings','saved','patterns','pattern','dream-patterns','saved-events'].includes(t)?'journal':DPAGES.includes(t)?'tarot':YPAGES.includes(t)?'you':'horoscope';
  return V.sec}
 // where a page's back arrow leads, when it is not the section's landing
 const PARENT={'tarot/entry':'tarot/journal','kassandra/chat':'tarot/home',
- 'discover/new-dream':'discover/dreams','discover/dream':'discover/dream-journal','discover/dream-journal':'discover/dreams','discover/connections':'you/people','discover/readings':'tarot/journal','discover/saved':'discover/readings','tarot/reading':'tarot/spreads','discover/affinity':'discover/connections','discover/insights':'discover/connections','discover/synastry':'discover/connections','discover/people':'discover/connections','discover/person':'discover/people','discover/conn-reading':'discover/connections','discover/dream-patterns':'discover/dreams','discover/dreams':'tarot/home','discover/signs':'tarot/home','discover/numbers':'discover/signs','discover/number':'discover/numbers','discover/sync':'discover/signs','discover/sync-reading':'discover/sync','discover/patterns':'discover/signs','discover/pattern':'discover/patterns','discover/numerology':'you/home',
- 'discover/moon':'discover/calendar','you/chart':'you/home','you/placement':'you/chart','you/zodiac':'you/home','you/identity':'you/home','you/cycles':'you/home','you/transit':'you/cycles','you/people':'you/home','you/person':'you/people','you/person-edit':'you/people','you/preferences':'you/home','discover/event':'discover/calendar','discover/event-ritual':'discover/event','discover/saved-events':'discover/calendar','tarot/reflections':'tarot/journal','tarot/intentions':'tarot/journal','tarot/gratitude':'tarot/journal','tarot/library':'tarot/journal','tarot/write':'tarot/journal','tarot/page':'tarot/pages','tarot/month':'tarot/journal','tarot/today':'tarot/journal','tarot/pages':'tarot/journal','tarot/practice':'tarot/journal','tarot/day':'tarot/pages','discover/planets':'discover/calendar','discover/events':'discover/calendar','discover/cycles':'discover/life-path','kassandra/history':'kassandra/chat'};
+ 'discover/new-dream':'discover/dreams','discover/dream':'discover/dream-journal','discover/dream-journal':'discover/dreams','discover/connections':'you/people','discover/readings':'tarot/journal','discover/saved':'discover/readings','tarot/reading':'tarot/spreads','discover/affinity':'discover/connections','discover/insights':'discover/connections','discover/synastry':'discover/connections','discover/people':'discover/connections','discover/person':'discover/people','discover/conn-reading':'discover/connections','discover/dream-patterns':'discover/dreams','discover/dreams':'tarot/home','discover/signs':'tarot/home','discover/numbers':'discover/signs','discover/number':'discover/numbers','discover/sync':'discover/signs','discover/sync-reading':'discover/sync','discover/patterns':'tarot/journal','discover/pattern':'discover/patterns','discover/resonance':'discover/connections','discover/library':'discover/calendar','discover/numerology':'you/home',
+ 'discover/moon':'discover/calendar','you/chart':'you/home','you/placement':'you/chart','you/zodiac':'you/home','you/identity':'you/home','you/cycles':'you/chart','you/transit':'you/cycles','you/people':'you/home','you/person':'you/people','you/person-edit':'you/people','you/preferences':'you/home','discover/event':'discover/calendar','discover/event-ritual':'discover/event','discover/saved-events':'tarot/journal','tarot/reflections':'tarot/journal','tarot/intentions':'tarot/journal','tarot/gratitude':'tarot/journal','tarot/library':'tarot/journal','tarot/write':'tarot/journal','tarot/page':'tarot/pages','tarot/month':'tarot/journal','tarot/today':'tarot/journal','tarot/pages':'tarot/journal','tarot/practice':'tarot/journal','tarot/day':'tarot/pages','discover/planets':'discover/calendar','discover/events':'discover/calendar','discover/cycles':'discover/life-path','kassandra/history':'kassandra/chat'};
 function parentOf(sec,t){
  const p=PARENT[sec+'/'+t];if(p)return p.split('/');
  if(sec==='discover')return YPAGES.includes(t)?['you','home']:['horoscope','overview'];
@@ -241,6 +241,8 @@ const OLD={'/oracle':'/tarot','/oracle/whispers':'/tarot/whisper','/oracle/tarot
  '/cosmos':'/discover/calendar','/cosmos/calendar':'/discover/calendar','/cosmos/moon':'/discover/moon','/cosmos/planets':'/discover/planets','/cosmos/celestial-events':'/discover/events',
  '/fortune':'/tarot/whisper','/whispers':'/tarot/whisper','/daily-fortune':'/tarot/whisper','/love':'/discover/affinity','/love-match':'/discover/affinity','/name-match':'/discover/resonance',
  '/chart':'/discover/birth-chart','/birth-chart':'/discover/birth-chart','/name-numerology':'/discover/name-within','/birth-numerology':'/discover/life-path','/calendar':'/discover/calendar','/universe':'/settings','/horoscopes':'/horoscope'};
+const MOVED={'you/zodiac':['you','identity'],'discover/dream-patterns':['discover','patterns',()=>V.ptF='dreams'],'discover/events':['discover','calendar'],'tarot/whisper':['home','today']};
+function moved(sec,t){const m=MOVED[sec+'/'+t];if(m&&m[2])m[2]();return m?[m[0],m[1]]:[sec,t]}
 const V={sec:'welcome',tab:{},period:'daily',hcat:'overview',exploreSign:null,q:{},love:{a:'',b:'',done:false},res:{a:'',b:'',done:false},syn:{name:'',date:'',time:'',unk:true,place:'',lat:'',lon:'',tz:'',done:false},
  tarot:{spread:'one',q:'',stage:'setup',picks:[],drawn:null,deck:null},chartSel:null,chartTab:'chart',paint:{},painting:false,say:null,auth:'up',busy:false,ob:'welcome',
  places:{},filter:{},search:'',edit:null,cal:{view:'month',month:'',day:''},jcal:{month:'',day:''},evOpen:null,birthDraft:null,jkey:'',jfilter:'all',jsearch:null,sheet:null,
@@ -259,6 +261,7 @@ function applyLocation(){
  const hm=/^\/horoscopes\/([a-z]+)$/.exec(path);
  if(hm){path='/horoscope/sign';search='?cat='+({general:'overview',finance:'money'}[hm[1]]||hm[1])}
  if(OLD[path]){path=OLD[path]}
+ {const [,a,b]=path.split('/');if(b&&MOVED[a+'/'+b]){const [x,y]=moved(a,b);path=x==='home'?'/':`/${x}/${y}`}}
  if(path+search!==location.pathname+location.search)history.replaceState(history.state,'',path+search);
  const [,sec='home',t='']=path.split('/'),q=Object.fromEntries(new URLSearchParams(search));
  if(!SECTIONS[sec]||sec==='home'){V.sec='home';V.tab.home='today';return}
@@ -294,8 +297,16 @@ const syncUrl=()=>{const u=pathFor(V.sec,tab(),viewQuery());if(u!==location.path
 history.scrollRestoration='manual';
 // a fresh Card Reading: back to the choice of spread, with no question, cards or interpretation
 function newReading(){const T=V.tarot;T.stage='setup';T.q='';T.picks=[];T.drawn=null;T.ai='';T.aiState='';T.savedId=null;V.tpop=null}
+// what the page in view is called, for the way back from the next one
+const SHORT={'discover/dreams':'Dreams','discover/new-dream':'Dreams','discover/dream':'Your Dream','discover/signs':'Synchronicity','discover/conn-reading':'Your Reading','tarot/intentions':'Intentions','tarot/practice':'Intentions','tarot/gratitude':'Gratitude','tarot/day':'This Day','tarot/month':'This Month','tarot/write':'Writing','discover/timeline':'Cosmic Calendar','discover/cycles':'Personal Year','you/person':'This Person','tarot/journal':'Journal','you/placement':'Placement','elements/crystals':'Crystals','elements/drink':'Herbal Cup','elements/burn':'Sacred Smoke','elements/chakras':'Chakras'};
+const nameOf=(sec,t)=>sec==='elements'&&/^(item|chapter|ritual)$/.test(t)?'Back':t===landing(sec)&&sec!=='kassandra'&&sec!=='settings'?SECTIONS[sec].label:SHORT[sec+'/'+t]||tabLabel(sec,t)||'Back';
+const hereName=()=>SECTIONS[V.sec]?nameOf(V.sec,tab()):'';
+// the way back says where it leads: the page this one was opened from, or the place it belongs to
+const backName=()=>{const st=history.state||{};if((st.d||0)>0&&st.from)return st.from;const [a,b]=parentOf(V.sec,tab());return SECTIONS[a]?nameOf(a,b):'Back'};
 function go(sec,t,opt={}){
  if(sec==='discover'&&(!t||t==='home')){sec='horoscope';t=null}
+ const whisper=sec==='tarot'&&t==='whisper',from=hereName();[sec,t]=moved(sec,t);
+ if(whisper)V.ritEve=false;
  stopAudio();V.confirmDel=false;V.ask=null;V.edit=null;V.tpop=null;V.cpEdit=false;V.spop=null;V.sheet=null;V.wpop=false;V.spk=false;V.jsub=null;V.insPop=false;V.letter=null;jLeave();jeLeave();
  history.replaceState(Object.assign({},history.state,{scroll:scrollY}),'');
  if(sec==='tarot'&&t==='reading')newReading();
@@ -303,8 +314,9 @@ function go(sec,t,opt={}){
  V.sec=sec;V.tab[sec]=t||landing(sec);
  // each page records how many steps into the app it is (d), so Back can return to the page it was opened from
  const d=(history.state&&history.state.d)||0;
- if(SECTIONS[sec])history[opt.replace?'replaceState':'pushState']({scroll:0,d:opt.replace?d:d+1},'',pathFor(sec,tab(),viewQuery()));
+ if(SECTIONS[sec])history[opt.replace?'replaceState':'pushState']({scroll:0,d:opt.replace?d:d+1,from:opt.replace?(history.state||{}).from||'':from},'',pathFor(sec,tab(),viewQuery()));
  render();window.scrollTo(0,0);
+ if(whisper)postMessage({kgo:'/?open=r1'},location.origin); // the Daily Whisper lives in the Morning Ritual
 }
 // Back returns to the page the reader came from; a page opened straight from a link (nothing to return to) goes to its parent
 const goBack=()=>{
@@ -1991,7 +2003,7 @@ views.discover=()=>{
  return `<div class="land dland dnight">${jdoor()}<header class="hl-top stay"><h1 class="cz">Discover</h1><p class="hgreet">${nm?esc(nm)+', the sky':'The sky'} has more to tell you</p></header>
  ${discoverLib()}</div>`
 };
-const GROUP_COMPAT=[['affinity','Signs'],['resonance','Names'],['synastry','Birth Charts']],GROUP_SKY=[['calendar','Calendar'],['moon','Moon'],['planets','Planets'],['events','Events']];
+const GROUP_COMPAT=[['affinity','Signs'],['resonance','Names'],['synastry','Birth Charts']],GROUP_SKY=[['calendar','Calendar'],['moon','Moon'],['planets','Planets'],['library','Library']];
 const GROUPS={};GROUP_COMPAT.forEach(([k])=>GROUPS[k]=GROUP_COMPAT);GROUP_SKY.forEach(([k])=>GROUPS[k]=GROUP_SKY);
 function groupTabs(t,h){
  const g=GROUPS[t],bar=`<div class="gtabs" role="tablist">${g.map(([k,l])=>`<button role="tab" aria-selected="${k===t}" class="${k===t?'on':''}" data-act="gtab" data-k="${k}">${l}</button>`).join('')}</div>`;
@@ -3911,7 +3923,7 @@ function ssHome(){
  <p class="ox-k ox-a" ${oxA(78,786)}>What have you noticed?</p>
  ${oxTile('11','Sacred Numbers','Explore the numbers you keep seeing.','data-go="discover" data-t="numbers"',oxA(62,845,366,300))}${oxTile('✧','Synchronicities','Explore meaningful coincidences.','data-go="discover" data-t="sync"',oxA(452,845,366,300))}
  <p class="ox-k ox-a" ${oxA(78,1168)}>What keeps returning?</p>
- ${oxTile('⁂','Patterns','Discover what keeps returning.','data-go="discover" data-t="patterns"',oxA(52,1227,760,313),'ox-wide')}`)}
+ ${oxTile('⁂','My Patterns','Discover what keeps returning.','data-go="discover" data-t="patterns"',oxA(52,1227,760,313),'ox-wide')}`)}
  </div></div>`,'dj ss ssh orx');
 }
 function ssNumbersView(){
@@ -4092,7 +4104,7 @@ function drHome(){
  <p class="ox-k ox-kq ox-a" ${oxA(72,934)}>How did you feel when you woke up? · Optional</p><div class="fchips ss-chips ox-chips ox-a" ${oxA(68,990,750)}>${DR_MOODS.map(([k,l])=>`<button class="fchip" role="radio" aria-checked="${D.mood===k}" data-dr="mood" data-v="${k}">${l}</button>`).join('')}</div>
  <button class="btn ox-btn ox-a" ${oxA(143,1222,590,96)} data-dr="go">Explore My Dream</button>
  <p class="ox-later ox-a" ${oxA(96,1330,688)}><i aria-hidden="true"></i><button class="dr-link dr-later" data-dr="later">Save without interpreting</button><i aria-hidden="true"></i></p>
- ${oxTile('⁂','Dream Patterns','Symbols that return to you','data-go="discover" data-t="dream-patterns"',oxA(45,1398,380,214))}${oxTile('❦','Dream Archive','Revisit your dreams','data-go="discover" data-t="dream-journal"',oxA(452,1398,381,214))}`)}
+ ${oxTile('⁂','My Patterns','Symbols that return to you','data-go="discover" data-t="dream-patterns"',oxA(45,1398,380,214))}${oxTile('❦','Dream Archive','Revisit your dreams','data-go="discover" data-t="dream-journal"',oxA(452,1398,381,214))}`)}
  </div></div>`,'dj ss dr orx');
 }
 // a saved dream, read again in the same layout: add forgotten details, read it again, keep it out of patterns, or delete it
@@ -4648,7 +4660,7 @@ function rdList(){
 const rdRow=x=>`<div class="rd-row"><button class="dr-entry" data-rd="open" data-k="${esc(x.k)}"><i class="rd-ic" style="background-image:url(${JA}ic-${rdIcon(x)}.webp)"></i><span class="dr-d">${esc(x.kind)} · ${ymdLong(x.day,{day:'numeric',month:'long'})}</span><strong>${esc(x.title)}</strong>${x.line?`<span class="dr-s">${esc(x.line)}</span>`:''}${x.refl.length?`<span class="dr-f">${x.refl.length} reflection${x.refl.length>1?'s':''}</span>`:''}</button><button class="rd-fav" data-rd="fav" data-k="${esc(x.k)}" aria-pressed="${x.fav}" aria-label="${x.fav?'Remove from My Library':'Keep in My Library'}">${x.fav?'♥':'♡'}</button></div>`;
 function rdView(){
  const all=rdAll(),F=rdF(),auto=S.settings.autosave!==false;
- return jrPage('read','My Readings',`<div class="jr-stat ox-a" style="left:calc(var(--u)*67)"><b>${all.length}</b><span>Saved readings</span></div><div class="jr-stat ox-a" style="left:calc(var(--u)*450)"><b>${all.filter(x=>x.fav).length}</b><span>In My Library</span></div>`,`
+ return jrPage('read','My Readings',`<div class="jr-stat ox-a" style="left:calc(var(--u)*67)"><b>${all.length}</b><span>Saved readings</span></div><div class="jr-stat ox-a" style="left:calc(var(--u)*450)"><b>${all.filter(x=>x.fav).length}</b><span>In My Library</span></div>`,`${keptTabs('readings')}
  <div class="field"><label for="rdq" class="sr-only">Search your readings</label><input type="search" id="rdq" placeholder="Search titles, cards, symbols, numbers, names…" value="${esc(F.q)}" autocomplete="off"></div>
  <div class="fchips ss-chips rd-cats"><button class="fchip" role="radio" aria-checked="${!F.cat}" data-rd="cat" data-v="">All Readings</button>${RD_CATS.filter(([k])=>all.some(x=>x.cat===k)||F.cat===k).map(([k,l])=>`<button class="fchip" role="radio" aria-checked="${F.cat===k}" data-rd="cat" data-v="${k}">${l}</button>`).join('')}</div>
  <details class="cn-more rd-more"${F.fav||F.refl||F.range!=='all'||F.sort!=='new'?' open':''}><summary>Sort and filter</summary>
@@ -4781,6 +4793,7 @@ function calFind(ref){if(!ref)return null;const t=Date.parse(ref.slice(-13)+':00
 // the event's own record: saved by choice, a reminder, a completed ritual; it stays while any of the three is there
 const calBm=ref=>S.bookmarks.find(b=>b.kind==='event'&&b.ref===ref);
 const calSaved=b=>!!b&&(b.data||{}).saved!==false;
+const calKept=ref=>calSaved(calBm(ref))||hearted('event:'+ref);
 function calBmSet(e,patch){
  const ref=evRef(e);let b=calBm(ref);
  if(!b){b={id:uuid(),kind:'event',ref,data:Object.assign(evData(e),{saved:false,k:e.k,sign:e.sign}),at:new Date().toISOString()};S.bookmarks.push(b)}
@@ -4966,11 +4979,13 @@ function jxLib(){
  const CM={tarot:'tarot',dreams:'dreams',numbers:'signs',sync:'signs',patterns:'signs',numerology:'signs',connections:'connections',kassandra:'kassandra'};
  rdAll().filter(x=>x.fav).forEach(x=>{const m=rdM(x.k);out.push({k:x.k,cat:CM[x.cat]||'tarot',title:x.title,day:(m.favAt||x.at||x.day||'').slice(0,10),at:m.favAt||x.at,open:`data-rd="open" data-k="${esc(x.k)}"`})});
  Object.entries(rdMeta().data||{}).filter(([k,v])=>v.fav&&v.snap&&/^(event|sky|place|crystal):/.test(k)).forEach(([k,v])=>out.push({k,cat:k.startsWith('event:')?'events':k.startsWith('crystal:')?'crystals':'sky',title:v.snap.title,day:(v.favAt||'').slice(0,10)||dkey(),at:v.favAt,open:k.startsWith('crystal:')?`data-cx="open" data-id="${esc(k.slice(8))}"`:k.startsWith('event:')?`data-cal="open" data-ref="${esc(k.slice(6))}"`:k.startsWith('place:')?`data-mc="pl" data-p="${esc(k.slice(6))}"`:`data-jx="open" data-k="${esc(k)}"`}));
+ S.bookmarks.filter(b=>b.kind==='event'&&calSaved(b)&&!out.some(x=>x.k==='event:'+b.ref)).forEach(b=>out.push({k:'event:'+b.ref,cat:'events',title:(b.data||{}).name||'A celestial event',day:(b.at||'').slice(0,10)||dkey(),at:b.at,open:`data-cal="open" data-ref="${esc(b.ref)}"`}));
  return out.sort((a,b)=>String(b.at)>String(a.at)?1:-1);
 }
 function jxUnheart(k){
  if(k.startsWith('whisper:')){const d=k.slice(8);S.saved=S.saved.filter(x=>x.date!==d);save();syncFortune(d);toast('Removed from My Library');return}
  if(k.startsWith('bk:horoscope:')){const r=k.slice(13);S.bookmarks=S.bookmarks.filter(b=>!(b.kind==='horoscope'&&b.ref===r));save();C.deleteBookmark&&C.deleteBookmark('horoscope',r);toast('Removed from My Library');return}
+ if(k.startsWith('event:')){const ev=calFind(k.slice(6)),b=calBm(k.slice(6));if(b&&ev)calBmSet(ev,{saved:false});else if(b){S.bookmarks=S.bookmarks.filter(x=>x!==b);save();C.deleteBookmark&&C.deleteBookmark('event',b.ref)}}
  heartSet(k,false);
 }
 // the months of the journey and what each holds
@@ -5012,6 +5027,8 @@ function jxHome(){
  ${months.length>3?`<div class="field"><label for="jxmsel">Another month</label><select id="jxmsel"><option value="">Choose a month…</option>${months.map(m=>`<option value="${m}">${ymdLong(m+'-01',{month:'long',year:'numeric'})}</option>`).join('')}</select></div>`:''}`
  :'<p class="muted center">Your journey begins with your first page. Whatever you write, intend or keep will gather here, month by month.</p>'}`,'jx');
 }
+const keptTabs=cur=>`<div class="kp-tabs" role="tablist" aria-label="What you have kept">${[['tarot','library','My Library'],['discover','readings','Readings'],['discover','saved-events','Events']].map(([a,b,l])=>`<button role="tab" aria-selected="${cur===b}" data-kept="${a}/${b}">${l}</button>`).join('')}</div>`;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-kept]');if(!t||t.getAttribute('aria-selected')==='true')return;const [a,b]=t.dataset.kept.split('/');go(a,b,{replace:true})});
 const JXR_F=[['','All'],['evening','Evening Ritual'],['free','Free entries'],['oracle','Oracle'],['calendar','Calendar'],['event','Calendar'],['sky','Sky'],['horoscope','Horoscope'],['signs','Signs'],['kassandra','Kassandra']];
 function jxReflections(){
  const F=V.jxR||(V.jxR={q:'',src:'',m:''}),all=jxAll().filter(x=>x.cat==='reflection'),q=F.q.trim().toLowerCase();
@@ -5048,7 +5065,7 @@ function jxGratitude(){
 }
 function jxLibrary(){
  const F=V.jxL||(V.jxL={q:'',c:''}),all=jxLib(),q=F.q.trim().toLowerCase(),l=all.filter(x=>(!F.c||x.cat===F.c)&&(!q||(x.title+' '+(JX_LC.find(c=>c[0]===x.cat)||['',''])[1]).toLowerCase().includes(q)));
- return jrPage('lib','My Library','',`
+ return jrPage('lib','My Library','',`${keptTabs('library')}
  <div class="field"><label for="jxlq" class="sr-only">Search your library</label><input type="search" id="jxlq" data-f="jxL" placeholder="Search your library…" value="${esc(F.q)}" autocomplete="off"></div>
  <div class="fchips ss-chips rd-cats"><button class="fchip" role="radio" aria-checked="${!F.c}" data-jx="lc" data-v="">All</button>${JX_LC.filter(([k])=>all.some(x=>x.cat===k)||F.c===k).map(([k,l2])=>`<button class="fchip" role="radio" aria-checked="${F.c===k}" data-jx="lc" data-v="${k}">${l2}</button>`).join('')}</div>
  <div class="dr-book jr-panel" id="jxlist">${l.map(x=>`<div class="rd-row"><button class="dr-entry" ${x.open}><span class="dr-d">${(JX_LC.find(c=>c[0]===x.cat)||['',''])[1]} · ${ymdLong(x.day,{day:'numeric',month:'long'})}</span><strong>${esc(x.title)}</strong></button><button class="rd-fav" data-jx="unheart" data-k="${esc(x.k)}" aria-label="Remove from My Library">♥</button></div>`).join('')||`<p class="muted center">${all.length?'Nothing matches.':'Whenever something resonates, give it a heart: a Whisper, a horoscope, a reading, an event or an insight from the Sky. It will be kept here, as it was.'}</p>`}</div>
@@ -5225,7 +5242,7 @@ document.addEventListener('click',e=>{
   if(a==='sv'){V.calSv=v;return render()}
   if(a==='unsave'){const b=calBm(c.dataset.ref);if(b){S.bookmarks=S.bookmarks.filter(x=>x!==b);C.deleteBookmark&&C.deleteBookmark('event',b.ref);save();toast('Removed from Saved Events')}return render()}
   const ev=calFind(V.calRef);if(!ev)return;const ref=evRef(ev);
-  if(a==='save'){const b=calBm(ref);calBmSet(ev,{saved:!calSaved(b)});toast(calSaved(calBm(ref))?'Saved to Saved Events':'Removed from Saved Events');return render()}
+  if(a==='save'){const on=!calKept(ref);calBmSet(ev,{saved:on});if(!on&&hearted('event:'+ref))rdSet('event:'+ref,{fav:false,favAt:''});toast(on?'Kept in your Journal, with your Saved Events':'No longer kept');return render()}
   if(a==='rem'){V.calRem=V.calRem===ref?null:ref;render();return calRemPreview()}
   if(a==='remsave'){const r={before:$('#calrb').checked,day:$('#calrd').checked,time:$('#calrt').value||'08:00'};if(!r.before&&!r.day){toast('Choose the day before, the day itself, or both');return}calBmSet(ev,{rem:r});V.calRem=null;toast('Reminder set · kept in Saved Events');return render()}
   if(a==='remoff'){calBmSet(ev,{rem:null});V.calRem=null;toast('Reminder removed');return render()}
@@ -5347,11 +5364,11 @@ const mcTrLine=x=>x.kind==='house'?`Reflect on ${HOUSE[x.h-1]}, with ${TR_INV[x.
 const mcTrRow=x=>`<button class="dr-entry mc-tr ${x.tier}" data-mc="tr" data-k="${esc(x.key)}"><span class="dr-d">${({milestone:'A milestone',long:'A long chapter',medium:'A medium cycle',short:'A short influence'})[x.tier]} · ${mcTrWhen(x)}</span><strong>${esc(mcTrTitle(x))}</strong><span class="dr-s">${esc(mcTrSub(x))}</span><span class="dr-x">${esc(mcTrLine(x))}</span></button>`;
 function mcCycles(){
  const v=V.mcCv||'now',l=mcTransits(),c=myChart();
- if(!l)return mcPage(`${hdr('My Cosmic Cycles',{sub:'The celestial chapters unfolding in your life.'})}${mcNeed('Add your birth date to see how the moving planets meet your own chart.')}`);
+ if(!l)return mcPage(`${hdr('My Transits',{sub:'The celestial chapters unfolding in your life.'})}${mcNeed('Add your birth date to see how the moving planets meet your own chart.')}`);
  const now=Date.now(),act=l.filter(x=>x.a<=now&&x.b>=now),ah=l.filter(x=>x.a>now&&x.tier!=='short').sort((a,b)=>a.a-b.a),past=l.filter(x=>x.b<now&&x.tier!=='short').sort((a,b)=>b.b-a.b);
  const L=(v==='now'?act.filter(x=>x.tier!=='short'):v==='ahead'?ah.slice(0,12):past.slice(0,12)),sh=v==='now'?act.filter(x=>x.tier==='short'):[],span=[now,now+548*DAY],tl=[...act,...ah].filter(x=>x.tier!=='short').slice(0,7);
  const bar=x=>{const a=Math.max(x.a,span[0]),b=Math.min(x.b,span[1]),w=span[1]-span[0];return `<div class="mc-tl-r"><span>${esc(x.kind==='house'?`${x.P} · ${CJ_ORD(x.h)} house`:x.ret?`${x.P} return`:`${x.P} ${x.asp} ${x.N}`)}</span><i><b class="${x.tier}" style="left:${((a-span[0])/w*100).toFixed(1)}%;width:${Math.max(2,(b-a)/w*100).toFixed(1)}%"></b></i></div>`};
- return mcPage(`${hdr('My Cosmic Cycles',{sub:'The celestial chapters unfolding in your life.'})}
+ return mcPage(`${hdr('My Transits',{sub:'The celestial chapters unfolding in your life.'})}
  <div class="fchips ss-chips mc-top">${[['now','Now'],['ahead','Ahead'],['past','Past']].map(([k,t])=>`<button class="fchip" role="radio" aria-checked="${v===k}" data-mc="cv" data-v="${k}">${t}</button>`).join('')}</div>
  ${c.known?'':`<p class="muted small center">Without your birth time and place, houses cannot be placed, so these cycles show only the planets meeting your natal planets. <button class="link" data-go="settings" data-t="birth">Add birth details</button></p>`}${mcApprox()}
  <div class="dr-book">${L.map(mcTrRow).join('')||`<p class="muted center">${v==='now'&&sh.length?'No long chapters are active right now.':v==='now'?'No major transits are active right now: a quiet sky for you.':v==='ahead'?'No major transits begin in the next eighteen months.':'No major transits in the last two years.'}</p>`}</div>
@@ -5361,7 +5378,7 @@ function mcCycles(){
 }
 function mcTransitView(){
  const l=mcTransits()||[],x=l.find(y=>y.key===V.mcT);
- if(!x)return mcPage(`${hdr('Personal Transit')}<p class="muted center">This cycle is no longer in view.</p><button class="btn" data-go="you" data-t="cycles">My Cosmic Cycles</button>`);
+ if(!x)return mcPage(`${hdr('Personal Transit')}<p class="muted center">This cycle is no longer in view.</p><button class="btn" data-go="you" data-t="cycles">My Transits</button>`);
  const area=x.kind==='house'?HOUSE[x.h-1]:'',d=t=>ymdLong(dkey(new Date(t)),{day:'numeric',month:'long',year:'numeric'});
  const happen=x.kind==='house'?`${x.P} is moving through the ${CJ_ORD(x.h)} house of your chart, in ${sIdx(x.sign).name}: the area traditionally associated with ${area}.`:x.ret?`${x.P} returns to the place it held when you were born, about every ${x.P==='Saturn'?'29':'12'} years.`:`Transiting ${x.P} is ${ASP_PH[x.asp]} your natal ${x.N}.`;
  const sym=x.kind==='house'?`In astrology, ${x.P} is associated with ${TR_P[x.P]}. Passing through this area, it invites reflection on ${HOUSE_T[x.h-1].toLowerCase().replace('&','and')}.`:x.ret?(x.P==='Saturn'?'Traditionally a threshold of maturity: a time to review the foundations of your life and choose what to carry into the next chapter.':'Traditionally a renewal of growth, learning and hope, as one twelve-year cycle closes and another begins.'):`This transit brings ${TR_P[x.P]} into contact with your ${pmOf(x.N)}. The two ${ASPT[x.asp]}.`;
@@ -5396,9 +5413,9 @@ function mcHome(){
  ${miss?`<p class="muted small center">Add your birth ${hasBirthDate()?'time and birthplace':'date, time and birthplace'} to discover more of your celestial blueprint. <button class="link" data-go="settings" data-t="birth">Add birth details</button></p>`:''}
  <div class="list mc-doors">
  ${ssDoor('✶','My Birth Chart','The celestial map of the moment you were born.','data-go="you" data-t="chart"')}
- ${ssDoor('☉','My Zodiac','Discover your Sun, Moon and Rising signs.','data-go="you" data-t="zodiac"')}
+ 
  ${ssDoor('✧','My Cosmic Identity','Your nature, strengths and potential for growth.','data-go="you" data-t="identity"')}
- ${ssDoor('☾','My Cosmic Cycles','The celestial chapters unfolding in your life.','data-go="you" data-t="cycles"')}
+ ${ssDoor('☾','My Transits','The celestial chapters unfolding in your life.','data-go="you" data-t="cycles"')}
  ${ssDoor('♡','My Relationships','Explore the connections between your universe and others.','data-go="you" data-t="people"')}
  ${ssDoor('⚙','My Preferences','Make Kosmia your own.','data-go="you" data-t="preferences"')}</div>`,'home');
 }
@@ -5434,6 +5451,7 @@ function mcChart(){
  <div class="bc-tabs" role="radiogroup" aria-label="What to show">${[['placements','Placements'],['houses','Houses'],['aspects','Aspects']].map(([k,t])=>`<button class="bc-tab" role="radio" aria-checked="${v===k}" data-mc="ch" data-v="${k}">${t}</button>`).join('')}</div>
  <div class="bc-list"><i class="bc-lil l" aria-hidden="true"></i><i class="bc-lil r" aria-hidden="true"></i>${rows.length?rows.slice(pg*BC_N,pg*BC_N+BC_N).join(''):`<p class="bc-none">${none}</p>`}${pager}</div>
  <h2 class="bc-ef"><i aria-hidden="true"></i><span>Explore Further</span><i aria-hidden="true"></i></h2>
+ <button class="btn ci-btn bc-ask bc-tr" data-go="you" data-t="cycles">See My Transits</button>
  <button class="btn ci-btn bc-ask" data-act="kasask" data-q="Explain my birth chart simply: my Sun, Moon and Rising, and the one aspect most worth understanding.">Ask Kassandra about my chart</button>
  <details class="how ci-how bc-how"><summary><span>How this is worked out</span></summary><p>Tropical zodiac, geocentric positions from the Astronomy Engine ephemeris, using your birth time in the historical local time of ${esc(b.tz||'your birthplace')}. Houses are whole-sign. Aspect orbs: 8° for conjunctions and oppositions, 6° for squares and trines, 4° for sextiles.</p></details>`);
 }
@@ -5464,23 +5482,22 @@ function mcPlacement(){
  ${mbox(`<h3>A Question for You</h3><p class="quote center">“${esc(x.q)}”</p>`,'dr-q')}
  <div class="ss-acts"><button class="btn ghost cj-heart" data-heart="${esc(hk)}" data-snap-t="${esc(x.title)}" aria-pressed="${hearted(hk)}" style="--fill:${hearted(hk)?'currentColor':'none'}">${IC.heart} ${hearted(hk)?'In My Library':'Keep in My Library'}</button><button class="btn ghost" data-jx="write" data-link="${esc(hk)}" data-t="${esc('My Cosmos — '+x.title)}">Write a Reflection</button></div>
  <div class="ss-acts"><button class="btn ghost" data-act="kasask" data-q="${esc(`In my birth chart I have ${x.title}. Help me understand what it may say about me.`)}">Ask Kassandra</button></div>
- ${(()=>{const n=(V.mcP||'').split(':')[1],k=n==='Sun'?'sun':n==='Moon'?'moon':PLK[n]?'pl:'+n:'';return k?flowRow([[`Where ${n==='Sun'||n==='Moon'?'the '+n:n} is today`,`data-sky="${k}"`],['My Cosmic Cycles','data-go="you" data-t="cycles"']]):''})()}
+ ${(()=>{const n=(V.mcP||'').split(':')[1],k=n==='Sun'?'sun':n==='Moon'?'moon':PLK[n]?'pl:'+n:'';return k?flowRow([[`Where ${n==='Sun'||n==='Moon'?'the '+n:n} is today`,`data-sky="${k}"`],['My Transits','data-go="you" data-t="cycles"']]):''})()}
  ${x.rel.length?`${ssHead('Related Placements')}<div class="dr-book">${x.rel.map(([k,t])=>`<button class="dr-entry" data-mc="pl" data-p="${esc(k)}"><strong>${esc(t)}</strong></button>`).join('')}</div>`:''}`,'place');
 }
-/* ---------- My Zodiac and My Cosmic Identity ---------- */
+/* ---------- My Cosmic Identity ---------- */
 const MC_Z={sun:['Your Sun','The Essence of Who You Are','Identity, vitality, conscious desires and self-expression.','Your sense of self tends to shine'],moon:['Your Moon','The World Within You','Emotional needs, instinctive responses and inner security.','Your feelings tend to move'],rising:['Your Rising','The Way You Meet the World','Outward presence, first impressions and approach to new experiences.','You tend to meet the world']};
-function mcZodiac(){
- const c=myChart(),L=mcLights(),open=V.mcZ||'';
- const sec=([n,,s,k])=>{const id=n.toLowerCase(),Z=MC_Z[id],on=open===id;
-  return `<section class="mc-z${on?' open':''}"><button class="mc-zh" data-mc="z" data-v="${id}" aria-expanded="${on}"><span class="mc-g">${s?s.g:'?'}</span><span><span class="dr-d">${Z[0]}</span><strong>${Z[1]}</strong><span class="mc-zs">${s?s.name:k==='uncertain'?'Uncertain without a birth time':'Unknown without a birth time and place'}</span></span><span class="lr-c">${IC.chev}</span></button>
-  ${on?(s?`<div class="mc-zb"><p class="dr-d">${s.name} · ${s.g} · ${s.el} · ${s.mod}</p><h4>What It Represents</h4><p>${Z[2]}</p><h4>How It May Express Itself</h4><p>${Z[3]} ${STYLE[s.id]}. ${id==='sun'?esc(SIGN_DESC[s.id]):''}</p><h4>Your Strengths</h4><p>${SIGN_KEYS[s.id].join(', ')}.</p><h4>Your Growth Opportunities</h4><p>${SIGN_GROW[s.id]}</p><h4>In Everyday Life</h4><p>You may notice it in ${SIGN_LIFE[s.id]}.</p></div>`
-   :`<div class="mc-zb"><p>${k==='uncertain'?`The Moon changed sign on your birth day (from ${sIdx(c.moonRange[0]).name} to ${sIdx(c.moonRange[1]).name}), so your Moon sign depends on your birth time.`:'Your Rising sign depends on the exact time and place of your birth.'}</p><button class="btn ghost" data-go="settings" data-t="birth">Add birth details</button></div>`):''}</section>`};
+// the Sun, Moon and Rising, each opening to what it represents, how it may show, its gifts and its growth
+function ciLights(c){
+ const L=mcLights(),IM={sun:SJA+'ic-sun',moon:SJA+'ic-moon',rising:CI+'nm-i-sphere'};
+ const row=([n,,s,k])=>{const id=n.toLowerCase(),Z=MC_Z[id];
+  return `<details class="ci-lt" data-k="${id}"${V.mcZ===id?' open':''}><summary><i class="ci-li" aria-hidden="true" style="background-image:url(${IM[id]}.webp)"></i><span class="ci-lx"><strong>${Z[0]}${s?` in ${s.name}`:''}</strong><span>${s?Z[1]:k==='uncertain'?'Uncertain without a birth time':'Unknown without a birth time and place'}</span></span><i class="ci-lc" aria-hidden="true"></i></summary><div class="ci-lb">${s?`<p><b>${s.el} · ${s.mod}.</b> ${Z[2]}</p><p><b>How it may express itself.</b> ${Z[3]} ${STYLE[s.id]}. ${id==='sun'?esc(SIGN_DESC[s.id]):''}</p><p><b>Your strengths.</b> ${SIGN_KEYS[s.id].join(', ')}.</p><p><b>Your growth.</b> ${SIGN_GROW[s.id]}</p><p><b>In everyday life.</b> You may notice it in ${SIGN_LIFE[s.id]}.</p>`
+   :`<p>${k==='uncertain'?`The Moon changed sign on your birth day (from ${sIdx(c.moonRange[0]).name} to ${sIdx(c.moonRange[1]).name}), so your Moon sign depends on your birth time.`:'Your Rising sign depends on the exact time and place of your birth.'}</p><button class="btn ci-btn" data-go="settings" data-t="birth">Add birth details</button>`}</div></details>`};
  const [S1,M1,R1]=L.map(x=>x[2]);
- const tog=S1?`Your ${S1.name} Sun is associated with ${SIGN_KEYS[S1.id].slice(0,2).join(' and ').toLowerCase()}${M1?`, while your ${M1.name} Moon brings themes of ${SIGN_KEYS[M1.id].slice(0,2).join(' and ').toLowerCase()}`:''}.${R1?` Your ${R1.name} Rising introduces ${SIGN_KEYS[R1.id][0].toLowerCase()} in the way you meet the world.`:''} ${M1||R1?`Together, these placements invite reflection on the balance between ${[S1,M1,R1].filter(Boolean).map(s=>EL_TXT[s.el][0].split(' and ')[0].toLowerCase()).filter((v,i,a)=>a.indexOf(v)===i).join(', ').replace(/, ([^,]*)$/,' and $1')}.`:'Add your birth time and place to see your Three Lights together.'}`:'';
- return mcPage(`${hdr('My Zodiac',{sub:'Your Sun, Moon and Rising signs.'})}<div class="mc-zs-w">${L.map(sec).join('')}</div>
- ${ssHead('Your Three Lights Together')}<div class="dr-text"><p>${esc(tog)}</p></div>
- ${flowRow([['Today’s Horoscope','data-sky="sign"'],['My Birth Chart','data-go="you" data-t="chart"'],['My Relationships','data-go="you" data-t="people"']])}`,'zod');
+ const tog=M1||R1?`Together, these placements invite reflection on the balance between ${[S1,M1,R1].filter(Boolean).map(s=>EL_TXT[s.el][0].split(' and ')[0].toLowerCase()).filter((v,i,a)=>a.indexOf(v)===i).join(', ').replace(/, ([^,]*)$/,' and $1')}.`:'Add your birth time and place to see your Three Lights together.';
+ return `<h2 class="ci-h ci-hr ci-hw"><span>Your Three Lights</span><i class="ci-rule" aria-hidden="true"></i></h2><div class="ci-ll">${L.map(row).join('')}</div><p class="ci-tog">${esc(tog)}</p>`;
 }
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('ci-lt'))V.mcZ=d.open?d.dataset.k:(V.mcZ===d.dataset.k?'':V.mcZ)},true);
 function mcElements(c){
  const pts=c.pl.filter(p=>!(p.n==='Moon'&&c.moonRange)).map(p=>sIdx(p.sign).el).concat(c.known&&c.ang?[sIdx(Math.floor(c.ang.asc/30)).el]:[]),n=pts.length,cnt={Fire:0,Earth:0,Air:0,Water:0};pts.forEach(e=>cnt[e]++);
  return Object.entries(cnt).map(([e,v])=>[e,Math.round(v/n*100),v]).sort((a,b)=>b[1]-a[1]);
@@ -5488,7 +5505,7 @@ function mcElements(c){
 /* My Cosmic Identity: a full painted page (/k/a/c/ci-page.webp: night sky, cloud arch with the Sun and Moon, paper,
    closing landscape) under the shared frame. Every section's picture, the sign's figure, the dividers, the element panel
    and the life-path card are paintings laid under the live words; the paper grows with what there is to say. */
-const CI='/k/a/c/',CI_T=520,CI_B=480;
+const CI='/k/a/c/',SJA='/k/a/j/',CI_T=520,CI_B=480;
 function mcIdentity(){
  const c=myChart();
  const sl=(y,h,inner,px=0)=>`<div class="ox-sl" style="height:calc(var(--u)*${h}${px?' + 1px':''});${px?'margin-top:-1px;':''}background-image:url(${CI}ci-page.webp);background-position:0 calc(var(--u)*${-y}${px?' + 1px':''})">${inner}</div>`;
@@ -5502,7 +5519,7 @@ function mcIdentity(){
  const por=`${nm?esc(nm)+', y':'Y'}our ${s.name} Sun is associated with ${SIGN_KEYS[s.id].join(', ').toLowerCase()}${m?`, and your ${m.name} Moon with ${SIGN_KEYS[m.id].slice(0,2).join(' and ').toLowerCase()}`:''}${r?`; with ${r.name} rising, you may meet the world ${STYLE[r.id].split(',')[0]}`:''}. ${el[0][0]} is your strongest element, bringing ${EL_TXT[el[0][0]][1]}${el[3][2]===0?`, while ${el[3][0]} is absent from your chart, a quality you may find yourself drawn to in others`:''}. ${m&&m.el!==s.el?`Your Sun and Moon speak different elemental languages, ${s.el.toLowerCase()} and ${m.el.toLowerCase()}: part of you may seek ${EL_TXT[s.el][1].split(',')[0]}, while another needs ${EL_TXT[m.el][1].split(',')[0]}. Both belong to you.`:m?`Your Sun and Moon share the element of ${s.el.toLowerCase()}, so what you want and what you need often move together.`:''}`;
  const pic=(f,k='')=>`<i class="ci-pic ${k}" aria-hidden="true" style="background-image:url(${CI}${f}.webp)"></i>`,div='<i class="ci-div" aria-hidden="true"></i>';
  const sec=(f,h,t,k='')=>`<section class="ci-s ${k}">${pic(f)}<h2 class="ci-h">${h}</h2><p>${t}</p></section>`;
- return page(`<section class="ci-s ci-por"><h2 class="ci-h ci-hr"><span>Your Cosmic Portrait</span><i class="ci-rule" aria-hidden="true"></i></h2>${pic('ci-sphere')}<p>${por}</p></section>${div}
+ return page(`<section class="ci-s ci-por"><h2 class="ci-h ci-hr"><span>Your Cosmic Portrait</span><i class="ci-rule" aria-hidden="true"></i></h2>${pic('ci-sphere')}<p>${por}</p></section>${ciLights(c)}${div}
  ${sec('zn-'+s.id,'Your Nature',esc(SIGN_BLURB[s.id]),'ci-zn')}${div}
  ${sec('ci-crystals','Your Strengths',esc([...new Set([s,m,r].filter(Boolean).flatMap(x=>SIGN_KEYS[x.id]))].join(' · ')))}${div}
  ${sec('ci-peak','Your Growth Opportunities',esc(SIGN_GROW[s.id])+(m&&m.id!==s.id?' '+esc(SIGN_GROW[m.id]):''))}${div}
@@ -5571,7 +5588,7 @@ const sw=(id,on,l,s)=>`<label class="row mc-sw"><input type="checkbox" class="cb
 function mcNotifPage(){
  const n=S.notif,d=n.moons||'';
  return `<div class="stack"><h1>Notifications &amp; Reminders</h1><p class="note">Kosmia keeps these choices now. Today, reminders appear when you open Kosmia; notifications on your phone will follow once push delivery is switched on, and your browser will ask first. Nothing is ever sent in a hurried or fearful tone.</p>
- ${panel(`${sw('n_mr',n.mr,'Morning Ritual','A gentle invitation to begin your day.')}${sw('n_er',n.er,'Evening Ritual','A moment to reflect before resting.')}${sw('n_nm',!!d&&n.nm!==false,'New Moon','Prepare for a new lunar cycle.')}${sw('n_fm',!!d&&n.fm!==false,'Full Moon','An invitation to reflect and release.')}${sw('n_ecl',n.ecl,'Eclipses','Upcoming solar and lunar eclipses.')}${sw('n_cyc',n.cyc,'Personal Cosmic Cycles','Significant changes in your personal transits.')}${sw('n_on',n.on,'Daily horoscope','')}${sw('n_wh',n.whisper,'Daily Whisper','')}`)}
+ ${panel(`${sw('n_mr',n.mr,'Morning Ritual','A gentle invitation to begin your day.')}${sw('n_er',n.er,'Evening Ritual','A moment to reflect before resting.')}${sw('n_nm',!!d&&n.nm!==false,'New Moon','Prepare for a new lunar cycle.')}${sw('n_fm',!!d&&n.fm!==false,'Full Moon','An invitation to reflect and release.')}${sw('n_ecl',n.ecl,'Eclipses','Upcoming solar and lunar eclipses.')}${sw('n_cyc',n.cyc,'My Transits','Significant changes in your personal transits.')}${sw('n_on',n.on,'Daily horoscope','')}${sw('n_wh',n.whisper,'Daily Whisper','')}`)}
  ${panel(`<h3>Default celestial event reminders</h3><div class="field"><label for="n_def">When</label><select id="n_def">${[['before','The day before'],['day','On the day'],['both','The day before and on the day']].map(([v,l])=>`<option value="${v}" ${(d||'day')===v?'selected':''}>${l}</option>`).join('')}</select></div><div class="field"><label for="n_time">Time</label><input type="time" id="n_time" value="${n.time}"></div><p class="muted small">A reminder set on a single event in the Calendar replaces this one for that event, so nothing arrives twice. <button class="link" data-go="discover" data-t="saved-events">Manage event reminders</button></p>`)}
  ${panel(`<label class="row"><input type="checkbox" id="n_q" ${n.quiet?'checked':''} class="cb"> Quiet hours</label><div class="row two"><div class="field"><label for="n_qf">From</label><input type="time" id="n_qf" value="${n.quietFrom}"></div><div class="field"><label for="n_qt">To</label><input type="time" id="n_qt" value="${n.quietTo}"></div></div>`)}</div>`;
 }
@@ -5592,7 +5609,7 @@ function mcRegionPage(){
 const mcDisplayExtra=()=>{const st=S.settings;return panel(`<h3>Comfort</h3>${sw('d_ct',st.contrast,'Enhanced contrast','Clearer text over the painted backgrounds.')}${sw('d_rd',st.readmode,'Reading mode','Long interpretations on a calm, plain page.')}<p class="muted small">Ambient soundscapes are not part of Kosmia yet.</p>`)};
 const mcPrivacyExtra=()=>{const st=S.settings,others=cnPeople().filter(p=>p.date).length;return panel(`<h3>Permissions</h3>${sw('p_ji',st.jInsights===true,'Journal insights','Let the Journal notice recurring words, themes and lunar rhythms in your entries, on this device.')}${sw('p_pat',st.patterns!==false,'Oracle patterns','Let Patterns gather themes across dreams, readings, signs and reflections.')}<p class="muted small">Your Journal never reaches Kassandra or Oracle patterns on its own; an entry is shared with Kassandra only when you choose Talk about this.</p><p class="muted small">Journal protection with your device’s lock is not available in the web app yet.</p>`)+panel(`<h3>Other people’s details</h3><p class="muted small">You keep birth details for ${others} ${others===1?'person':'people'}, each only with their agreement. They stay private to your account.</p>${others?'<button class="btn ghost" data-mc="clearothers">Remove everyone’s birth details</button>':''}<h3>Delete personal content</h3><p class="muted small">Entries, readings and people can each be deleted where they live:</p><div class="ss-acts"><button class="btn ghost sm" data-go="tarot" data-t="journal">Journal</button><button class="btn ghost sm" data-go="discover" data-t="readings">My Readings</button><button class="btn ghost sm" data-go="you" data-t="people">My Relationships</button></div>`)};
 /* ---------- routes, actions, and returning to the exact place ---------- */
-{const MCV={home:mcHome,chart:mcChart,placement:mcPlacement,zodiac:mcZodiac,identity:mcIdentity,cycles:mcCycles,transit:mcTransitView,people:mcPeople,person:mcPerson,'person-edit':mcPersonEdit,preferences:mcPrefs};const vy=views.you;views.you=()=>MCV[tab()]?MCV[tab()]():vy()}
+{const MCV={home:mcHome,chart:mcChart,placement:mcPlacement,identity:mcIdentity,cycles:mcCycles,transit:mcTransitView,people:mcPeople,person:mcPerson,'person-edit':mcPersonEdit,preferences:mcPrefs};const vy=views.you;views.you=()=>MCV[tab()]?MCV[tab()]():vy()}
 {const vs=views.settings;views.settings=()=>{const t=tab();
  if(t==='notifications')return nightSub(subPage(mcNotifPage()),'st');
  if(t==='ritual')return nightSub(subPage(mcRitualPage()),'st');
@@ -5606,7 +5623,7 @@ const mcPrivacyExtra=()=>{const st=S.settings,others=cnPeople().filter(p=>p.date
    :`${ssHead('Each Planet Today')}<div class="fchips ss-chips">${Object.keys(PLK).map(P=>`<button class="fchip" data-sky="pl:${P}">${P}</button>`).join('')}</div>${flowRow([['How they touch you','data-go="you" data-t="cycles"'],['Cosmic Calendar','data-go="discover" data-t="calendar"']])}`;
   return h.replace(/(<\/div>)\s*$/,fl+'$1')}
  if(t==='people'||t==='person'){const t2=t==='person'&&V.cnPid&&V.cnPid!=='new'&&cnPerson(V.cnPid)?'person':'people';V.sec='you';V.tab.you=t2;history.replaceState(history.state,'',pathFor('you',t2,t2==='person'?{p:V.cnPid}:{}));return views.you()}
- if(t==='patterns'&&S.settings.patterns===false)return mcPage(`${hdr('Patterns')}${mbox('<p class="center">Oracle patterns are turned off, so Kosmia does not gather themes across your dreams, readings and reflections.</p>')}<button class="btn ghost" data-go="settings" data-t="privacy">Privacy & My Data</button>`);
+ if(t==='patterns'&&S.settings.patterns===false&&!(A&&K))return mcPage(`${hdr('Patterns')}${mbox('<p class="center">Oracle patterns are turned off, so Kosmia does not gather themes across your dreams, readings and reflections.</p>')}<button class="btn ghost" data-go="settings" data-t="privacy">Privacy & My Data</button>`);
  if(t==='profile'){const h=vd();return h.replace(/(<\/div>)\s*$/,`${mbox(`<h3>Birth time certainty</h3><div class="field"><label for="b_cert" class="sr-only">How certain is your birth time?</label><select id="b_cert"><option value="exact" ${(S.birth.cert||'exact')==='exact'?'selected':''}>Exact, from a record</option><option value="approx" ${S.birth.cert==='approx'?'selected':''}>Approximate</option><option value="unknown" ${S.birth.cert==='unknown'?'selected':''}>Unknown</option></select></div><p class="muted small">Changing your birth details recalculates your chart, Three Lights, Cosmic Identity, Cosmic Cycles and Life Path. Readings you have already saved keep the details they were made with.</p>`)}$1`)}
  return vd()}}
 // the medallion opens My Cosmos over the place the reader was in; closing returns to that very scroll
@@ -5615,14 +5632,14 @@ addEventListener('popstate',e=>{const inn=e.state&&e.state.inner;if(!inn)return;
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-mc]');if(!t)return;const a=t.dataset.mc,v=t.dataset.v;
  if(a==='close'){if(((history.state&&history.state.d)||0)>0)return history.back();return go('home')}
- if(a==='light'){V.mcZ=v;return go('you','zodiac')}
+ if(a==='light'){V.mcZ=v;return go('you','identity')}
  if(a==='z'){V.mcZ=V.mcZ===v?'':v;return render()}
  if(a==='ch'){V.mcCh=v;V.mcPg=0;return render()}
  if(a==='pg'){V.mcPg=+v||0;return render()}
  if(a==='pl'){V.mcP=t.dataset.p;if(/^planet:/.test(V.mcP))V.chartSel=V.mcP.slice(7);return go('you','placement')}
  if(a==='cv'){V.mcCv=v;return render()}
  if(a==='tr'){V.mcT=t.dataset.k;return go('you','transit')}
- if(a==='trwrite'){const x=(mcTransits()||[]).find(y=>y.key===V.mcT);if(x)jxStart({cat:'reflection',prompt:x.kind==='house'?CAL_HQ[x.h-1]:PL_Q[x.N]||'',link:{k:'',t:'My Cosmic Cycles — '+mcTrTitle(x)},src:'cosmos',force:true});return}
+ if(a==='trwrite'){const x=(mcTransits()||[]).find(y=>y.key===V.mcT);if(x)jxStart({cat:'reflection',prompt:x.kind==='house'?CAL_HQ[x.h-1]:PL_Q[x.N]||'',link:{k:'',t:'My Transits — '+mcTrTitle(x)},src:'cosmos',force:true});return}
  if(a==='add'){V.cnPid='new';V.cnDraft=null;V.places.cnp={};return go('you','person-edit')}
  if(a==='edit'){V.cnPid=t.dataset.id;V.cnDraft=null;V.places.cnp={};return go('you','person-edit')}
  if(a==='person'){V.cnPid=t.dataset.id;V.cnDel=null;return go('you','person')}
@@ -5672,13 +5689,13 @@ addEventListener('popstate',e=>{const s=e.state;if(s&&s.skp&&V.sec==='horoscope'
 // the Sky's pages: two ways onward at the foot of the Moon, the Sun and each planet, and on the horoscope's parchment
 function skFlowItems(k){
  if(k==='moon'){const n=nextLunar();return [n&&[`${n.k==='new_moon'?'New Moon':'Full Moon'} · ${shortDay(n)}`,calA(n)],['Write tonight',writeA('The Moon tonight','What am I feeling today that I have not yet said aloud?')]]}
- if(k==='sun'){const n=nextOf(e=>e.type==='season');return [n&&[`${esc(calName(n))} · ${shortDay(n)}`,calA(n)],['My Zodiac','data-go="you" data-t="zodiac"']]}
+ if(k==='sun'){const n=nextOf(e=>e.type==='season');return [n&&[`${esc(calName(n))} · ${shortDay(n)}`,calA(n)],['My Cosmic Identity','data-go="you" data-t="identity"']]}
  if(k.startsWith('pl:')){const P=k.slice(3),n=nextOf(e=>e.planet===P||e.planet2===P||new RegExp('\\b'+P+'\\b').test(e.name||''));return [n?[`${P}’s next event · ${shortDay(n)}`,calA(n)]:['Cosmic Calendar','data-go="discover" data-t="calendar"'],['How it touches you','data-go="you" data-t="cycles"']]}
  return [];
 }
 const SKF=124,SKFH=96;
 const skFlow=k=>{const l=skFlowItems(k).filter(Boolean);return l.length?`<nav class="sk-fl" aria-label="Continue" style="left:56px;width:912px;height:${SKFH}px">${l.map(([t,a])=>`<button ${a}>${t}</button>`).join('')}</nav>`:''};
-const sgFlow=()=>{const me=!V.exploreSign||V.exploreSign===S.sign;return `<div class="sg-fl">${me?'<button data-go="you" data-t="zodiac">My Zodiac</button>':''}<button ${writeA('My horoscope today','What in today’s reading speaks to me?','horoscope')}>Reflect on today</button><button data-go="discover" data-t="calendar">What’s coming</button></div>`};
+const sgFlow=()=>{const me=!V.exploreSign||V.exploreSign===S.sign;return `<div class="sg-fl">${me?'<button data-go="you" data-t="identity">My Cosmic Identity</button>':''}<button ${writeA('My horoscope today','What in today’s reading speaks to me?','horoscope')}>Reflect on today</button><button data-go="discover" data-t="calendar">What’s coming</button></div>`};
 // Kassandra: a conversation can be kept at any moment (and goes on being kept as it grows), or written about
 window.kasSaveNow=()=>kasSaveNow(); // also called from the page code above (Begin a new conversation)
 function kasSaveNow(){
@@ -6075,7 +6092,7 @@ function mcHomeP(){
  return hpWrap('hm0','My Cosmos','',`${hpHd('My Cosmos','Your personal universe.',1)}<button class="hp-bk" data-mc="close" aria-label="Back"></button>
   ${L.map((l,i)=>big(l,X[i])).join('')}
   ${row(205,1082,'My Birth Chart','The map of the moment you were born.','chart')}${row(205,1238,'My Cosmic Identity','Your nature, strengths and potential.','identity')}${row(205,1398,'My Relationships','Your universe and others.','people')}
-  ${row(816,1082,'My Zodiac','Your Sun, Moon and Rising signs.','zodiac')}${row(816,1238,'My Cosmic Cycles','The chapters unfolding in your life.','cycles')}${row(816,1398,'My Preferences','Make Kosmia your own.','preferences')}`);
+  ${row(816,1238,'My Transits','The chapters unfolding in your life.','cycles')}${row(816,1398,'My Preferences','Make Kosmia your own.','preferences')}`);
 }
 SECTIONS.discover.tabs.push(['timeline','Cosmic Calendar']);CPAGES.push('timeline');PARENT['discover/timeline']='discover/calendar';
 {const vd=views.discover;views.discover=()=>K&&(tab()==='calendar'||tab()==='timeline')?syCal():vd()}
@@ -6405,7 +6422,7 @@ function rlHub(){
  const n=cnPeople().length,door=(i,t,txt,to)=>`<button class="nm-door rl-door d${i}" data-go="discover" data-t="${to}" style="background-image:url(${CI}rl-door${i}.webp)"><span class="nm-dt"><strong>${t}</strong><span>${txt}</span></span></button>`;
  return rlPg('hub','Connections',720,730,rlTop('Connections','Discover the invisible threads that bring us together.'),
  door(1,'Zodiac Compatibility','The natural harmony, differences and potential between two signs.','affinity')+door(2,'Relationship Insights','The dynamics, strengths and challenges between two people.','insights')+door(3,'Birth Chart Comparison','A deeper connection through two birth charts.','synastry')
- +nmDiv+`<div class="nm-list rl-list"><button class="rl-row rl-cmp" data-go="you" data-t="people">${rlI('m-rings','rl-ci')}<span class="rl-cl">My Relationships${n?` · ${n} ${n===1?'person':'people'}`:''}</span>${rlChev}</button></div>`);
+ +nmDiv+`<div class="nm-list rl-list"><button class="rl-row rl-cmp" data-go="discover" data-t="resonance">${rlI('m-person','rl-ci')}<span class="rl-cl">Name Comparison</span>${rlChev}</button><button class="rl-row rl-cmp" data-go="you" data-t="people">${rlI('m-rings','rl-ci')}<span class="rl-cl">My Relationships${n?` · ${n} ${n===1?'person':'people'}`:''}</span>${rlChev}</button></div>`);
 }
 const rlZBody=z=>rlChaps(z.sections.map(([t,x],i)=>[RL_ZI[i]||'i-star',t,rlP(x)]))+rlQuote(z.reflect);
 const rlIBody=r=>rlChaps(CN_INS.map(([k,t])=>[RL_II[k],t,r[k]?rlP(r[k]):'']))+rlQuote(r.reflection);
@@ -6419,6 +6436,17 @@ function rlZod(){
  ${nmSh('Go Deeper','st')}${rlNext([['birds','Relationship Insights','Add the people and the nature of your bond.','data-cn="tonext" data-t="insights"'],['moon','Birth Chart Comparison','Compare two complete birth charts.','data-cn="tonext" data-t="synastry"']])}
  <p class="nm-note">Sign compatibility is a symbolic starting point for reflection, not a measure of any relationship.</p>`:''}`);
 }
+// two names, read through their numbers; the medallions carry each name's Expression
+function rlNam(){
+ const X=V.res,a=X.a||S.fullName||S.name||'',b=X.b||'',ok=X.done&&N.clean(a)&&N.clean(b),num=x=>{const r=N.clean(x)&&N.name(x,S.settings.yMode);return r&&r.expression.r.n||''};
+ const na=num(a),nb=ok?num(b):'',saved=ok&&S.conns.some(c=>c.kind==='resonance'&&c.data.a===a&&c.data.b===b);
+ const rows=[];if(ok)resonanceRows(a,b,h=>{const m=/^<h3>(.*?)<\/h3>([\s\S]*)$/.exec(h);if(m)rows.push(m);return ''});
+ const SUB=['How each of you acts in the world','What each of you longs for','How each of you first comes across'],IC3=['i-star','i-moon','i-birds'];
+ return rlPg('zod','Name Comparison',850,730,rlTop('Name Comparison','Two names, read through their numbers.',`<b class="rl-med rl-mn a ox-a" aria-hidden="true">${na||'✦'}</b><b class="rl-med rl-mn b ox-a" aria-hidden="true">${nb||'✦'}</b>`,'sm'),
+ `<section class="rl-card rl-f"><div class="field"><label for="ra">Your name</label><input type="text" id="ra" value="${esc(a)}" autocomplete="name" placeholder="Your full name"></div><div class="field"><label for="rb">Their name</label><input type="text" id="rb" value="${esc(b)}" autocomplete="off" placeholder="Their full name"></div></section>
+ <div class="nm-btns">${rlBtn('data-act="doresonance"','Compare Our Names','','dk')}</div><p class="nm-note">Use full birth names where you know them. Names stay private to you.</p>
+ ${ok?`${rlHero(`${esc(a.split(' ')[0])} &amp; ${esc(b.split(' ')[0])}`,'')}${rlChaps(rows.map((m,i)=>[IC3[i],m[1],m[2],SUB[i]]))}
+ <div class="nm-btns">${rlBtn('data-act="saveconn" data-kind="resonance"',saved?'Kept in My Journal':'Keep This Comparison','','dk')}${rlBtn('data-act="sharecard" data-k="page"','Share')}</div><div class="nm-note">${resMethod()}</div>`:''}`)}
 const rlWait=(k,t,T,msg)=>rlPg(k,t,T,730,rlTop(t,'','','sm'),`<p class="nm-msg rl-tx rl-wait">${msg}</p>`);
 function rlIns(){
  const X=cnX(),R=X.res&&X.res.kind==='insight'?X.res:null;
@@ -6473,7 +6501,7 @@ function rlRead(){
  `${body}<div class="nm-btns">${rlBtn(`data-cn="rjournal" data-id="${esc(d.id)}"`,'Reflect in My Journal','pencil','dk')}${rlBtn(`data-cn="del" data-id="${esc(d.id)}"`,'Delete This Reading','bin')}</div>`,del);
 }
 {const vy=views.you;views.you=()=>tab()==='person-edit'?rlEdit():vy()}
-{const RLV={connections:rlHub,affinity:rlZod,insights:rlIns,synastry:rlCht,'conn-reading':rlRead};const vd=views.discover;views.discover=()=>RLV[tab()]&&(tab()!=='synastry'||(A&&K))?RLV[tab()]():vd()}
+{const RLV={connections:rlHub,resonance:rlNam,affinity:rlZod,insights:rlIns,synastry:rlCht,'conn-reading':rlRead};const vd=views.discover;views.discover=()=>RLV[tab()]&&(tab()!=='synastry'||(A&&K))?RLV[tab()]():vd()}
 {const vh=views.horoscope;views.horoscope=()=>(!A||!K||tab()==='sign')?vh():skyHome()}
 /* ===== Sky sub-pages as painted pages: Horoscope, Cosmic Event, Event Ritual, Saved Events, The Moon, Planets and the
    Astrology Library. Each is one painting (public/k/a/s/sy-*.webp) under the shared frame, with painted furniture and
@@ -6496,7 +6524,7 @@ const syArt=e=>{let a='';try{a=e?evArt(e,true):''}catch(x){}return a||syI('c-ove
 // one event in a list: its picture, day, name and themes; a tap opens what it is, in astronomy and in symbol
 const syEvRow=e=>{const ref=evRef(e),open=V.evOpen===ref,i=evInfo(e),sv=isSaved('event',ref),d=e.dateOnly?e.date.toISOString().slice(0,10):dkey(e.date);
  return `<div class="sy-ev${open?' open':''}"><button class="sy-evb" data-act="evtoggle" data-ref="${ref}" aria-expanded="${open}"><span class="sy-eva">${syArt(e)}</span><span class="nm-at"><em>${d===dkey()?'Today · ':''}${ymdLong(d,{day:'numeric',month:'short'})}</em><strong>${esc(e.name)}${e.sign!=null&&e.k!=='ingress'?` in ${sIdx(e.sign).name}`:''}</strong><span>${esc(evKeys(e))}</span></span><i class="nm-chev" aria-hidden="true"></i></button>
- ${open?`<div class="sy-evx"><p class="sy-sm">${evWhen(e)}</p><p class="nm-k">Astronomy</p><p>${i.fact}</p><p class="nm-k">Astrological symbolism</p><p>${i.sym}</p><p class="sy-q">“${i.ref}”</p><div class="nm-btns">${syBtn(`data-act="bookev" data-ref="${ref}"`,sv?'Saved to My Journal':'Save to My Journal',SJ+(sv?'pc-heart':'pc-heart-o'))}${sv?syBtn(`data-act="jopen" data-k="bk:event:${esc(ref)}"`,'Write a Reflection',SJ+'pc-quill'):''}${syBtn(calA(e),'Open This Event','star')}</div></div>`:''}</div>`};
+ ${open?`<div class="sy-evx"><p class="sy-sm">${evWhen(e)}</p><p class="nm-k">Astronomy</p><p>${i.fact}</p><p class="nm-k">Astrological symbolism</p><p>${i.sym}</p><p class="sy-q">“${i.ref}”</p><div class="nm-btns">${syBtn(`data-act="bookev" data-ref="${ref}"`,sv?'Kept':'Keep This Event',SJ+(sv?'pc-heart':'pc-heart-o'))}${sv?syBtn(`data-act="jopen" data-k="bk:event:${esc(ref)}"`,'Write a Reflection',SJ+'pc-quill'):''}${syBtn(calA(e),'Open This Event','star')}</div></div>`:''}</div>`};
 /* ----- Horoscope: an illuminated zodiac manuscript; a reading and nothing else ----- */
 function syHoro(){
  const ex=V.exploreSign||S.sign,s=sg(ex),cat=V.hcat,h=horoscope(ex,cat,V.period);markRead({k:'horo',sign:ex,cat,period:V.period,from:{sec:'horoscope',t:'sign'}});
@@ -6519,11 +6547,10 @@ function syEvent(){
  const st=on?['Ongoing',`Retrograde until ${on.end?ymdLong(evDay(on.end),{day:'numeric',month:'long'}):'later this year'}`,'Experience']:day===today?['Happening today',calCount(e),'Experience']:day>today?['Upcoming',calCount(e),'Prepare']:['Past event',ymdLong(day,{day:'numeric',month:'long',year:'numeric'}),'Reflect'];
  const prog=(S.evRit||{})[ref],paths=calPaths(e),pick=V.calPath&&paths.includes(V.calPath)?V.calPath:(prog&&prog.path)||paths[0],nmi=calNewMoonIntent(e),b2=calBody(e);
  const rem=d.rem||{},remOpen=V.calRem===ref;if(remOpen)setTimeout(calRemPreview);
- const TI=[SJ+'ic-quill',SJ+'ic-lotus',CI+'ci-crystals'],hk='event:'+ref,hd=hearted(hk);
+ const TI=[SJ+'ic-quill',SJ+'ic-lotus',CI+'ci-crystals'],hd=calKept(ref);
  const top=`${rlTop('Cosmic Event',esc(calName(e)),'','sy-long')}<span class="sy-ring">${syArt(e)}</span>`;
  const flow=`<section class="sy-info"><p class="sy-when"><span>${syI(CI+'rl-m-cal','sy-ii')}${ymdLong(day,{weekday:'short',day:'numeric',month:'long',year:'numeric'})}</span><span>${syI(CI+'rl-m-clock','sy-ii')}${calTime(e)}</span></p><p class="sy-st">${syI('m-glass','sy-ii')}${st[0]} · ${st[1]}</p><p class="sy-th">${esc(calTheme(e))}</p><p class="sy-mode">A time to ${st[2].toLowerCase()}</p></section>
- <div class="sy-two">${syBtn('data-cal="save"',calSaved(b)?'Saved':'Save','',calSaved(b)?'':'dk')}${syBtn(`data-cal="rem" aria-expanded="${remOpen}"`,d.rem?'Reminder Set':'Set a Reminder','bell')}</div>
- <div class="nm-btns sy-one">${syBtn(`data-heart="${esc(hk)}" aria-pressed="${hd}"`,hd?'In My Library':'Keep in My Library',SJ+(hd?'pc-heart':'pc-heart-o'),'cj-heart')}</div>
+ <div class="sy-two">${syBtn(`data-cal="save" aria-pressed="${hd}"`,hd?'Kept':'Keep This Event',SJ+(hd?'pc-heart':'pc-heart-o'),'cj-heart')}${syBtn(`data-cal="rem" aria-expanded="${remOpen}"`,d.rem?'Reminder Set':'Set a Reminder','bell')}</div>
  ${remOpen?`<section class="sy-panel sy-rem"><h3 class="sy-ph">Set a Reminder</h3><p class="sy-sm">${esc(calName(e))}</p><label class="row cn-cb"><input type="checkbox" class="cb" id="calrb" ${rem.before?'checked':''}> <span>The day before</span></label><label class="row cn-cb"><input type="checkbox" class="cb" id="calrd" ${rem.day||!d.rem?'checked':''}> <span>On the day</span></label><div class="field"><label for="calrt">Preferred time</label><input type="time" id="calrt" value="${esc(rem.time||S.notif.time||'08:00')}"></div><p class="sy-sm" id="calrp"></p><div class="nm-btns">${syBtn('data-cal="remsave"','Save Reminder','','dk')}${d.rem?syBtn('data-cal="remoff"','Remove Reminder',CI+'rl-m-bin'):''}</div><p class="sy-sm">Kosmia shows your reminder when you open it on the day. Notifications on your phone will follow once push delivery is switched on.</p></section>`:''}
  ${syChaps([['v-shell','What’s Happening in the Universe',`<p>${i.fact||esc(calTheme(e))}</p><p class="sy-sm">${e.dateOnly?'Peak on '+ymdLong(day,{day:'numeric',month:'long'})+' (approximate).':'Exact time: '+evt(e.date)+', in your time zone.'}</p>`,'The astronomy'],
   ['v-ship','The Astrological Meaning',`<p>${i.sym||''} ${e.sign!=null&&calFam(e)!=='meteor'?`In ${sIdx(e.sign).name}, its themes are coloured ${STYLE[sIdx(e.sign).id]}.`:''}</p><p class="sy-kw">${esc(evKeys(e))}</p>`,'The traditional reading'],
@@ -6562,12 +6589,14 @@ function syRitual(){
  return syPg('ritual','Event Ritual',830,720,top,flow)}
 /* ----- Saved Events: a personal astronomical almanac ----- */
 function sySaved(){
+ // events given a heart before there was one way to keep them join the others here
+ Object.entries(rdMeta().data||{}).forEach(([k,v])=>{if(!v.fav||!k.startsWith('event:')||calSaved(calBm(k.slice(6))))return;const e=calFind(k.slice(6));if(e)calBmSet(e,{saved:true})});
  const f=V.calSv||'up',today=dkey(),all=S.bookmarks.filter(b=>b.kind==='event').map(b=>({b,d:b.data||{},day:(b.data||{}).date?dkey(new Date(b.data.date)):''}));
  const F=[['up','Upcoming'],['rem','Reminders'],['past','Past Events'],['rit','Completed']];
  const l=all.filter(x=>f==='up'?x.day>=today:f==='rem'?!!x.d.rem:f==='past'?x.day<today:!!x.d.ritual).sort((a,b)=>f==='past'||f==='rit'?(a.day<b.day?1:-1):(a.day>b.day?1:-1));
  if(V.syDel&&!calBm(V.syDel))V.syDel=null;
  const del=V.syDel&&all.find(x=>x.b.ref===V.syDel);
- const flow=`${syTabs(F,f,v=>`data-cal="sv" data-v="${v}"`,'Which saved events to show','sy-t4')}${nmDiv}
+ const flow=`${keptTabs('saved-events')}${syTabs(F,f,v=>`data-cal="sv" data-v="${v}"`,'Which saved events to show','sy-t4')}${nmDiv}
  ${l.map(x=>{const hasJ=x.d.ritual&&x.d.ritual.jid&&S.journal.some(j=>j.id===x.d.ritual.jid);return `<div class="sy-card"><button class="sy-cm" data-cal="open" data-ref="${esc(x.b.ref)}"><span class="sy-ca">${syArt(calFind(x.b.ref))}</span><em>${x.day?ymdLong(x.day,{weekday:'short',day:'numeric',month:'long',year:'numeric'}):''}</em><strong>${esc(x.d.name||'A celestial event')}${x.d.sign!=null&&/moon|eclipse/i.test(x.d.k||'')?' in '+sIdx(x.d.sign).name:''}</strong><span class="sy-cs">${x.d.rem?esc(remTxt(x.d.rem)):'No reminder'}${x.d.ritual?' · Ritual completed, '+esc(x.d.ritual.label||''):''}</span></button>
  <div class="sy-cl"><button data-cal="openrem" data-ref="${esc(x.b.ref)}">${x.d.rem?'Change reminder':'Set a reminder'}</button>${hasJ?`<button data-jx="open" data-k="j:${esc(x.d.ritual.jid)}">Revisit intention</button>`:''}<button data-sy="del" data-ref="${esc(x.b.ref)}">Remove</button></div></div>`}).join('')||`<p class="nm-note sy-empty">${f==='up'?'Save an event, or set a reminder, and it will wait for you here.':f==='rem'?'No reminders yet. Every event has Set a Reminder.':f==='past'?'Saved events that have passed will gather here.':'Events whose ritual you complete will gather here.'}</p>`}
  <i class="sy-moons" aria-hidden="true"></i>${syLink('data-go="discover" data-t="calendar"','Return to Calendar')}`;
@@ -6631,7 +6660,8 @@ function syCal(){
  ${syTabs([['month','Month'],['list','Timeline']],list?'list':'month',v=>`data-cal="view" data-v="${v}"`,'Month or timeline','sc-vw')}
  ${list?scTimeline():scMonth()}
  ${nmSh('Saved Events'+(sv.length?` · ${sv.length}`:''))}${sv.length?`<div class="sy-evs">${sv.slice(0,3).map(x=>scRow(x.e,ymdLong(x.day,{weekday:'short',day:'numeric',month:'long',year:'numeric'}))).join('')}</div>`:'<p class="nm-note">Save an event, or set a reminder, and it will wait for you here.</p>'}
- ${syLink('data-go="discover" data-t="saved-events"',sv.length>3?`See all ${sv.length} saved events`:'Open Saved Events')}`;
+ ${syLink('data-go="discover" data-t="saved-events"',sv.length>3?`See all ${sv.length} saved events`:'Open Saved Events')}
+ ${nmSh('Learn the Sky’s Language')}<div class="nm-btns">${syBtn('data-go="discover" data-t="library"','Astrology Library','book')}</div>`;
  return syPg('cal','Cosmic Calendar',430,120,top,flow)}
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-calm]'))return;V.cal.month=t.value;V.cal.day='';render();syncUrl()});
 /* ----- The Moon: a moonlit landscape with the phases ahead ----- */
@@ -6678,7 +6708,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-sy]');if(!
  if(a==='all'){V.syAll=!V.syAll;return render()}});
 // every way to the user's sign (the sign on Sky, ?open=sign, "Today's Horoscope" links) opens the Horoscope page
 addEventListener('click',e=>{if(!A||!K)return;const t=e.target.closest('[data-skp="sign"],[data-sky="sign"]');if(!t)return;
- e.stopImmediatePropagation();e.preventDefault();V.skp=null;V.spk=false;V.exploreSign=null;go('horoscope','sign')},true);
+ e.stopImmediatePropagation();e.preventDefault();V.skp=null;V.spk=false;V.exploreSign=null;
+ // Sky looks at the week; a link that says Today opens today (the Ritual's own reading)
+ V.hcat='overview';V.period=t.dataset.skp?'weekly':'daily';go('horoscope','sign')},true);
 /* ===== Oracle sub-pages II as painted pages: Sacred Numbers, Number Reading, Synchronicities, Dream Patterns, Dream
    Archive and Your Dream. Each is one painting (public/k/a/o/oy-*.webp) under the shared frame, with painted furniture
    and live words; every field, filter, reading and action of the earlier pages is kept. ===== */
@@ -6735,7 +6767,22 @@ function oySync(){
  ${recent.length?`${nmSh('Recent moments')}<div class="oy-rows">${recent.map(oyRow).join('')}</div>`:''}</div>`;
  return oyPg('sync','Synchronicities',860,580,rlTop('Synchronicities','Not everything is a coincidence.<br>Some moments arrive to be noticed.'),flow)}
 /* ----- Dream Patterns ----- */
+const ptTabs=f=>syTabs([['all','All Threads'],['dreams','Dreams']],f,v=>`data-pt="${v}"`,'Which patterns','pt-f');
+document.addEventListener('click',e=>{if(e.target.closest('[data-t="patterns"]'))V.ptF='all'},true);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pt]');if(!t)return;V.ptF=t.dataset.pt;render()});
+function oyAllPat(){
+ const R=ssRange(),off=S.settings.patterns===false,{ev,list}=off?{ev:[],list:[]}:ssPatterns(R),T=list.filter(p=>p.t).slice(0,3);let thread='';
+ if(T.length>1)thread=`Themes of ${T[0].t.ph} and ${T[1].t.ph} have appeared across several of your ${R==='all'?'':'recent '}experiences. You may find it meaningful to ask yourself: “${T[0].t.q}”`;
+ else if(T.length)thread=`${T[0].name} has appeared ${ssTimes(T[0].n)}, in your ${T[0].where.toLowerCase()}. ${T[0].t.m} You may find it meaningful to ask yourself: “${T[0].t.q}”`;
+ const flow=`${ptTabs('all')}${off?`<div class="oy-scroll"><h2>Patterns are resting</h2><p>Oracle patterns are turned off, so Kosmia does not gather themes across your dreams, readings and reflections.</p></div><div class="nm-btns">${syBtn('data-go="settings" data-t="privacy"','Privacy &amp; My Data')}</div>`
+ :`<div class="oy-stats"><div class="oy-stat moon"><b>${ev.length}</b><span>Moments kept</span></div><div class="oy-stat star"><b>${list.length}</b><span>Returning themes</span></div></div>
+ ${syTabs(SS_RANGES,R,v=>`data-ss="range" data-v="${v}"`,'Time','sy-t4 oy-tabs')}
+ ${list.length?`${nmSh('Your Recurring Themes')}<div class="oy-rows">${list.map(p=>`<button class="oy-row" data-ss="pat" data-k="${esc(p.k)}">${p.num?`<span class="oy-rn${p.name.length>3?' sm':''}">${esc(p.name.length>4?p.name.slice(0,4)+'…':p.name)}</span>`:oyI('d-star','oy-ri')}<span class="nm-at"><strong>${esc(p.name)}</strong><span>${esc(p.where)}</span></span><b class="oy-n">${ssTimes(p.n)}</b><i class="nm-chev r" aria-hidden="true"></i></button>`).join('')}</div>${thread?`<div class="oy-scroll"><h2>The Thread Connecting Them</h2><p>${esc(thread)}</p></div>`:''}`
+ :`<div class="oy-scroll"><h2>Every journey begins with a single thread</h2><p>As you record your dreams, signs and reflections, your recurring themes will begin to unfold here.</p></div><div class="nm-btns">${syBtn('data-go="discover" data-t="numbers"','Explore a Number')}${syBtn('data-oy="record"','Record a Dream',OA+'oy-i-quill')}${syBtn('data-go="discover" data-t="sync"','Explore a Moment')}</div>`}
+ <p class="nm-note">Patterns are found in what you have kept in Kosmia, on this device and in your account. Nothing is invented.</p>`}`;
+ return oyPg('pat','My Patterns',680,520,rlTop('My Patterns','The threads that return through<br>your dreams, signs and pages.'),flow)}
 function oyPat(){
+ if(V.ptF!=='dreams')return oyAllPat();
  const R=drRange(),{rec}=drPatterns(R),all=dreams();
  const rows=rec.map(p=>{const x=dsym(p.k),moods={};p.list.forEach(d=>{if(d.mood)moods[d.mood]=(moods[d.mood]||0)+1});
   const others={};p.list.forEach(d=>drKeys(d).forEach(k=>{if(k!==p.k&&rec.some(r=>r.k===k))others[k]=(others[k]||0)+1}));
@@ -6748,13 +6795,13 @@ function oyPat(){
    ${con.length?`<p><b>It often appears with:</b> ${con.map(esc).join(', ')}.</p>`:''}
    <p class="sy-q">“${esc(x?x.q:'What is this symbol asking me to notice?')}”</p></div></details>`}).join('');
  const top3=rec.slice(0,3),story=top3.length>1?`${top3.map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' and $1')} have returned to you in your dreams. Together, they may offer a meaningful starting point for exploring your feelings about ${[...new Set(top3.map(p=>((dsym(p.k)||{keys:['the unknown']}).keys[0]||'').toLowerCase()))].join(', ').replace(/, ([^,]*)$/,' and $1')}.`:'';
- const flow=`<div class="oy-stats"><div class="oy-stat moon"><b>${all.length}</b><span>Dreams recorded</span></div><div class="oy-stat star"><b>${rec.length}</b><span>Recurring symbols</span></div></div>
+ const flow=`${ptTabs('dreams')}<div class="oy-stats"><div class="oy-stat moon"><b>${all.length}</b><span>Dreams recorded</span></div><div class="oy-stat star"><b>${rec.length}</b><span>Recurring symbols</span></div></div>
  ${syTabs(DR_RANGES,R,v=>`data-dr="range" data-v="${v}"`,'Time','sy-t4 oy-tabs')}
  ${rec.length?`${nmSh('Your Recurring Symbols')}<div class="oy-rows">${rows}</div>${story?`<div class="oy-scroll"><h2>The Thread Connecting Them</h2><p>${esc(story)}</p></div>`:''}`
  :`<div class="oy-scroll"><h2>Your dream world is beginning to unfold</h2><p>As you record more dreams, familiar symbols may begin to emerge. A symbol becomes a pattern once it appears in two different dreams.</p></div>`}
  <div class="nm-btns">${syBtn('data-oy="record"','Record a Dream',OA+'oy-i-quill','dk')}</div>
  <p class="nm-note">Only your saved dreams are read here, and none you have kept out of patterns.</p>`;
- return oyPg('pat','Dream Patterns',680,520,rlTop('Dream Patterns','Discover the symbols that return<br>to you in your sleep.'),flow)}
+ return oyPg('pat','My Patterns',680,520,rlTop('My Patterns','Discover the symbols that return<br>to you in your sleep.'),flow)}
 /* ----- Dream Archive ----- */
 function oyArchList(q){
  q=(q||'').trim().toLowerCase();
@@ -6765,7 +6812,7 @@ function oyArchList(q){
   return `<button class="oy-card" data-act="dreamopen" data-id="${esc(d.id)}"><span class="oy-af">${dreamArt(d,'oy-art')}</span><span class="oy-cb"><strong>${esc(I.title||'A Dream Not Yet Read')}<em>${ymdLong(d.day,{day:'numeric',month:'short'})}</em></strong><span class="oy-cx">${esc(x.slice(0,80))}${x.length>80?'…':''}</span><span class="oy-cr">${ks.length?`<span class="oy-ci" role="img" aria-label="${esc(ks.map(drName).join(', '))}">${ks.map(k=>oyI('d-'+(OYD.has(k)?k:'star'),'oy-di')).join('')}</span>`:''}${d.mood?`<span class="oy-tag"><em>Feeling:</em> ${esc(DR_MOODL[d.mood]||d.mood)}</span>`:''}</span></span><i class="nm-chev r" aria-hidden="true"></i></button>`}).join('')}`).join('');
 }
 function oyArch(){
- const top=`<p class="oy-kick ox-a" aria-hidden="true">Oracle</p>${rlTop('Dream Archive','The worlds you have visited<br>while you slept.')}`;
+ const top=`${rlTop('Dream Archive','The worlds you have visited<br>while you slept.')}`;
  const flow=`<div class="field rl-find sy-find oy-find"><label for="drq" class="sr-only">Search dreams or symbols</label><input type="search" id="drq" placeholder="Search dreams or symbols…" value="${esc(V.drQ||'')}" autocomplete="off"></div>
  <div class="oy-list" id="drlist">${oyArchList(V.drQ)}</div>
  <div class="nm-btns">${syBtn('data-oy="record"','Record a Dream',OA+'oy-i-quill','oy-rec')}</div>`;
@@ -6795,12 +6842,12 @@ function oyDream(d,o={}){
   <div class="sy-two">${saved?syBtn(`data-heart="${esc(hk)}" aria-pressed="${hd}"`,hd?'In My Library':'Keep in My Library',SJ+(hd?'pc-heart':'pc-heart-o'),'cj-heart'):syBtn('data-dr="save"','Save to My Dreams',SJ+'pc-heart-o')}${syBtn(`data-dr="journal" data-id="${esc(d.id)}"`,kept?'Keep Writing':'Reflect in My Journal',OA+'oy-i-book')}</div>`}
  if(!E){
   if(saved)flow+=`<div class="oy-links"><button role="switch" aria-checked="${!d.noPat}" data-dr="pat" data-id="${esc(d.id)}">${oyI('i-eye','oy-li')}<span>${d.noPat?'Include in patterns':'Exclude from patterns'}</span></button>${I?`<button data-dr="reread" data-id="${esc(d.id)}">${oyI('i-again','oy-li')}<span>Read again</span></button>`:''}<button data-dr="del" data-id="${esc(d.id)}">${syI(CI+'rl-m-bin','oy-li')}<span>Delete this dream</span></button></div>${syLink(`data-dr="edit" data-id="${esc(d.id)}"`,'Add forgotten details')}`;
-  if(o.home)flow+=`${syLink('data-dr="new"','Record another dream')}<div class="sy-two oy-doors">${syBtn('data-go="discover" data-t="dream-patterns"','Dream Patterns',OA+'oy-i-spark')}${syBtn('data-go="discover" data-t="dream-journal"','Dream Archive',OA+'oy-i-moon')}</div>`;
+  if(o.home)flow+=`${syLink('data-dr="new"','Record another dream')}<div class="sy-two oy-doors">${syBtn('data-go="discover" data-t="dream-patterns"','My Patterns',OA+'oy-i-spark')}${syBtn('data-go="discover" data-t="dream-journal"','Dream Archive',OA+'oy-i-moon')}</div>`;
   if(I)flow+=`<p class="nm-note">${I.ai?'Read by Kassandra with AI. ':I.ai===false?'Read with Kosmia’s dream dictionary. ':''}Dream meanings are possible emotional associations, offered for reflection rather than prediction.</p>`}
  const over=V.drDel===d.id?`<div class="rl-ov"><div class="rl-dlg" role="dialog" aria-modal="true" aria-label="Delete this dream?"><h2 class="rl-h">Delete this dream?</h2>${nmDiv}<p>This dream and its interpretation will be deleted. This cannot be undone.</p><div class="nm-btns">${syBtn(`data-dr="delyes" data-id="${esc(d.id)}"`,'Delete',CI+'rl-m-bin','dk')}${syBtn('data-dr="delno"','Keep It')}</div></div></div>`:'';
  return oyPg('dream','Your Dream',640,360,top,flow,{over})}
 {const home=()=>{if(V.drBusy)return null;const P=drPending(),SV=!P&&V.drShow&&dreams().find(x=>x.id===V.drShow);return P?oyDream(P,{pending:true,home:true}):SV?oyDream(SV,{home:true}):null};
- const OYV={numbers:oyNum,number:oyRead,sync:oySync,'dream-journal':oyArch,'dream-patterns':oyPat,dream:()=>{const d=dreams().find(x=>x.id===V.dreamId);return d&&!V.drBusy?oyDream(d):null},dreams:home,'new-dream':home};
+ const OYV={numbers:oyNum,number:oyRead,sync:oySync,'dream-journal':oyArch,patterns:oyPat,dream:()=>{const d=dreams().find(x=>x.id===V.dreamId);return d&&!V.drBusy?oyDream(d):null},dreams:home,'new-dream':home};
  const vd=views.discover;views.discover=()=>{const f=A&&K&&OYV[tab()];if(!f)return vd();const old=/^(dreams|new-dream)$/.test(tab())?vd():null;return f()||old||vd()};
  const al=drArchiveList;drArchiveList=q=>A&&K?oyArchList(q):al(q)}
 addEventListener('click',e=>{const m=document.querySelector('.oy-menu');if(m&&!e.target.closest('[data-oy="more"]')){V.oyMenu=false;m.remove();const b=document.querySelector('[data-oy="more"]');if(b)b.setAttribute('aria-expanded','false')}},true);
@@ -6813,14 +6860,14 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-dr="del"]')){co
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('oy-pr'))V.drOpenK=d.open?d.dataset.k:(V.drOpenK===d.dataset.k?null:V.drOpenK)},true);
 document.addEventListener('input',e=>{if(e.target.id!=='ssn')return;const o=document.getElementById('oydisc');if(!o)return;const v=e.target.value.replace(/[^0-9:]/g,'').slice(0,5);o.textContent=v||'7';o.className='oy-disc ox-a'+(v.length>2?(v.length>3?' xs':' sm'):'')});
 /* ===== end Oracle sub-pages II ===== */
-/* ===== My Cosmic Cycles (cy) =====
+/* ===== My Transits (cy) =====
    A full painted page from the approved model (/k/a/c/cy-cyc.webp: night sky, the cloud arch, the two columns with their
    vines, clouds and the closing lake at sunset) under the shared frame, crescent and KOSMIA. Now / Ahead / Past stay the
    three views; chapters are grouped by length (milestones, longer chapters, medium cycles), each an illustrated row that
    opens in place to its dates and a way into the full chapter; short-term influences are compact entries that open their
    reading below; The Chapters Ahead draws each bar from the transit's own dates. Every word and date is live. */
 const cyPg=(T,B,top,flow,o={})=>{const sl=(y,h,inner,px=0)=>`<div class="ox-sl" style="height:calc(var(--u)*${h}${px?' + 1px':''});${px?'margin-top:-1px;':''}background-image:url(${CI}cy-cyc.webp);background-position:0 calc(var(--u)*${-y}${px?' + 1px':''})">${inner}</div>`;
- return nightSub(`<div class="sub">${hdr('My Cosmic Cycles',{back:false})}<div class="ox ox-kx ox-ci ox-nm">
+ return nightSub(`<div class="sub">${hdr('My Transits',{back:false})}<div class="ox ox-kx ox-ci ox-nm">
  ${sl(0,T,`<p class="kx-word ox-a" aria-hidden="true">KOSMIA</p>${top}`)}
  <div class="ci-gap nm-gap"><div class="ci-flow nm-flow">${flow}</div></div>
  ${sl(1980-B,B,'<i class="kx-fb" aria-hidden="true"></i>'+(o.end||''),1)}
@@ -6835,7 +6882,7 @@ const cyRow=x=>`<details class="cy-row" data-k="${esc(x.key)}"${V.cyOpen===x.key
 const cyShort=sh=>{const o=sh.find(x=>x.key===V.cyS);return `<div class="cy-sh">${sh.map(x=>`<button class="cy-chip" data-cy="s" data-k="${esc(x.key)}" aria-expanded="${V.cyS===x.key}"><i class="cy-pl" aria-hidden="true" style="background-image:url(/k/a/s/b-${x.P.toLowerCase()}.webp)"></i><span class="cy-tx"><strong>${esc(x.P)}</strong><span class="cy-h">${x.kind==='house'?CJ_ORD(x.h)+' House':esc(mcTrSub(x))}</span>${x.kind==='house'?`<span class="cy-c">${esc(mcTrSub(x))}</span>`:''}</span><i class="nm-chev r" aria-hidden="true"></i></button>`).join('')}</div>${o?`<div class="cy-open"><p class="cy-k">${esc(CY_TIER[o.tier])} · ${esc(mcTrWhen(o))}</p><p class="cy-t">${esc(mcTrTitle(o))}</p><p class="cy-c">${esc(mcTrSub(o))}</p><p class="cy-d">${esc(mcTrLine(o))}</p>${cyMore(o)}</div>`:''}`};
 function cyCycles(){
  const v=V.mcCv||'now',l=mcTransits(),c=myChart(),nm=firstName();
- const top=`${rlTop('My Cosmic Cycles','The celestial chapters unfolding in your life.')}<p class="cy-who ox-a">${nm?esc(nm)+', the season you<br>are walking through':'The season you<br>are walking through'}</p>`;
+ const top=`${rlTop('My Transits','The celestial chapters unfolding in your life.')}<p class="cy-who ox-a">${nm?esc(nm)+', the season you<br>are walking through':'The season you<br>are walking through'}</p>`;
  const end=`<div class="cy-end">${nmSh('Continue Your Journey','st')}<div class="cy-go"><button class="btn ci-btn nm-btn cy-pill" data-go="discover" data-t="calendar"><span>Cosmic Calendar</span></button><button class="btn ci-btn nm-btn cy-pill" data-nav="horoscope"><span>Today’s Sky</span></button></div></div>`;
  if(!l)return cyPg(560,1120,top,`<p class="nm-note cy-need">Add your birth date to see how the moving planets meet your own chart.</p><div class="nm-btns"><button class="btn ci-btn nm-btn dk" data-go="settings" data-t="birth"><span>Add birth details</span></button></div><p class="nm-note">Only what you know is needed. Kosmia shows what your details allow, and nothing is ever guessed.</p>`,{end});
  const now=Date.now(),act=l.filter(x=>x.a<=now&&x.b>=now),ah=l.filter(x=>x.a>now&&x.tier!=='short').sort((a,b)=>a.a-b.a),past=l.filter(x=>x.b<now&&x.tier!=='short').sort((a,b)=>b.b-a.b);
@@ -6852,7 +6899,7 @@ function cyCycles(){
 {const vy=views.you;views.you=()=>tab()==='cycles'?cyCycles():vy()}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('cy-row'))V.cyOpen=d.open?d.dataset.k:(V.cyOpen===d.dataset.k?null:V.cyOpen)},true);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-cy]');if(!t)return;if(t.dataset.cy==='s'){V.cyS=V.cyS===t.dataset.k?null:t.dataset.k;render()}});
-/* ===== end My Cosmic Cycles ===== */
+/* ===== end My Transits ===== */
 var CXK={hearted,heartSet,nmSh,syLink,syBtn,syI,nmDiv,SJ}; // lent to the crystal pages, which live with the Elements below
 {const vt=views.tarot;views.tarot=()=>tab()==='home'?oracleHome():vt()}
 SECTIONS.home.label='Ritual';SECTIONS.home.tabs=[['today','Ritual']];
@@ -6923,8 +6970,22 @@ const world=(p,kind)=>{const k=KW[p],b=document.body;
   kwT=setTimeout(()=>{b.classList.remove('kw-hold');b.classList.add('kw-sink');delete b.dataset.kw;kwT=setTimeout(()=>{b.classList.add('kw-now');b.classList.remove('kw-sink');kw.offsetWidth;b.classList.remove('kw-now')},2000)},640)}};
 // the inner page's own frame (the painted screen, or the page's fixed body) is what rises and rests as the sheet; pages
 // that redraw themselves are watched so the frame keeps its place
-const tagSheet=()=>{const B=document.body,a=$('#app'),L=B.classList.contains('sheet')&&a&&(lead(a)||a);B.classList.toggle('sh-paint',!!(L&&L.matches('.rit')));if(L&&!L.classList.contains('mo-sh'))L.classList.add('mo-sh');if(L&&!L.querySelector(':scope>.mo-grip'))L.insertAdjacentHTML('afterbegin','<i class="mo-grip" aria-hidden="true"></i>');
+const tagSheet=()=>{const B=document.body,a=$('#app'),L=B.classList.contains('sheet')&&a&&(lead(a)||a);B.classList.toggle('sh-paint',!!(L&&L.matches('.rit')));if(a&&L!==a)a.classList.remove('mo-sh');if(L&&!L.classList.contains('mo-sh'))L.classList.add('mo-sh');if(L&&!L.querySelector(':scope>.mo-grip'))L.insertAdjacentHTML('afterbegin',`<button class="mo-grip mo-bk" data-mo="back"><i aria-hidden="true"></i><span></span></button>`);
+ const gb=L&&L.querySelector(':scope>.mo-bk');if(gb){const n=backName();if(gb.dataset.n!==n){gb.dataset.n=n;gb.lastElementChild.textContent=n;gb.setAttribute('aria-label',n==='Back'?'Back':'Back to '+n)}}
+ if(L)wander(L);
  if(a&&a!==shWatched){shObs.disconnect();shObs.observe(a,{childList:true});shWatched=a}};
+// "Wander on": a page that gives no ways onward of its own ends with two, so every place can be walked in any order
+const WAYS={'horoscope/sign':[['My Transits','you/cycles'],['My Cosmic Identity','you/identity']],'discover/library':[['Cosmic Calendar','discover/calendar'],['My Birth Chart','you/chart']],
+ 'discover/event':[['Stones for This Moment','elements/crystals'],['My Transits','you/cycles']],'discover/saved-events':[['Cosmic Calendar','discover/calendar'],['The Moon','discover/moon']],
+ 'discover/numbers':[['My Numbers','discover/numerology'],['My Patterns','discover/patterns']],'discover/sync':[['Sacred Numbers','discover/numbers'],['My Patterns','discover/patterns']],'discover/dream-journal':[['My Patterns','discover/dream-patterns'],['The Moon','discover/moon']],
+ 'discover/patterns':[['Dreams','discover/dreams'],['Synchronicity','discover/signs']],'tarot/pages':[['My Patterns','discover/patterns'],['Intentions & Gratitude','tarot/practice']],'tarot/practice':[['My Pages','tarot/pages'],['Cosmic Calendar','discover/calendar']],
+ 'tarot/library':[['My Pages','tarot/pages'],['My Patterns','discover/patterns']],'discover/readings':[['Tarot','tarot/spreads'],['My Patterns','discover/patterns']],
+ 'you/identity':[['My Birth Chart','you/chart'],['My Relationships','you/people']],'you/chart':[['My Cosmic Identity','you/identity'],['Astrology Library','discover/library']],
+ 'discover/life-path':[['The Name Within','discover/name-within'],['My Cosmic Identity','you/identity']],'discover/name-within':[['Name Comparison','discover/resonance'],['Life Path','discover/life-path']],'discover/cycles':[['My Transits','you/cycles'],['Life Path','discover/life-path']],
+ 'discover/affinity':[['My Relationships','you/people'],['Name Comparison','discover/resonance']],'discover/insights':[['My Relationships','you/people'],['Connections','discover/connections']],'discover/synastry':[['My Relationships','you/people'],['My Birth Chart','you/chart']],'discover/resonance':[['The Name Within','discover/name-within'],['Connections','discover/connections']]};
+const wander=L=>{const w=WAYS[V.sec+'/'+tab()],f=w&&L.querySelector('.nm-flow,.ci-flow,.jr-flow');if(!f||f.querySelector(':scope>.wn'))return;
+ f.insertAdjacentHTML('beforeend',`<nav class="wn" aria-label="Wander on"><p aria-hidden="true"><i></i><span>Wander on</span><i></i></p>${w.map(([l,r])=>{const [a,b]=r.split('/');return `<button data-go="${a}" data-t="${b}">${esc(l)}</button>`}).join('')}</nav>`)};
+document.addEventListener('click',e=>{if(!e.target.closest('[data-mo=back]'))return;const c=closer();if(c)c.click();else goBack()});
 let shWatched=null;const shObs=new MutationObserver(()=>tagSheet());
 const r0=render;
 render=function(){

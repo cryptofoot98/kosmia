@@ -1502,3 +1502,51 @@ body.v22u #app#app#app>.mo-sh.orx:not(.rit).cx.cx.cx.cx-care .nm-gap{background-
 body.v22u #app#app#app>.mo-sh.orx:not(.rit).cx.cx.cx.cx-care .nm-gap::before{background-image:url(/k/a/e/cx-care.webp);background-position:0 calc(var(--u)*-970 + 1px)}
 body.v22u #app#app#app>.mo-sh.orx:not(.rit).cx.cx.cx.cx-care .nm-gap::after{background-image:url(/k/a/e/cx-care.webp);background-position:0 calc(var(--u)*-1420)}
 /* ===== end Crystal pages ===== */
+
+/* ===== The way back, the ways onward, and what has been kept (shared by every page) ===== */
+body.v22u #app#app#app>.mo-sh.orx:not(.rit)>.mo-grip.mo-bk.mo-bk.mo-bk{all:unset;--bk:#231505;box-sizing:border-box;position:absolute!important;z-index:9;left:50%!important;top:calc(var(--pw,100vw)*105/960)!important;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*10);width:auto!important;height:44px!important;margin:0!important;padding:0 calc(var(--u)*26);background:none!important;box-shadow:none!important;white-space:nowrap;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;color:var(--bk)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit)>.mo-grip.mo-bk.mo-bk.mo-bk span{font:italic 500 calc(var(--u)*31)/1 'EB Garamond',Georgia,serif!important;color:var(--bk)!important;-webkit-text-fill-color:var(--bk)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit)>.mo-grip.mo-bk.mo-bk.mo-bk i{width:calc(var(--u)*13);height:calc(var(--u)*13);border:solid var(--bk);border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit)>.mo-grip.mo-bk.mo-bk.mo-bk:focus-visible{outline:2px solid var(--k-gold,#B88A40);outline-offset:-6px;border-radius:calc(var(--u)*20)}
+/* the paper pages scroll under a fixed band: the offset is counted from that band */
+body.v22u #app#app#app>.mo-sh.orx:not(.rit):not(.kx)>.mo-grip.mo-bk.mo-bk.mo-bk{top:calc(var(--pw,100vw)*-7/960)!important}
+/* on a night sky it is written in light */
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).kx>.mo-grip.mo-bk.mo-bk.mo-bk,body.v22u #app#app#app>.mo-sh.orx:not(.rit).ex-burn>.mo-grip.mo-bk.mo-bk.mo-bk{--bk:var(--k-magnolia,#FFF4DF);text-shadow:0 1px 3px rgba(10,18,44,.75)}
+/* where the paper rises higher it stands on the paper, in ink */
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).oy-pat>.mo-grip.mo-bk.mo-bk.mo-bk{--bk:#1c1003;text-shadow:none;top:calc(var(--pw,100vw)*112/960)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).sy-cal>.mo-grip.mo-bk.mo-bk.mo-bk{top:calc(var(--pw,100vw)*100/960)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).rl-hub>.mo-grip.mo-bk.mo-bk.mo-bk{--bk:#231505;text-shadow:none;top:calc(var(--pw,100vw)*148/960)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).rl-zod>.mo-grip.mo-bk.mo-bk.mo-bk{--bk:#231505;text-shadow:none;top:calc(var(--pw,100vw)*168/960)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).rl-ins>.mo-grip.mo-bk.mo-bk.mo-bk{--bk:#231505;text-shadow:none;top:calc(var(--pw,100vw)*156/960)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).nm-life>.mo-grip.mo-bk.mo-bk.mo-bk{--bk:#231505;text-shadow:none;top:calc(var(--pw,100vw)*142/960)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).cy>.mo-grip.mo-bk.mo-bk.mo-bk{--bk:#231505;text-shadow:none;top:calc(var(--pw,100vw)*132/960)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit)>.mo-grip.mo-bk.mo-bk.mo-bk{transition:opacity .25s}body.v22u #app#app#app>.mo-sh.orx:not(.rit).kx.scd>.mo-grip.mo-bk.mo-bk.mo-bk{opacity:0;pointer-events:none}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .wn{position:relative;display:flex;flex-wrap:wrap;justify-content:center;column-gap:calc(var(--u)*44);row-gap:calc(var(--u)*4);margin:calc(var(--u)*40) calc(var(--u)*40) calc(var(--u)*20)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).mo-sh .wn p{flex:0 0 100%;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*20);margin:0!important;font:italic 500 calc(var(--u)*29)/1.2 'EB Garamond',Georgia,serif!important;letter-spacing:.02em!important;text-transform:none!important;color:#231505!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).mo-sh .wn p i{width:calc(var(--u)*150);height:calc(var(--u)*6);background:url(/k/a/c/ci-line-l.webp) 0 50%/100% 100% no-repeat}body.v22u #app#app#app>.mo-sh.orx:not(.rit).mo-sh .wn p i:last-child{background-image:url(/k/a/c/ci-line-r.webp)}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .wn button{all:unset;min-height:44px;display:flex;align-items:center;cursor:pointer;font:italic 500 calc(var(--u)*32)/1.2 'EB Garamond',Georgia,serif!important;color:#231505!important;-webkit-text-fill-color:#231505!important;text-decoration:underline;text-decoration-color:var(--k-gold,#B88A40);text-underline-offset:calc(var(--u)*7);-webkit-tap-highlight-color:transparent}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit) .wn button:focus-visible,body.v22u #app#app#app>.mo-sh.orx:not(.rit) .kp-tabs button:focus-visible{outline:2px solid var(--k-gold,#B88A40);outline-offset:-2px}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).mo-sh.mo-sh.mo-sh .kp-tabs{box-sizing:border-box;display:flex;align-items:stretch;height:calc(var(--u)*84);padding:calc(var(--u)*8) calc(var(--u)*10);border:0 solid transparent;border-image:url(/k/a/j/pc-btn.webp) 0 80 fill/0 calc(var(--u)*50)/0 stretch}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).mo-sh.mo-sh.mo-sh.mo-sh .kp-tabs button{all:unset;box-sizing:border-box;flex:1 1 0;display:grid;place-items:center;min-width:0;font:500 calc(var(--u)*22)/1 'EB Garamond',Georgia,serif!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:#2c1b09!important;-webkit-text-fill-color:#2c1b09!important;white-space:nowrap;cursor:pointer;border:0 solid transparent;-webkit-tap-highlight-color:transparent}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).mo-sh.mo-sh.mo-sh.mo-sh .kp-tabs button[aria-selected=true]{color:var(--k-magnolia,#FFF4DF)!important;-webkit-text-fill-color:var(--k-magnolia,#FFF4DF)!important;border-image:url(/k/a/s/sy-pilln.webp) 0 90 fill/0 calc(var(--u)*34)/0 stretch}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).sy.sy.sy .kp-tabs{margin:0 calc(var(--u)*40) calc(var(--u)*22)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).sy-saved.sy.sy .sy-tabs.sy-t4 button[aria-selected=true]{color:#231505!important;-webkit-text-fill-color:#231505!important;font-weight:700;border-image:url(/k/a/j/pc-tabon.webp) 14 fill/calc(var(--u)*8)/calc(var(--u)*4) 0 stretch}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).oy.oy.oy.oy .sy-tabs.pt-f{margin:calc(var(--u)*10) calc(var(--u)*130) calc(var(--u)*24)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).rl .rl-med.rl-mn{font-family:'EB Garamond',Georgia,serif!important;font-weight:500!important}
+/* My Cosmic Identity: the Three Lights, and the door to My Transits from the Birth Chart */
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).ci .ci-ll{display:flex;flex-direction:column;gap:calc(var(--u)*16);margin:calc(var(--u)*12) calc(var(--u)*50) 0!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).ci .ci-lt{box-sizing:border-box;margin:0!important;padding:0!important;border:0 solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;border-image:url(/k/a/j/pc-row.webp) 60 fill/calc(var(--u)*36)/calc(var(--u)*6) stretch!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).ci .ci-lt>summary{display:flex!important;align-items:center;gap:calc(var(--u)*24);min-height:calc(var(--u)*118);padding:calc(var(--u)*10) calc(var(--u)*40) calc(var(--u)*10) calc(var(--u)*30)!important;border:0!important;background:none!important;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).ci .ci-lt>summary::-webkit-details-marker{display:none}body.v22u #app#app#app>.mo-sh.orx:not(.rit).ci .ci-lt>summary::before,body.v22u #app#app#app>.mo-sh.orx:not(.rit).ci .ci-lt>summary::after{display:none!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).ci .ci-li{flex:none;width:calc(var(--u)*92);height:calc(var(--u)*92);background:50% 50%/contain no-repeat}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).ci .ci-lx{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--u)*4)}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).ci .ci-lx strong{font:600 calc(var(--u)*34)/1.15 'EB Garamond',Georgia,serif!important}body.v22u #app#app#app>.mo-sh.orx:not(.rit).ci .ci-lx span{font:italic 400 calc(var(--u)*27)/1.2 'EB Garamond',Georgia,serif!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).ci .ci-lc{flex:none;width:calc(var(--u)*34);height:calc(var(--u)*40);background:url(/k/a/c/bc-ar-r.webp) 50% 50%/auto calc(var(--u)*26) no-repeat;transform:rotate(90deg);transition:transform .25s}body.v22u #app#app#app>.mo-sh.orx:not(.rit).ci .ci-lt[open] .ci-lc{transform:rotate(-90deg)}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).ci .ci-lb{padding:0 calc(var(--u)*44) calc(var(--u)*26)}body.v22u #app#app#app>.mo-sh.orx:not(.rit).ci .ci-lb p{margin:0 0 calc(var(--u)*12)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).ci .ci-flow .ci-ll+p.ci-tog{margin:calc(var(--u)*20) calc(var(--u)*90) calc(var(--u)*6)!important;text-align:center!important;font-style:italic!important;text-wrap:balance}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).bc .bc-ask.bc-tr{margin-bottom:calc(var(--u)*20)!important}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).sy.sy.sy.sy.sy .sy-two>:is(button,a),body.v22u #app#app#app>.mo-sh.orx:not(.rit).sy.sy.sy.sy.sy .sy-two>:is(button,a) span{letter-spacing:.07em!important}
+/* Name Comparison: the chapter's own line already says it */
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).rl.rl-zod .small.muted:first-child:has(+.pair){display:none}
+body.v22u #app#app#app>.mo-sh.orx:not(.rit).rl.rl-zod .pair~details summary{font:italic 500 calc(var(--u)*29)/1.2 'EB Garamond',Georgia,serif!important}
+/* ===== end shared ways ===== */

@@ -351,7 +351,7 @@ Made with `tools/kosmia-art/crystal-pages/` (`20-paint-pages.py`, `gen21.py` sto
 and stone together to the Ritual ivory, `25-build-cx-css.py`). The gold pill, ivory pills, star lines, chevron, back
 arrow and hearts are the existing shared pieces.
 
-## My Cosmic Cycles (`public/k/a/c/cy-*`)
+## My Transits (`public/k/a/c/cy-*`)
 
 Model: `design/reference/cosmos-cycles-page.png`. `cy-cyc` (+ `-gap`) is the page; `cy-card` the row panel; `cy-tl` the
 timeline panel; `cy-bar-g` / `-b` / `-v` the bars (antique gold for long chapters, celestial blue for medium);
