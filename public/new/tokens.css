@@ -1,0 +1,18 @@
+/* KOSMIA design tokens — the one palette, type and measure for every screen (see KOSMIA_DESIGN_SYSTEM.md) */
+:root{
+  --k-navy:#173650;        /* Celestial Navy — night skies and mystical areas */
+  --k-twilight:#47677E;    /* Twilight Blue — celestial transitions and clouds */
+  --k-mist:#B8C5C9;        /* Morning Mist — soft daytime skies */
+  --k-ivory:#F7EBD4;       /* Sacred Ivory — parchment and light backgrounds */
+  --k-gold:#B88A40;        /* Antique Gold — frames, ornaments and icons */
+  --k-champagne:#E7C88B;   /* Champagne Gold — highlights and illumination */
+  --k-olive:#77805A;       /* Botanical Olive — leaves and vegetation */
+  --k-magnolia:#FFF4DF;    /* Magnolia Cream — flowers */
+  --k-ink:#382D20;         /* Manuscript Ink — primary dark text */
+
+  --k-font-title:'Cormorant Garamond','Cormorant Fallback',Georgia,serif;   /* page and section titles (italic) */
+  --k-font-read:'EB Garamond','Garamond Fallback',Georgia,serif;            /* reading and interface text */
+
+  --k-ease:cubic-bezier(.2,.7,.2,1);
+  --k-safe-b:env(safe-area-inset-bottom,0px);
+}
