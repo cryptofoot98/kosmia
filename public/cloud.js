@@ -64,8 +64,15 @@ const Cloud={
   if(!user)return Promise.resolve();
   const base={id:user.id,email:user.email,sign:p.sign||null,name:p.name||'',intro_seen:!!p.intro,notif:p.notif};
   const full=Object.assign({},base,{full_name:p.fullName||'',alt_name:p.altName||'',birth_consent:!!p.birthConsent,birth:p.birthConsent?p.birth:null,settings:p.settings||{}});
-  return sb.from('profiles').upsert(full).then(check).catch(e=>{if(missing(e))return sb.from('profiles').upsert(base).then(check);throw e}).catch(fail);
+  // the five-tab design's notes (settings.n5) are never written from here: the account's own copy is carried over, so an
+  // older page left open cannot put back an earlier version of them
+  return Cloud.readSettings().then(st=>{const o=Object.assign({},full.settings);delete o.n5;if(st.n5)o.n5=st.n5;full.settings=o},()=>{delete full.settings}).then(()=>sb.from('profiles').upsert(full)).then(check).catch(e=>{if(missing(e))return sb.from('profiles').upsert(base).then(check);throw e}).catch(fail);
  },
+ // the five-tab design (/new) keeps its own state inside the profile's settings and needs to know when a save has failed
+ async patchProfile(p){if(!user)throw new Error('Sign in first');return check(await sb.from('profiles').update(p).eq('id',user.id))},
+ async readSettings(){if(!user)return {};const d=check(await sb.from('profiles').select('settings').eq('id',user.id).maybeSingle());return (d&&d.settings)||{}},
+ async putJournal(e){if(!user)throw new Error('Sign in first');return check(await sb.from('journal').upsert({id:e.id,user_id:user.id,day:e.day,kind:e.kind,title:e.title||'',body:e.body||'',data:e.data||{}}))},
+ async dropJournal(id){if(!user)return;return check(await sb.from('journal').delete().eq('id',id).eq('user_id',user.id))},
  saveFortune(day,cardId,saved,note){
   if(!user)return Promise.resolve();
   return bg(sb.from('fortunes').upsert({user_id:user.id,day,card_id:cardId,saved:!!saved,note:note||''}).then(check));

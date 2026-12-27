@@ -1,0 +1,605 @@
+/* The five-tab design, on real data. The screens' look lives in index.html and /a; what they say comes from data.js (the
+   account, the sky, the reader's own notes) and content.js. One parchment opens over a place; W holds what it can show. */
+(function(){
+'use strict';
+const D=window.KD,X=window.KTEXT,K=window.KosmiaSky,C=window.KosmiaCloud,DAY=864e5,q0=new URLSearchParams(location.search);
+const I={search:'<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5.500 5.500"/>',tick:'<circle cx="12" cy="12" r="9"/><path d="M7.800 12.300l2.900 2.900l5.500-6"/>',lock:'<rect x="5.500" y="10.500" width="13" height="10" rx="1.500" fill="#8b5e1c"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/>'};
+const sv=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const paras=(s,c='rd')=>String(s||'').split(/\n+/).filter(x=>x.trim()).map(p=>`<p class="${c}">${esc(p)}</p>`).join('');
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const PL=['today','journey','explore','journal','cosmos'],NAVL=['Today','Journey','Explore','Journal','My Cosmos'];
+const st=document.getElementById('st');
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const im=(n,w,h,x='')=>`<i class="p" style="width:${w}px;height:${h}px;background-image:url(a/${n}.webp);${x}"></i>`;
+const pic=(n,s='')=>`<i class="pic" style="background-image:url(a/${n}.webp);${s}"></i>`;
+const STAR='<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M20 0l2.600 14.200L29 11l-3.200 6.400L40 20l-14.200 2.600L29 29l-6.400-3.200L20 40l-2.600-14.200L11 29l3.200-6.400L0 20l14.200-2.600L11 11l6.400 3.200z"/></svg>';
+const XI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>',BI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8l8 8"/></svg>';
+const ch='<i class="chev"></i>';
+/* V is what the open windows hold for the moment: typed words (f), opened notes (w), work in progress (busy) */
+const V={f:{},w:{},busy:{},cal:{view:'list',f:'All',n:1,m:''},evs:{},kas:[],flt:'All',need:'Restless',pf:'All',find:''};
+
+/* ---------- the pieces windows are made of ---------- */
+const sh=(l,t,s)=>`<div class="sh"${s?` style="${s}"`:''}><p class="lab">${l}</p>${t?`<p class="tag">${t}</p>`:''}</div>`;
+const at=o=>(o.go?` data-go="${esc(o.go)}"`:'')+(o.a?` data-a="${o.a}"`:'')+(o.v!=null?` data-v="${esc(o.v)}"`:'');
+const ln=(t,s,o={})=>`<${o.go||o.a?'button':'div'} class="pn ln"${at(o)}>${o.k?`<span class="k">${o.k}</span>`:''}<b>${t}</b>${s?`<span>${s}</span>`:''}${o.tag!=null?o.tag:o.go||o.a?ch:''}</${o.go||o.a?'button':'div'}>`;
+const pl=(a,on,act)=>`<div class="pills">${a.map(m=>{const [v,l]=Array.isArray(m)?m:[m,m];return `<button class="pn pill${v===on?' on':''}" data-a="${act}" data-v="${esc(v)}" aria-pressed="${v===on}">${l}</button>`}).join('')}</div>`;
+const bt=(l,o={},c='g')=>`<button class="btn ${c}"${at(o)}${o.off?' disabled':''}>${l}</button>`;
+const acts=(...b)=>`<div class="acts">${b.join('')}</div>`;
+const lk=(...a)=>`<div class="links">${a.filter(Boolean).map(([l,o])=>`<button${at(o)}><u>${l}</u></button>`).join('')}</div>`;
+const lkl=(...a)=>lk(...a).replace('class="links"','class="links l"');
+const ta=(id,ph,h=190,v)=>`<div class="pn wr"><textarea data-f="${id}" placeholder="${esc(ph)}" aria-label="${esc(ph)}" style="min-height:${h}px">${esc(V.f[id]!=null?V.f[id]:v||'')}</textarea></div>`;
+const inp=(id,l,type,v,x='')=>`<label class="fld"><span class="lab">${l}</span><span class="pn"><input data-f="${id}" type="${type}" value="${esc(V.f[id]!=null?V.f[id]:v||'')}" ${x}></span></label>`;
+const sw=(l,s,on,act,v)=>`<div class="pn tg"><div>${l}<span>${s}</span></div><button class="sw${on?' on':''}" role="switch" aria-checked="${!!on}" aria-label="${esc(l)}" data-a="${act}" data-v="${v}"></button></div><div class="gap"></div>`;
+const note=t=>`<p class="note">${t}</p>`,mini=t=>`<p class="mini" style="margin-top:22px">${t}</p>`,rd=t=>`<p class="rd">${t}</p>`,g2='<div class="gap2"></div>';
+const wh=(l,t,x='')=>`<div class="pn wh">${l?`<span class="lab">${l}</span>`:''}<p${String(t).length>90?' style="font-size:41px"':''}>${t}</p>${x}</div>`;
+const why=(id,t)=>V.w[id]?`<p class="mini l">${t}</p>`:'';
+const wait=t=>`<p class="note wt">${STAR}<br>${t}</p>`;
+let tT=0;function toast(m){const e=$('#tst');e.textContent=m;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2800)}
+const val=(id,d='')=>String(V.f[id]!=null?V.f[id]:d).trim();
+const dayN=k=>{const n=D.diff(D.today(),k);return n===0?'today':n===1?'tomorrow':n===-1?'yesterday':'on '+D.say(k)};
+const when=d=>`${dayN(D.today(d))} at ${D.clock(d)}`;
+const sgn=i=>K.SIGN_NAMES[i];
+const first=()=>(D.S.profile.name||'').trim().split(/\s+/)[0]||'';
+const fem=()=>D.get('prefs',{}).names!=='neutral';
+const arch=a=>(X.ARCH[a]||X.ARCH.sage)[fem()?0:1];
+const CARE = /\b(suicid\w*|kill (?:my|him|her|them)self|self[- ]?harm\w*|end (?:it all|my life)|take my (?:own )?life|want(?:ed)? to die|wish i (?:was|were) dead|better off dead|hurt(?:ing)? myself|cut(?:ting)? myself|(?:do not|don[’']?t|didn[’']?t|not|no longer|never) want to (?:be alive|exist|be here any ?more|wake up|live(?! (?:in|at|with|near|here|there|like|alone)\b)))\b/i;
+const careBox=`<div class="pn kr"><span class="lab">Before anything else</span>What you wrote sounds heavy, and it deserves a person and not an app. If you might be in danger, please call your local emergency number now. In the UK and Ireland, Samaritans answer day and night on 116 123. Elsewhere, findahelpline.com lists free lines by country.<em>Is there someone you could tell today?</em></div>`;
+
+/* ---------- the sky, in sentences ---------- */
+function skyLine(now=new Date()){const m=K.moon(now),i=K.moonIngress(now),p=K.lunarPhases(now,new Date(+now+4*DAY))[0];
+ return `The Moon is ${m.name.toLowerCase()}, ${Math.round(m.ill*100)}% lit, in ${sgn(m.sign)}. It enters ${sgn(i.sign)} ${when(i.date)}.${p?` The ${p.name.replace(' Moon','')} Moon is ${when(p.date)}, in ${sgn(p.sign)}.`:''}`}
+const evRef=e=>e.k+':'+(e.planet||'')+(e.planet2||'')+':'+e.date.toISOString().slice(0,13);
+const evName=e=>esc(e.name)+(e.type==='moon'||e.type==='eclipse'?` in ${sgn(e.sign)}`:'');
+const evOk=(e,f)=>f==='All'||(f==='Moon'?e.type==='moon':f==='Eclipses'?e.type==='eclipse':f==='Retrogrades'?e.type==='retrograde':f==='Seasons'?e.type==='season':['ingress','conjunction','planet'].includes(e.type));
+const evs=(a,b)=>K.events(a,b).map(e=>{V.evs[evRef(e)]=e;return e});
+const evLn=e=>ln(evName(e),e.approx?'Best after midnight. The date is approximate.':`At ${D.clock(e.date)}.`,{k:D.say(D.today(e.date)),go:'event|'+evRef(e)});
+const moonNow=()=>{const n=new Date(),l=K.lunarPhases(new Date(+n-1.2*DAY),new Date(+n+9*DAY));return l[0]};
+
+/* ---------- windows ---------- */
+const W={};
+/* Today */
+W.insight=()=>{const c=D.whisper(),k=D.today(),d=D.get('daily',null),mine=d&&d.day===k?d:null,sign=D.sunSign(),off=D.get('prefs',{}).noPersonal,g=!mine&&!V.busy.daily?D.general():null,f=D.fortune(k);
+ return {cur:0,t:'Morning Insight',s:D.say(k),b:`${sh('In the sky','calculated for '+esc(D.city()),'margin-top:0')}${rd(skyLine())}${lkl(['See the whole sky',{go:'sky'}])}
+ ${sh('For you',mine?'written for you today':g?'from your Sun sign, '+cap(sign):'')}
+ ${V.busy.daily?wait('Kosmia is writing your morning.'):mine?paras(mine.body):g?rd(esc(g.body)):rd('Add your date of birth and these words become your own.')}
+ ${V.busy.daily?'':lkl(mine||g?['Why this?',{a:'why',v:'ins'}]:['Add my birth date',{go:'birth'}],sign?[off?'Write it for me':'Turn this off',{a:'pers'}]:null)}
+ ${why('ins',mine?`Written from today’s sky, your birth placements${D.get('focus',[]).some(x=>x&&x.t)?', the themes you chose':''}${D.may('answers')&&D.portrait()?', your Soul Portrait':''}${D.may('pages')?' and your recent pages':''}. Symbolic, never a prediction.${D.may('pages')?'':' Your pages were not read.'}`:'Written from the position of the Moon and your Sun sign alone. Symbolic, never a prediction.')}
+ ${g2}${g2}${wh('Your whisper','“'+esc(c.msg)+'”')}${lk([f&&f.saved?'Kept in My Library':'Keep this whisper',{a:'keepw'}])}
+ ${acts(bt(D.day().int?'See my intention':'Set my intention',{a:'insdone'}))}`}};
+W.insight.on=()=>{D.turnWhisper(D.today());const d=D.get('daily',null);if(d&&d.day===D.today()||V.busy.daily||V.noDaily===D.today()||!C.user||!D.sunSign()||D.get('prefs',{}).noPersonal)return;
+ V.busy.daily=1;redraw();D.daily().then(r=>{V.busy.daily=0;if(!r)V.noDaily=D.today();redrawIf('insight');if(stack[stack.length-1]==='intention')redraw()})};
+const intents=()=>{const k=D.today(),d=D.get('daily',null),t=D.get('tomorrow',null),l=[];if(t&&t.for===k)l.push(t.t);if(d&&d.day===k)l.push(...d.carry);
+ let i=0;const h=D.hash(k);while(l.length<4){const x=X.INTENT[(h+i++*5)%X.INTENT.length];if(!l.includes(x))l.push(x)}return l.slice(0,4)};
+W.intention=()=>{const d=D.day(),l=intents(),cur=V.int!=null?V.int:d.int||'',own=cur&&!l.includes(cur);
+ return {cur:0,t:'Your Intention',s:'Four suggestions, or your own words',b:`${l.map(t=>`<button class="pn opt one${cur===t?' on':''}" data-a="pickint" data-v="${esc(t)}" aria-pressed="${cur===t}"><i class="m"></i><span>${esc(t)}</span></button>`).join('')}<div class="gap"></div>${ta('int','Or write your own…',100,own?cur:'')}
+ ${mini('You will meet it again this evening, and on today’s Journal page.')}${acts(bt('Not today',{a:'close'},'t'),bt('Keep this intention',{a:'keepint'}))}`}};
+W.practice=()=>{const p=D.practice(),d=D.day(),done=(d.done||{}).practice,live=D.live(),pa=D.path();
+ return {cur:0,t:'Today’s Practice',s:p.id&&X.PRAC.find(x=>x.id===p.id)?X.PRAC.find(x=>x.id===p.id).k:'At your own pace',b:`${wh(p.wk?'From this week’s invitations':'Chosen for today',esc(p.t),p.sub?`<span class="sb">${esc(p.sub)}</span>`:'')}
+ ${p.why||live?sh('Why this one')+rd(esc(p.why||`It belongs to your season, ${pa.seasons[D.season()].t}: ${pa.seasons[D.season()].s}`)):''}
+ ${sh('How')}${p.how.map(h=>rd(esc(h))).join('')}
+ ${done?mini('You explored this today.')+acts(bt('Write about it',{a:'topage'})):acts(bt('Set aside',{a:'pskip'},'t'),bt('I explored this',{a:'pdone'}))}
+ ${lk(['Choose another',{go:'allp'}],done?null:['Write about it',{a:'topage'}])}`}};
+W.review=()=>{const d=D.day();return {cur:0,t:'Intention Review',s:'No score, only a look back',b:d.int?`${wh('This morning you chose','“'+esc(d.int)+'”')}${sh('How did it guide you today?')}${pl(['It stayed with me','It came and went','I forgot it, and that is fine'],V.rev!=null?V.rev:d.rev,'rev')}${g2}${ta('rline','A line about it, if you like…',110,d.line)}${mini('Nothing here is counted. Tomorrow begins clean.')}${acts(bt('Not tonight',{a:'close'},'t'),bt('Close the day’s intention',{a:'keeprev'}))}`
+ :`${note('You did not set an intention today, and nothing is missing. The day was whole without one.')}${sh('If you like')}${ta('rline','One line about how today went…',130,d.line)}${acts(bt('Not tonight',{a:'close'},'t'),bt('Close the day',{a:'keeprev'}))}`}};
+const tonight=()=>X.UNWIND[Math.abs(D.dn(D.today()))%X.UNWIND.length];
+W.unwind=()=>{const u=tonight();return {cur:0,t:'Unwind',s:'A few quiet minutes before the page',b:`${wh('Tonight',u.t)}${g2}<button class="pn play" data-a="listen"><i class="pb${V.au==='on'?' ps':''}"></i><span><b>${V.au==='on'?'Pause':V.au==='load'?'One moment…':'Listen'}</b><span>A quiet voice reads the steps</span></span></button>
+ ${sh('Or read the steps',u.k)}${u.how.map(h=>rd(h)).join('')}${mini('A practice for rest. It is not a treatment for anything.')}${acts(bt('Not tonight',{a:'close'},'t'),bt('Evening reflection',{a:'unwound'}))}`}};
+W.capture=()=>({cur:0,t:'Capture a Moment',s:'A thought, a feeling, something you saw',b:`${ta('cap',V.capq||'What just happened?',260)}${sh('Or begin from')}${pl([['Something beautiful I saw: ','Something beautiful'],['Something I felt: ','Something I felt'],['Something I want to remember: ','Something I want to remember']],'','capfrom')}${mini('It is kept on today’s page in your Journal, with the time.')}${acts(bt('Keep this moment',{a:'keepcap'}))}`});
+
+/* Journey */
+const inPt=()=>D.may('answers')&&D.portrait();
+const seasonRow=(s,i,on)=>`<div class="pn jr${on===false?' rest':''}" style="padding-right:52px">${pic('ar-'+s.a,'background-size:auto 88%')}<div><b><small>${['I','II','III'][i]}</small>${esc(s.t)}</b><span>Days ${i*30+1}–${i*30+30} · ${esc(s.s)}</span></div></div>`;
+W.path=()=>{const p=D.path(),dr=D.get('pathdraft',null),o={cur:1,t:'Path of Becoming',s:'Ninety days, in three seasons'};
+ if(V.busy.path)return Object.assign(o,{b:wait('Kosmia is drawing your path.')});
+ if(dr)return Object.assign(o,{b:`${note(dr.ai?`Drawn from ${inPt()?'your Soul Portrait':'the themes you chose'}. It is a draft until you begin it.`:'A path anyone can walk. Draw it again after your Soul Portrait, and it will be more your own.')}${g2}${dr.seasons.map((s,i)=>seasonRow(s,i)).join('')}${dr.ai?lkl(['Why these three?',{a:'why',v:'pt'}])+(V.w.pt?dr.seasons.map(s=>`<p class="mini l"><b>${esc(s.t)}.</b> ${esc(s.why)}</p>`).join(''):''):''}
+  ${mini('Pause or change it whenever you like. A missed day changes nothing.')}${acts(bt('Not now',{a:'dropdraft'},'t'),bt('Begin my path',{a:'beginpath'}))}`});
+ if(D.live(p)){const n=D.pathDay(p),s=D.season(p),pz=p.status==='paused';return Object.assign(o,{b:`${note(pz?`Paused on day ${n}. It waits for you exactly here.`:`Day ${n} of 90. You are in the season of ${esc(p.seasons[s].t)}.`)}${g2}${p.seasons.map((x,i)=>seasonRow(x,i,i===s)).join('')}${g2}${ln('This Week',`Week ${D.weekN(p)} · five invitations, never homework.`,{go:'week'})}
+  ${mini('A missed day changes nothing.')}${acts(bt(pz?'Continue my path':'Pause',{a:'pausepath'},pz?'g':'t'),pz?'':bt('Today’s practice',{go:'practice'}))}${lk(['Draw it again',{a:'mkpath'}],[V.w.end?'Tap again to end it':'End this path',{a:'endpath'}])}`})}
+ const over=p&&p.start;return Object.assign(o,{b:`${note(over?(p.status==='ended'?'You ended your last path. What you explored stays in My Evolution.':'You walked all ninety days. Rest, or draw another.'):'Three seasons of thirty days. Each week brings five small invitations, and you take the ones that fit.')}
+  ${sh('How it is drawn')}${rd(inPt()?'From your Soul Portrait and the themes in My Focus.':'From the themes in My Focus, if you have chosen any. With a Soul Portrait it becomes closer to you.')}${ln('My Focus',D.get('focus',[]).filter(f=>f&&f.t).map(f=>esc(f.t)).join(' · ')||'No themes chosen yet.',{go:'focus'})}${mini('You see the whole path before you begin it.')}${acts(bt('Draw my path',{a:'mkpath'}))}`})};
+const nextWk=()=>D.live()?{k:`wk:${D.path().id}:${D.weekN()+1}`,last:D.weekN()>=13}:(()=>{const w=K.isoWeek(D.addD(D.today(),7));return {k:`wk:free:${w.y}-W${w.w}`}})();
+W.week=()=>{const w=D.week(),p=D.path(),live=D.live(),n=w.inv.filter(i=>i.st==='done').length;
+ return {cur:1,t:'This Week',s:live?`Week ${D.weekN()} of 13 &nbsp;·&nbsp; Day ${D.pathDay()} of 90`:'Five gentle invitations',b:`${live?wh('Season '+['I','II','III'][D.season()]+' &nbsp;·&nbsp; '+arch(p.seasons[D.season()].a),esc(p.seasons[D.season()].t))+g2:''}${V.busy.week?wait('Kosmia is choosing this week’s invitations.'):`${note('Take the ones that fit. Tap one to open it.')}${g2}
+ ${w.inv.map((i,x)=>`<div class="pn pr ${i.st||''}"><button class="hit" data-a="invdone" data-v="${x}" aria-label="${i.st==='done'?'Mark as not explored':'Mark as explored'}"><i class="m"></i></button><button data-go="inv|${x}"><b>${esc(i.t)}</b>${i.st==='done'?'<span>Explored</span>':i.st==='skip'?'<span>Set aside</span>':i.sub?`<span>${esc(i.sub)}</span>`:''}</button></div>`).join('')}
+ ${mini(n?`${['','One','Two','Three','Four','Five'][n]} explored. Setting one aside is a choice, not a failure.`:'Setting one aside is a choice, not a failure.')}`}
+ ${sh('Looking back, looking ahead')}${ln('Review this week',w.review?'Written. You can add to it.':'What helped, and what did not.',{go:'wreview'})}${live&&nextWk().last?'':ln('Plan next week','Keep or replace any of the five.',{go:'plan'})}${ln('Path of Becoming',live?`Ninety days in three seasons. You are in the ${['first','second','third'][D.season()]}.`:'Ninety days in three seasons.',{go:'path'})}${acts(bt('Write about it',{a:'topage'}))}`}};
+W.week.on=()=>{const w=D.week();if(!w.soft||!D.live()||V.busy.week||!C.user||V.triedWk===D.weekKey()||!(inPt()||D.get('focus',[]).some(f=>f&&f.t)))return;const k=V.triedWk=D.weekKey();V.busy.week=1;redraw();
+ mkWeek(D.weekN(),D.season()).then(r=>{if(r&&!D.get(k,null))D.set(k,{inv:r,ai:1})}).finally(()=>{V.busy.week=0;redrawIf('week')})};
+W.inv=x=>{const w=D.week(),i=w.inv[+x]||w.inv[0];return {cur:1,t:'An Invitation',s:i.id&&(X.PRAC.find(p=>p.id===i.id)||{}).k||'At your own pace',b:`${wh('This week',esc(i.t),i.sub?`<span class="sb">${esc(i.sub)}</span>`:'')}${i.why?sh('Why this one')+rd(esc(i.why)):''}${sh('How')}${i.how.map(h=>rd(esc(h))).join('')}${acts(bt(i.st==='skip'?'Take it back':'Set aside',{a:'invskip',v:x},'t'),bt(i.st==='done'?'Explored':'I explored this',{a:'invdone2',v:x}))}${lk(['Replace it',{a:'invswap',v:x}],['Write about it',{a:'topage'}])}`}};
+W.wreview=()=>{const r=D.week().review||{};return {cur:1,t:'Review This Week',s:'No score, only a look back',b:`${sh('What helped?','','margin-top:0')}${ta('wh','Something you would like more of…',150,r.help)}${sh('What did not?')}${ta('wn','Something you would leave out…',150,r.not)}${mini(D.live()?'Next week’s invitations take this into account.':'Kept with this week, in My Evolution.')}${acts(bt('Keep this review',{a:'keepwr'}))}`}};
+W.plan=()=>{const n=nextWk(),w=D.get(n.k,null);return {cur:1,t:'Next Week',s:'Keep or replace any of the five',b:V.busy.plan||!w?wait('Choosing five invitations.'):`${w.inv.map((i,x)=>`<div class="pn ln"><b>${esc(i.t)}</b>${i.sub?`<span>${esc(i.sub)}</span>`:''}<button class="ed" data-a="planswap" data-v="${x}">Replace</button></div>`).join('')}${mini('They wait here until the week begins.')}${acts(bt('Keep this week',{a:'back'}))}`}};
+W.plan.on=()=>{const n=nextWk();if(D.get(n.k,null)||V.busy.plan)return;V.busy.plan=1;const live=D.live(),s=live?Math.min(2,Math.floor(D.weekN()*7/30)):0,had=D.week().inv.map(i=>i.t);
+ const soft=()=>D.fromCat(live?X.SEASONS[s].q:Object.keys(X.QUAL),n.k,5,had);
+ (live&&C.user&&(inPt()||D.get('focus',[]).some(f=>f&&f.t))?mkWeek(D.weekN()+1,s):Promise.resolve(null)).then(r=>D.set(n.k,{inv:r||soft(),ai:r?1:0})).finally(()=>{V.busy.plan=0;redrawIf('plan')})};
+W.focus=()=>{const f=[0,1,2].map(i=>D.get('focus',[])[i]||{}),p=D.portrait(),sug=(p&&p.themes?p.themes.map(t=>t.t):['To finish what I begin','To say what I need','To rest without earning it','To trust myself','To be more present']).filter(t=>!f.some(x=>x.t===t));
+ return {cur:1,t:'My Focus',s:'Up to three themes, in your own words',b:`${f.map((x,i)=>`<div class="pn ln fo"><input data-f="fo${i}" value="${esc(V.f['fo'+i]!=null?V.f['fo'+i]:x.t||'')}" placeholder="${['A theme…','A second, if you like…','A third, if you like…'][i]}" aria-label="Theme ${i+1}" maxlength="60"><input class="s" data-f="fs${i}" value="${esc(V.f['fs'+i]!=null?V.f['fs'+i]:x.s||'')}" placeholder="A few words about it" aria-label="About theme ${i+1}" maxlength="110"></div>`).join('')}
+ ${sh(p?'Suggested from your Soul Portrait':'Some people begin with')}${pl(sug.slice(0,5),'','addfo')}${mini('Your themes are yours to change. A path that is already running changes only if you draw it again.')}${acts(bt('Save my focus',{a:'keepfo'}))}`}};
+const evo=()=>{const o=[],p=D.path();
+ (D.get('pathlog',[])||[]).forEach(x=>o.push({c:'Weeks',at:x.end,k:x.end,t:'You closed a path',s:`After ${x.days} ${x.days===1?'day':'days'}.`}));
+ if(p&&p.start)o.push({c:'Weeks',at:p.start,t:'You began your Path of Becoming',s:`Season I, ${esc(p.seasons[0].t)}.`,go:'path'});
+ Object.keys(D.S.D).filter(k=>k.startsWith('wk:')).forEach(k=>{const w=D.get(k,null);if(!w||!w.inv)return;const d=w.inv.filter(i=>i.st==='done').length,s=w.inv.filter(i=>i.st==='skip').length;if(!d&&!s&&!w.review)return;const now=k===D.weekKey(),a=k.split(':'),nw=['No','One','Two','Three','Four','Five'];
+  o.push({c:'Weeks',at:w.at||D.today(),t:(a[1]==='free'?'A week of invitations':'Week '+a[2]+' of your path')+(now?', in progress':''),s:`${nw[d]} explored${s?`, ${nw[s].toLowerCase()} set aside`:''}.${w.review?' Reviewed.':''}`,go:now?'week':'pastweek|'+k})});
+ Object.entries(D.get('gp',{})).forEach(([id,g])=>{if(X.GUIDED[id]&&g.start)o.push({c:'Weeks',at:g.end||g.start,t:X.GUIDED[id].t,s:g.end?'Completed.':`${g.n||0} of ${X.GUIDED[id].d.length} days.`,go:'gp|'+id})});
+ D.doneCh().forEach(c=>{const x=D.chap(c);o.push({c:'Illuminations',at:x.done.slice(0,10),t:KBANK[c].t,s:`Chapter ${['I','II','III','IV','V'][c]}${x.il?' and its illumination':''}.`,go:'illum|'+c})});
+ D.ptN().forEach((n,i)=>{const x=D.portrait(n);o.push({c:'Portrait',at:x.at.slice(0,10),t:esc(x.title),s:`Your Soul Portrait${i?`, version ${n}`:''}.`,go:'portrait|'+n})});
+ const pt=D.get('patterns',null);if(pt)pt.list.forEach((x,i)=>o.push({c:'Patterns',at:pt.at.slice(0,10),t:esc(x.t),s:esc(x.s),go:'pattern|'+i}));
+ return o.sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0)};
+W.evolution=()=>{const l=evo(),f=V.evf||'All',on=D.may('pages');return {cur:1,t:'My Evolution',s:'What you have explored, as it happened',b:`${pl(['All','Weeks','Illuminations','Portrait','Patterns'],f,'evf')}${g2}
+ ${l.filter(x=>f==='All'||x.c===f).map(x=>ln(x.t,x.s,{k:x.at===D.today()?'Today':D.say(x.at,{day:'numeric',month:'long'}),go:x.go})).join('')||note(f==='All'?'Your story here begins with the first thing you explore.':'Nothing here yet.')}
+ ${sh('My patterns')}${sw('Let Kosmia read my past pages','To find what returns, and to know you better in your morning words and with Kassandra. Off until you choose. The same switch lives in Preferences.',on,'allow','pages')}
+ ${on?V.busy.pat?wait('Kosmia is reading your pages.'):acts(bt(D.get('patterns',null)?'Look again':'Look for themes in my pages',{a:'mkpat'})):''}`}};
+W.pastweek=k=>{const w=D.get(k,{inv:[]}),r=w.review||{};return {cur:1,t:'A Past Week',s:w.at?'From '+D.say(w.at,{day:'numeric',month:'long'}):'',b:`${w.inv.map(i=>`<div class="pn pr ${i.st||''}"><i class="m"></i><div><b>${esc(i.t)}</b>${i.st?`<span>${i.st==='done'?'Explored':'Set aside'}</span>`:''}</div></div>`).join('')}${r.help?sh('What helped')+paras(r.help):''}${r.not?sh('What did not')+paras(r.not):''}`}};
+W.pattern=i=>{const x=(D.get('patterns',{list:[]}).list)[+i]||{days:[]};return {cur:1,t:'A Pattern',s:'Something that returns',b:`${wh('',esc(x.t))}${g2}${paras(x.s)}${sh('The pages it came from')}${x.days.map(d=>ln(D.say(d),'',{a:'openday',v:d})).join('')}${mini('A pattern is an observation. You decide whether it is true.')}`}};
+W.guided=()=>({cur:1,t:'Guided Paths',s:'Short paths, taken at your own pace',b:`${Object.entries(X.GUIDED).map(([id,g])=>{const s=D.get('gp',{})[id];return ln(g.t,s&&s.end?'Completed. Walk it again if you like.':s&&s.start?`${s.n||0} of ${g.d.length} days explored`:g.s,{go:'gp|'+id})}).join('')}<p class="note" style="margin-top:26px">Leave a path whenever you like. What you explored stays in My Evolution.</p>`});
+W.gp=id=>{const g=X.GUIDED[id],s=D.get('gp',{})[id]||{},n=s.n||0,end=s.end,today=s.last===D.today();return {cur:1,t:g.t,s:g.s,b:!s.start||end?`${note(end?'You walked this path to its end.':'One small thing a day. If you miss a day, the next one waits.')}${sh('How it begins')}${g.d.slice(0,3).map((d,i)=>ln(esc(d),'',{k:'Day '+(i+1)})).join('')}${acts(bt(end?'Walk it again':'Begin this path',{a:'gpstart',v:id}))}`
+ :`${today?note('That is all for today. The next day opens tomorrow.')+g2:wh('Day '+(n+1)+' of '+g.d.length,esc(g.d[n]))+acts(bt('Write about it',{a:'topage'},'t'),bt('I explored this',{a:'gpdone',v:id}))}${n?sh('Behind you')+g.d.slice(0,n).reverse().map((d,i)=>`<div class="pn pr done"><i class="m"></i><div><b>${esc(d)}</b><span>Day ${n-i}</span></div></div>`).join(''):''}${lk([V.w.gpx?'Tap again to leave':'Leave this path',{a:'gpleave',v:id}])}`}};
+
+/* Explore */
+W.sky=()=>{const now=new Date(),p=K.positions(now),m=K.moon(now),nx=evs(now,new Date(+now+40*DAY)).find(e=>e.type==='moon'||e.type==='eclipse');
+ return {cur:2,t:'Celestial World',s:'The sky on '+D.say(D.today()),b:`${sh('Sky fact','calculated for '+esc(D.city()),'margin-top:0')}${rd(skyLine(now))}<div class="bd">${p.map(x=>`<button class="pn" data-go="body|${x.n}"><b>${x.n}</b><span>${sgn(x.sign)}${x.retro?' · retrograde':''}</span>${ch}</button>`).join('')}</div>
+ ${sh('Symbolic reading','from tradition')}${rd(`The Moon in ${sgn(m.sign)} invites you ${X.SIGN[m.sign].to}. The Sun in ${sgn(p[0].sign)} colours these weeks: a time ${X.SIGN[p[0].sign].to}.`)}${g2}
+ ${ln('Cosmic Calendar',nx?`Next: ${evName(nx)}, ${when(nx.date)}.`:'',{go:'calendar'})}${ln('Your transits','How today’s sky meets your chart, in My Celestial Blueprint.',{go:'transits'})}`}};
+W.body=n=>{const now=new Date(),p=K.positions(now).find(x=>x.n===n)||K.positions(now)[0],s=X.SIGN[p.sign],rx=n!=='Sun'&&n!=='Moon'?K.retrogrades(now,new Date(+now+300*DAY)).find(w=>w.planet===n):null,ing=n==='Moon'?K.moonIngress(now):K.planetEvents(now,new Date(+now+120*DAY)).filter(e=>e.k==='ingress'&&e.planet===n).sort((a,b)=>a.date-b.date)[0],m=n==='Moon'?K.moon(now):null;
+ const long=d=>D.say(D.today(d),{day:'numeric',month:'long',year:'numeric'});
+ return {cur:2,t:n==='Sun'||n==='Moon'?'The '+n:n,s:`${Math.floor(p.deg)}° ${sgn(p.sign)}${p.retro?' · retrograde':''}`,b:`${sh('Sky fact','','margin-top:0')}${rd([m?`${m.name}, ${Math.round(m.ill*100)}% lit.`:'',`${n==='Sun'||n==='Moon'?'The '+n:n} is at ${Math.floor(p.deg)}° of ${sgn(p.sign)}${ing?`, and enters ${sgn(ing.sign)} ${when(ing.date)}`:''}.`,rx?(rx.start&&rx.start>now?`It next turns retrograde on ${long(rx.start)}.`:`It is retrograde${rx.start?' since '+long(rx.start):''}${rx.end?' until '+long(rx.end):''}: seen from Earth, it appears to move backwards.`):''].filter(Boolean).join(' '))}
+ ${sh('What it stands for','from tradition')}${rd(`${cap(X.PLANET[n][0])}. In a birth chart it speaks of ${X.PLANET[n][1]}.`)}${rd(`In ${s.n}, it is said to work ${s.how}. The invitation is ${s.to}; the gift is ${s.gift}.`)}${D.chart()?ln('Meet it in my chart','Your transits, in My Celestial Blueprint.',{go:'transits'}):''}`}};
+W.calendar=()=>{const c=V.cal,F=['All','Moon','Eclipses','Retrogrades','Planets','Seasons'],now=new Date();let b;
+ if(c.view==='list'){const l=evs(now,new Date(+now+c.n*60*DAY)).filter(e=>evOk(e,c.f));b=l.map(evLn).join('')||note('Nothing of this kind in the next weeks.');b+=c.n<6?lk(['Look further ahead',{a:'calmore'}]):''}
+ else{const m=c.m||D.today().slice(0,7),[y,mo]=m.split('-').map(Number),n=new Date(Date.UTC(y,mo,0)).getUTCDate(),o=(new Date(Date.UTC(y,mo-1,1)).getUTCDay()+6)%7,E={};
+  evs(new Date(Date.UTC(y,mo-1,1)-DAY),new Date(Date.UTC(y,mo,1)+DAY)).filter(e=>evOk(e,c.f)).forEach(e=>{const k=D.today(e.date);(E[k]=E[k]||[]).push(e)});
+  const sel=c.d&&c.d.startsWith(m)?c.d:D.today().startsWith(m)?D.today():'';
+  b=`<div class="mh"><button data-a="calm" data-v="-1" aria-label="Previous month">‹</button><p>${D.say(m+'-15',{month:'long',year:'numeric'})}</p><button data-a="calm" data-v="1" aria-label="Next month">›</button></div><div class="mg">${['M','T','W','T','F','S','S'].map(x=>`<i>${x}</i>`).join('')}${'<span></span>'.repeat(o)}${Array.from({length:n},(_,i)=>{const k=`${m}-${String(i+1).padStart(2,'0')}`,e=E[k]||[],mn=e.find(x=>x.type==='moon');return `<button data-a="cald" data-v="${k}" class="${k===D.today()?'td ':''}${k===sel?'on':''}" aria-label="${D.say(k)}${e.length?', '+e.length+(e.length===1?' event':' events'):''}">${i+1}${mn?`<em class="mo ${mn.k}"></em>`:e.length?'<em></em>':''}</button>`}).join('')}</div>${g2}${sel?(E[sel]||[]).map(evLn).join('')||note(`Nothing marked ${dayN(sel)}.`):note('Choose a day.')}`}
+ return {cur:2,t:'Cosmic Calendar',s:'Times are for '+esc(D.city()),b:`<div class="pn sel sm">${[['list','List'],['month','Month']].map(([k,l])=>`<button class="${c.view===k?'on':''}" data-a="calv" data-v="${k}" aria-pressed="${c.view===k}">${l}</button>`).join('')}</div><div class="gap"></div>${pl(F,c.f,'calf')}${g2}${b}`}};
+const findEv=r=>{if(V.evs[r])return V.evs[r];const d=new Date(r.split(':').slice(2).join(':')+':00:00Z');if(isNaN(d))return null;evs(new Date(+d-DAY),new Date(+d+DAY));return V.evs[r]};
+W.event=r=>{const e=findEv(r);if(!e)return {cur:2,t:'Cosmic Calendar',s:'',b:note('This event could not be found.')};const tx=(X.EVENT[e.k]||(()=>''))(e),mr=X.MOONRIT[e.k]||(e.k==='lunar_eclipse'?X.MOONRIT.full_moon:e.k==='solar_eclipse'?X.MOONRIT.new_moon:null);
+ return {cur:2,t:evName(e),s:D.say(D.today(e.date),{weekday:'long',day:'numeric',month:'long',year:'numeric'}),b:`${sh('When','','margin-top:0')}${rd(e.approx?'Around this night. The best hours are usually after midnight.':`At ${D.clock(e.date)}, in ${esc(D.city())}.${/eclipse/.test(e.k)?' Whether you can see it depends on where you are.':''}`)}${sh(['equinox','solstice','meteor','elongation','perihelion','aphelion','opposition'].includes(e.k)?'What it is':'What it may mean',['equinox','solstice','meteor','elongation','perihelion','aphelion','opposition'].includes(e.k)?'':'symbolic, from tradition')}${rd(tx)}${mr?ln(mr.t,'Ten quiet minutes.',{go:'moonrit|'+Object.keys(X.MOONRIT).find(k=>X.MOONRIT[k]===mr)}):''}${acts(bt('Write about it',{a:'topage'}))}`}};
+W.moonrit=k=>{const n=moonNow(),id=k||n.k,r=X.MOONRIT[id],l=n.k===id?`${n.name} in ${sgn(n.sign)}, ${when(n.date)}`:({new_moon:'New Moon',first_quarter:'First Quarter',full_moon:'Full Moon',last_quarter:'Last Quarter'}[id]);
+ return {cur:2,t:'Moon Rituals',s:'A small ritual for each turn of the Moon',b:`${wh(l,r.t)}${sh('What it may mean','from tradition')}${rd(r.s)}${sh('Ten minutes')}${r.how.map(rd).join('')}${acts(bt('Write my answer',{a:'ritwrite',v:id}))}${sh('The other turns')}${Object.entries(X.MOONRIT).filter(([x])=>x!==id).map(([x,y])=>ln({new_moon:'New Moon',first_quarter:'First Quarter',full_moon:'Full Moon',last_quarter:'Last Quarter'}[x],y.t+'.',{go:'moonrit|'+x})).join('')}${ln('Cosmic Calendar','When each turn of the Moon arrives.',{go:'calendar'})}${mini('Symbolic practices from tradition. They promise nothing.')}`}};
+const prLn=(p,x)=>ln(p.t,p.s,{k:(x?X.QUAL[p.q][0]+' · ':'')+p.k,go:'pd|'+p.id});
+W.need=()=>{const w=V.find.trim().toLowerCase(),l=w?X.PRAC.filter(p=>(p.t+' '+p.s+' '+p.need.join(' ')+' '+X.QUAL[p.q][0]).toLowerCase().includes(w)):X.PRAC.filter(p=>p.need.includes(V.need));return {cur:2,t:'Find by Need',s:'A practice for how you are right now',b:`<div class="pn find">${sv('search')}<input data-f="find" data-live="need" value="${esc(V.find)}" placeholder="Restless, tired, stuck…" aria-label="Search practices"></div><div class="gap"></div>${pl(Object.keys(X.NEED),w?'':V.need,'need')}${g2}<div id="res">${needRes(l,w)}</div>`}};
+const needRes=(l,w)=>`${note(w?(l.length?'What Kosmia found.':'Nothing by that name yet. Try one of the words above.'):X.NEED[V.need])}${g2}${l.map(p=>prLn(p,1)).join('')}`;
+W.qualities=()=>({cur:2,t:'Explore Qualities',s:'Eight qualities to cultivate',b:Object.entries(X.QUAL).map(([k,q])=>ln(q[0],q[1],{go:'practices|'+k})).join('')});
+W.practices=k=>{const q=X.QUAL[k]||X.QUAL.presence;return {cur:2,t:q[0],s:q[2],b:X.PRAC.filter(p=>p.q===(X.QUAL[k]?k:'presence')).map(p=>prLn(p)).join('')+mini('A practice you keep goes to My Library, in the Journal.')}};
+W.allp=()=>{const f=V.pf,l=X.PRAC.slice().sort((a,b)=>(a.m||99)-(b.m||99)).filter(p=>f==='All'||(f==='5 minutes or less'?p.m&&p.m<=5:f==='Kept'?D.get('kept',{})[p.id]:!p.m));return {cur:2,t:'All Practices',s:'Every practice, shortest first',b:`${pl(['All','5 minutes or less','During the day','Kept'],f,'pf')}${g2}${l.map(p=>prLn(p,1)).join('')||note('Practices you keep will gather here.')}`}};
+W.pd=id=>{const p=X.PRAC.find(x=>x.id===id)||X.PRAC[0],k=D.get('kept',{})[p.id];return {cur:2,t:p.t,s:X.QUAL[p.q][0]+' &nbsp;·&nbsp; '+p.k,b:`${note(p.s)}${sh('How')}${p.how.map(rd).join('')}${acts(bt('For today',{a:'pdtoday',v:p.id},'t'),bt('I explored this',{a:'pddone',v:p.id}))}${lk([k?'Kept in My Library':'Keep this practice',{a:'pdkeep',v:p.id}],['Write about it',{a:'topage'}])}${mini('“For today” makes it Today’s Practice.')}`}};
+W.oracle=()=>{const m=V.kas;return {cur:2,t:'Oracle &amp; Kassandra',s:'A companion for a question',b:`${m.length?`<div class="kt">${m.map(x=>x.role==='user'?`<p class="me2">${esc(x.content)}</p>`:`<div class="pn kr">${x.content.split(/\n+/).filter(Boolean).map(esc).join('<br><br>')}</div>`).join('')}${V.careK?careBox:''}${V.busy.kas?wait('Kassandra is looking into it.'):''}</div>`:note('Kassandra offers a way of looking and a practice. She does not predict, and she cannot know what another person feels.')+g2}
+ ${V.busy.kas?'':ta('kas',m.length?'Answer her, or ask again…':'What is on your mind?',m.length?110:190)+acts(bt(m.length?'Send':'Ask Kassandra',{a:'askk'}))}
+ ${m.length?(V.busy.kas?'':lk([V.kid?'Kept in My Library':'Keep this conversation',{a:'keepk'}],['Begin again',{a:'newk'}])):sh('Or begin from')+pl([['I have a decision to make: ','A decision'],['Something is difficult: ','A difficulty'],['There is someone close to me: ','Someone close to me'],['I have a feeling I cannot name: ','A feeling I cannot name']],'','kfrom')}
+ ${mini(D.may('pages')||D.may('chart')||D.may('answers')?'She knows what you have allowed in Preferences.':'She knows only what you write here. You can let her know more in Preferences.')}`}};
+const DK=window.KOSMIA_TAROT||[],card=id=>DK.find(c=>c.id===id)||{name:'',up:'',rev:'',upm:'',revm:''},POS=['Your situation','What to understand','Your guidance'];
+const tcs=(cs)=>`<div class="tcs">${cs.map((c,i)=>`<figure><img src="/art/deck/${esc(c.id)}.webp" alt=""${c.rv?' class="rv"':''}><figcaption><span class="lab">${esc(c.pos||POS[i]||'')}</span>${esc(c.name||card(c.id).name)}${c.rv?', reversed':''}</figcaption></figure>`).join('')}</div>`;
+const tarRes=d=>{const r=d.r||{};return `${tcs(d.cards||[])}${d.q?sh('You asked')+rd(esc(d.q)):''}${sh(r.title?esc(r.title):'The reading')}${paras(r.message||r.whole)}${(d.cards||[]).map((c,i)=>(r.cards||[])[i]?sh(esc(c.name||card(c.id).name),esc(c.pos||''))+paras(r.cards[i]):'').join('')}${r.connect?sh('How they speak together')+paras(r.connect):''}${r.guidance?sh('Something to try')+paras(r.guidance):''}${r.reflection?g2+wh('A question to keep',esc(r.reflection)):''}`};
+W.tarot=()=>{const t=V.tar;return {cur:2,t:'Tarot',s:'Three cards, read as images and not as fate',b:!t?`${ta('tq','What would you like to look at?',170)}${acts(bt('Draw three cards',{a:'draw'}))}${sh('How Kosmia reads')}${rd('Each card is a picture to think with. Kosmia describes what is in it and asks what you see. It does not tell you what will happen.')}${mini('A reading you keep goes to My Library, in the Journal.')}`
+ :V.busy.tar?tcs(t.cards)+wait('Kosmia is looking at your cards.'):`${tarRes(t)}${acts(bt('Draw again',{a:'newt'},'t'),bt(t.kept?'Kept in My Library':'Keep this reading',{a:'keept'}))}${lk(['Write about it',{a:'topage'}])}`}};
+const drRes=d=>{const r=d.interp||{};return `${sh('Your dream','','margin-top:0')}${paras(d.text)}${(r.symbols||[]).length?sh('Its symbols')+r.symbols.map(s=>`<div class="pn ln"><b>${esc(s.name)}</b><span>${esc(s.meaning)}</span></div>`).join(''):''}${r.beneath||r.meaning?sh('What may lie beneath','one way to read it')+paras(r.beneath||r.meaning):''}${r.reflection?g2+wh('A question to keep',esc(r.reflection)):''}`};
+W.dreams=()=>{const d=V.dr;return {cur:2,t:d&&d.interp?esc(d.interp.title||'Your Dream'):'Dreams',s:d&&d.interp?(d.interp.keywords||[]).map(esc).join(' &nbsp;·&nbsp; '):'Tell a dream and look at its symbols',b:V.busy.dr?wait('Kosmia is looking at your dream.'):d?`${d.care?careBox:drRes(d)}${acts(bt('Another dream',{a:'newd'},'t'),d.care?'':bt(d.kept?'Kept in My Library':'Keep this dream',{a:'keepd'}))}`:`${ta('dt','Last night I dreamed…',240)}${acts(bt('Look at this dream',{a:'readd'}))}${lkl(['Your kept dreams, in My Library',{a:'lib',v:'Dreams'}])}${mini('Kosmia offers possible meanings. You decide which, if any, are yours.')}`}};
+const syRes=d=>{const r=d.r||{};return `${sh('You noticed','','margin-top:0')}${paras(d.type==='number'?((d.context||'').includes(d.shown||d.number)?d.context:(d.shown||d.number)+(d.context?'\n'+d.context:'')):d.text)}${sh('What it is often linked with','from tradition')}${paras(r.symbolism)}${sh('One way to read it')}${paras(r.deeper||r.meaning)}${r.action?sh('Something to try')+paras(r.action):''}${r.reflection?g2+wh('A question to keep',esc(r.reflection)):''}`};
+W.synchro=()=>{const d=V.sy;return {cur:2,t:d&&d.r?esc(d.r.title||'Synchronicity'):'Synchronicity',s:d?'':'A coincidence you keep noticing',b:V.busy.sy?wait('Kosmia is thinking about it.'):d?`${d.care?careBox:syRes(d)}${acts(bt('Something else',{a:'news'},'t'),d.care?'':bt(d.kept?'Kept in My Library':'Keep this',{a:'keeps'}))}`:`${ta('st','What keeps appearing?',190)}${sh('It is')}${pl(['A number','A name','An animal','A song','Something else'],V.syk||'','syk')}${acts(bt('Reflect on it',{a:'reads'}))}${mini('Kosmia asks what it reminds you of. It does not claim the world is sending a message.')}`}};
+
+/* Journal */
+W.kref=()=>{const p=D.dayPage(),r=p&&(p.data||{}).k,m=p&&(p.data||{}).mood;return {cur:3,t:'Reflect with Kosmia',s:'On today’s page, only because you asked',b:!p||!p.body.trim()?note('Today’s page is still empty. Write a few lines first, and Kosmia can reflect on them.')+acts(bt('Open today’s page',{a:'topage'})):`${sh('How are you arriving?','optional','margin-top:0')}${pl(['Calm','Tender','Restless','Heavy','Bright'],m,'mood')}${g2}
+ ${V.busy.ref?wait('Kosmia is reading your page.'):V.careR?careBox:r?`<div class="pn kr"><span class="lab">Kosmia reflects</span>${esc(r.reflect)}<em>${esc(r.question)}</em></div>${g2}${r.tomorrow&&!r.no?wh('For tomorrow, if you like','“'+esc(r.tomorrow)+'”',`<div class="pills" style="margin:18px 0 0">${r.yes?'<p class="pn pill on">Kept for tomorrow</p>':`<button class="pn pill" data-a="tomyes">Keep it</button><button class="pn pill" data-a="tomno">Not this</button>`}</div>`):''}${r.of!==D.hash(p.body)?lk(['Your page has changed. Reflect again',{a:'reflect'}]):''}`:acts(bt('Reflect on this page',{a:'reflect'}))}
+ ${mini('Kosmia reads only this page, because you asked. If you keep the intention, it is the first suggestion tomorrow.')}`}};
+const collect=(o,l=[])=>{if(typeof o==='string'){if(o.length>24&&!/^\d{4}-|^[0-9a-f-]{30,}$/.test(o))l.push(o)}else if(o&&typeof o==='object')Object.values(o).forEach(v=>collect(v,l));return l};
+const LBL={tarot:'Reading',dream:'Dream',sign:'Synchronicity',chat:'Kassandra',horoscope:'Horoscope',event:'Event',conn:'Relationship'};
+const bmTitle=b=>{const d=b.data||{};return b.kind==='tarot'?(d.r&&d.r.title)||d.q||'Tarot reading':b.kind==='dream'?(d.interp&&d.interp.title)||'A dream':b.kind==='sign'?(d.r&&d.r.title)||'Something noticed':b.kind==='chat'?d.title||'A conversation':d.title||d.name||LBL[b.kind]||'Kept'};
+W.item=a=>{const [t,...z]=a.split(':'),id=z.join(':'),o={cur:3,t:'My Library',s:''};
+ if(t==='w'){const f=D.fortune(id),c=f&&D.whisper(id);return Object.assign(o,{t:'A Whisper',s:D.say(id),b:c?`${wh('','“'+esc(c.msg)+'”')}${f.note?sh('What you wrote')+paras(f.note):''}${sh('A question to keep')}${rd(esc(c.ref))}${lk([f.saved?'Take it out of My Library':'Keep it again',{a:'unw',v:id}])}`:note('This whisper could not be found.')})}
+ if(t==='r'){const j=D.S.journal.find(x=>x.id===id),r=j&&(j.data||{}).k;return Object.assign(o,{t:'Kosmia’s Reflection',s:j?D.say(j.day):'',b:r?`<div class="pn kr">${esc(r.reflect)}<em>${esc(r.question)}</em></div>${acts(bt('Open the page',{a:'openpage',v:id}))}`:note('The page this came from is no longer here.')})}
+ if(t==='t'){const r=D.S.readings.find(x=>x.id===id);return Object.assign(o,{t:'A Tarot Reading',s:r?D.say(r.day):'',b:r?`${tcs((r.cards||[]).map(c=>({id:c.id,rv:c.rv||c.reversed,pos:c.pos||' '})))}${r.question?sh('You asked')+rd(esc(r.question)):''}${r.note?sh('What you wrote')+paras(r.note):''}`:note('This reading could not be found.')})}
+ const b=D.S.bookmarks.find(x=>x.id===id);if(!b)return Object.assign(o,{b:note('This is no longer in your library.')});const d=b.data||{};
+ o.t=esc(bmTitle(b));o.s=(LBL[b.kind]||'Kept')+' &nbsp;·&nbsp; '+D.say(d.day||(b.at||'').slice(0,10)||D.today(),{day:'numeric',month:'long',year:'numeric'});
+ o.b=(b.kind==='tarot'?tarRes(d):b.kind==='dream'?drRes(d):b.kind==='sign'?syRes(d):b.kind==='chat'?`<div class="kt">${(d.msgs||[]).map(x=>x.role==='user'?`<p class="me2">${esc(x.content)}</p>`:`<div class="pn kr">${esc(x.content).replace(/\n+/g,'<br><br>')}</div>`).join('')}</div>`:collect(d).map(s=>paras(s)).join('')||note('Kept from the earlier design.'))+(d.note?sh('What you wrote')+paras(d.note):'')+lk([V.w.del===id?'Tap again to delete it for good':'Delete',{a:'delbm',v:id}]);return o};
+
+/* My Cosmos */
+const RN=['I','II','III','IV','V'],CS=['Who you are at first light.','Your emotional world.','What drives you.','How you love and are loved.','Who you are growing into.'];
+W.ic=()=>{const p=D.portrait(),dn=D.doneCh().length;return {cur:4,t:'Inner Cosmos',s:'Five chapters to discover who you are',b:`<p class="note">Answer at your own pace. Skip what does not fit.<br>Nothing here is a test.</p>${g2}
+ ${KBANK.map((c,i)=>{const n=D.answered(i),x=D.chap(i);return `<button class="pn jr${n||x.done||i===D.doneCh().length?'':' rest'}" data-a="chapter" data-v="${i}">${pic('ch-'+(i+1))}<div><b${c.t.length>19?' style="font-size:33px"':''}><small>${RN[i]}</small>${c.t}</b><span>${CS[i]} ${c.q.length} questions.</span></div><p class="stt${x.done?' col':''}">${x.done?sv('tick')+'Complete':n?`${n} of ${c.q.length}`:'Begin'}</p></button>`}).join('')}
+ <button class="pn wide" data-go="portrait" style="height:144px;margin:0 48px;border-radius:50px"><i class="art" style="background-image:url(a/h-portrait.webp);background-position:46% 76%;background-size:600px auto;width:300px"></i><div><b>Your Soul Portrait</b><span>${p?esc(p.title)+(p.chs&&p.chs.length<5&&dn>p.chs.length?' · there is more to add':''):dn?'Ready for a first version':'Drawn from your chapters, when you are ready'}</span></div>${ch}</button>
+ ${lk(['What Kosmia does with your answers',{go:'welcome'}])}`}};
+W.welcome=()=>{const p=D.get('prefs',{});return {cur:4,t:'Before You Begin',s:'Seventy questions, in five chapters',b:`${rd('You choose what is true for you. Kosmia reflects it back, one chapter at a time, and draws your Soul Portrait: a picture you can correct.')}${sh('What to know')}${rd('<b>Your own words only.</b> Every insight comes from what you choose here. Never from your birth chart, and never from how you use the app.')}${rd('<b>A reflection, not a diagnosis.</b> Archetypes are symbols. You may disagree with any of it, and change it.')}${rd('<b>Private, and yours.</b> Your answers stay in your account. You can export or delete them whenever you wish.')}
+ ${sh('Your choices')}${sw('Let Kosmia read my answers','To write your illuminations and Soul Portrait. They are sent to an AI service for that moment only. You can answer without this. The same switch lives in Preferences.',D.may('answers'),'allow','answers')}<p class="mini" style="margin-bottom:12px">How should the archetypes be named? You can change it later in Preferences.</p>${nameSel()}${acts(bt('Not now',{a:'back'},'t'),bt(D.get('icw',0)?'Continue':'Begin Chapter I',{a:'icgo'}))}`}};
+const nameSel=()=>`<div class="pn sel"><button class="${fem()?'on':''}" data-a="names" data-v="fem" aria-pressed="${fem()}">Feminine<small>Huntress · Queen · Maiden</small></button><button class="${fem()?'':'on'}" data-a="names" data-v="neutral" aria-pressed="${!fem()}">Neutral<small>Explorer · Sovereign · Wonderer</small></button></div>`;
+W.q=a=>{const [c,i]=a.split('.').map(Number),B=KBANK[c],q=B.q[i],on=D.ans()[D.QID(c,i)]||'';return {cur:4,t:'',s:'',up:'Inner Cosmos',b:`<p class="s2">${B.t} &nbsp;·&nbsp; Question ${i+1} of ${B.q.length}</p><p class="qq"${q[0].length>70?' style="font-size:44px"':''}>${esc(q[0])}</p><p class="mini" style="margin:10px 80px 16px">${q[2]?'Choose one.':'Choose all that feel true.'}</p>${q[1].map((t,x)=>{const l='ABCDEF'[x],s=on.includes(l);return `<button class="pn opt${q[2]?' one':''}${s?' on':''}" data-a="ans" data-v="${c}.${i}.${l}" aria-pressed="${s}"><i class="m"></i><span>${esc(t)}</span></button>`}).join('')}`,dock:acts(bt(i?'Back':'Later',{a:'qb',v:a},'t'),V.qedit?'':bt('Skip',{a:'qs',v:a},'t'),bt(V.qedit?'Done':'Next',{a:'qn',v:a}))}};
+W.qnote=c=>{c=+c;return {cur:4,t:KBANK[c].t,s:'One more, if you like',b:`${wh('In your own words',esc(KBANK[c].n))}${g2}${ta('qn'+c,'Begin here…',260,D.get('notes',{})[c])}${acts(bt('Back',{a:'qnb',v:c},'t'),bt('Look over my answers',{a:'qnn',v:c}))}`}};
+W.qreview=c=>{c=+c;const n=D.answered(c);return {cur:4,t:KBANK[c].t,s:`${n} of ${KBANK[c].q.length} answered`,b:`${note('Tap any answer to change it.')}${g2}${KBANK[c].q.map((q,i)=>{const a=D.chosen(D.QID(c,i));return ln(esc(q[0]),a.map(esc).join(' · ')||'Skipped',{a:'qedit',v:c+'.'+i,tag:'<i class="ed">Edit</i>'})}).join('')}${n<3?mini('Answer at least three to finish the chapter.'):''}${acts(bt('Finish this chapter',{a:'chdone',v:c,off:n<3}))}`}};
+W.illum=c=>{c=+c;const x=D.chap(c),r=x.il,B=KBANK[c],o={cur:4,t:B.t,s:c?'Chapter '+RN[c]+' illumination':'Your first illumination'};const nx=[0,1,2,3,4].find(i=>!D.chap(i).done);
+ const foot=`${acts(nx!=null?bt('Chapter '+RN[nx],{a:'chapter',v:nx}):bt('My Soul Portrait',{go:'portrait'}))}${lk(['My answers',{a:'review',v:c}],r?['Write it again',{a:'mkil',v:c}]:null)}`;
+ if(V.busy['il'+c])return Object.assign(o,{b:wait('Kosmia is reading what you chose.')});
+ if(!x.done)return Object.assign(o,{s:'Not finished yet',b:note('This chapter is still open.')+acts(bt('Continue',{a:'chapter',v:c}))});
+ if(!r)return Object.assign(o,{b:`${note('Your answers are kept.')}${sh('Your illumination')}${D.may('answers')?rd('Kosmia can write what it sees in them.')+acts(bt('Write my illumination',{a:'mkil',v:c})):rd('If you allow it, Kosmia reads this chapter and writes back what it sees. Nothing is written until you choose.')+sw('Let Kosmia read my answers','To write your illuminations and Soul Portrait. The same switch lives in Preferences.',false,'allow','answers')}${foot}`});
+ return Object.assign(o,{b:`${sh('A first sketch',`from ${D.answered(c)} answers`,'margin-top:0')}${paras(r.sketch)}${sh('What you told Kosmia')}${r.told.map((t,i)=>`${i?'<div class="gap2"></div>':''}${rd(esc(t.t))}${evid('il'+c+i,t.q)}`).join('')}
+ ${(r.arch||[]).length?sh('Archetypes that may be emerging')+`<div class="r2">${r.arch.map(a=>role(a.id,'Candidate',a.why)).join('')}</div>`:''}${r.tension?sh('A tension to hold')+paras(r.tension):''}${r.open?sh('Still open')+paras(r.open):''}${g2}<div class="gap"></div>
+ ${wh('','Does this resonate?',`<div class="pills" style="margin:18px 0 0">${['Yes','Partly','Not really'].map(p=>`<button class="pn pill${x.fb===p?' on':''}" data-a="ilfb" data-v="${c}.${p}">${p}</button>`).join('')}</div>`)}
+ ${x.fb&&x.fb!=='Yes'||V.w.cor?g2+ta('cor'+c,'What would you correct?',130,x.corr)+acts(bt('Keep my correction',{a:'keepcor',v:c})):lk(['Correct something',{a:'why',v:'cor'}])}${foot}`})};
+const evid=(id,q)=>(q||[]).length?`${lkl(['Why this?',{a:'why',v:id}])}${V.w[id]?`<div class="ev"><span>You chose</span>${q.flatMap(D.chosen).map(a=>`“${esc(a)}”`).join(' · ')||'An answer you have since changed.'}</div>`:''}`:'';
+const role=(a,l,s)=>`<div class="pn">${pic('ar-'+a)}<span class="lab">${l}</span><b>${arch(a)}</b><span>${esc(s)}</span></div>`;
+const GRP=[['Identity and inner constellation','Your three selves, gifts and shadows'],['Values and fears','What you move toward, and away from'],['Aspirations and growth themes','The self you are growing toward'],['Strengths and shadows','Each gift, with the risk it carries'],['Personality and inner nature','Tentative, with other ways to read it'],['Relationships and communication','Needs, patterns and boundaries'],['Work and purpose','The conditions in which you do well'],['Growth edges and integration','Blind spots, and a next step']];
+W.portrait=n=>{n=+n||0;const p=D.portrait(n),d=D.doneCh(),o={cur:4,t:'My Soul Portrait',s:'Drawn from your own answers'};
+ if(V.busy.pt)return Object.assign(o,{b:wait('Kosmia is drawing your portrait. It can take half a minute.')});
+ if(!p)return Object.assign(o,{b:d.length?`${note(`You have finished ${['','one chapter','two chapters','three chapters','four chapters','all five chapters'][d.length]}.${d.length<5?' A first version can be drawn now, and drawn again as you add more.':''}`)}${D.may('answers')?'':g2+sw('Let Kosmia read my answers','To write your illuminations and Soul Portrait. The same switch lives in Preferences.',false,'allow','answers')}${acts(bt('Draw my portrait',{a:'mkpt',off:!D.may('answers')}))}${d.length<5?lk(['Continue my chapters',{go:'ic'}]):''}`:`${rd('Your Soul Portrait is a picture of you in words: what you value, how you love, what you protect, and who you are growing into.')}${rd('It is drawn only from what you tell Kosmia in the Inner Cosmos. After the first chapter, a first version can be drawn.')}${acts(bt('Begin the Inner Cosmos',{go:'ic'}))}`});
+ const cur=!n||n===D.ptN()[0],R=p.roles||{},N=n||D.ptN()[0];
+ return Object.assign(o,{t:esc(p.title),s:esc(p.line),b:`<p class="note">Your Soul Portrait &nbsp;·&nbsp; ${D.say(p.at.slice(0,10),{day:'numeric',month:'long',year:'numeric'})}<br>A reflection, not a diagnosis.</p>${cur?'':note('An earlier version, as it was.')}${g2}${p.body.map(x=>rd(esc(x))).join('')}
+ ${sh('Your inner constellation')}<div class="r2">${['dominant','secondary'].filter(k=>R[k]).map(k=>role(R[k].id,cap(k),R[k].why)).join('')}</div><div class="r3">${['expressive','protective','growth'].filter(k=>R[k]).map(k=>role(R[k].id,cap(k),R[k].why)).join('')}</div>${mini('Archetypes are symbols, not scores.')}
+ ${sh('Read your portrait')}${V.busy.grp?wait('Kosmia is writing the eight sections.'):(p.groups||[]).length?GRP.map(([t,s],i)=>p.groups.some(g=>g.g===i+1)?ln(t,s,{go:`group|${N}.${i+1}`}):'').join('')+(p.groups.length<8&&cur?lk(['Write the missing sections',{a:'mkgrp'}]):''):cur?acts(bt('Write the eight sections',{a:'mkgrp'})):''}
+ ${cur?`${sh('It is yours to correct')}${V.w.ren?inp('ren','Another name for you','text',p.title,'maxlength="26"')+acts(bt('Use this name',{a:'keepren'})):''}${V.w.pcor?ta('pcor','What would you correct?',140,p.corr)+acts(bt('Keep my correction',{a:'keeppcor'})):''}${lk(['Rename',{a:'why',v:'ren'}],['Correct something',{a:'why',v:'pcor'}],['Draw it again',{a:'mkpt'}])}${acts(D.live()?bt('My Path of Becoming',{go:'path'}):bt('Begin my Path of Becoming',{go:'path'}))}`:''}`})};
+W.group=a=>{const [n,g]=a.split('.').map(Number),p=D.portrait(n)||{groups:[]},x=(p.groups||[]).find(y=>y.g===g)||{obs:[]};return {cur:4,t:GRP[g-1][0],s:GRP[g-1][1],b:`${x.obs.map((o,i)=>`${i?g2:''}${rd(esc(o.t))}${evid('g'+g+i,o.q)}`).join('')}${g===3&&(p.themes||[]).length?sh('Growth themes')+p.themes.map(t=>ln(esc(t.t),esc(t.s))).join('')+ln('My Focus','Choose the ones to live with, in Journey.',{go:'focus'}):''}${x.alt?sh('Another way to read it')+rd(esc(x.alt)):''}`}};
+const noBirth=t=>`${rd(t)}${acts(bt('Add my birth details',{go:'birth'}))}`;
+W.blueprint=()=>{const c=D.chart(),b=D.S.profile.birth||{};return {cur:4,t:'My Celestial Blueprint',s:'The sky at the moment you were born',b:!c?noBirth('Kosmia needs your date of birth to calculate your chart. With the time and place, it can add your Rising sign and houses.'):`<p class="note">A symbolic map. It is never used as evidence about who you are.</p>${g2}<div class="r3 tx">${[['Sun',sgn(c.pl[0].sign)],['Moon',c.moonRange?c.moonRange.map(sgn).join(' or '):sgn(c.pl[1].sign)],['Rising',c.ang?sgn(K.signIdx(c.ang.asc)):'Unknown']].map(([a,x])=>`<div class="pn"><span class="lab">${a}</span><b${x.length>11?' style="font-size:31px"':''}>${x}</b></div>`).join('')}</div>${g2}
+ ${ln('Birth chart','The wheel, your placements'+(c.ang?' and houses.':'.'),{go:'chart'})}${ln('Your transits now','How today’s sky meets your chart.',{go:'transits'})}${sh('Calculated from')}${rd(`${D.say(b.date,{day:'numeric',month:'long',year:'numeric'})}${b.unk||!b.time?', time unknown':', '+esc(b.time)}${b.place?', '+esc(b.place):''}. Tropical zodiac${c.ang?', whole-sign houses':''}.${c.ang?'':' Without the time and place, the Rising sign and houses stay empty. Kosmia never guesses.'}`)}${lkl(['Edit birth details',{go:'birth'}])}`}};
+const GL=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+function wheel(c){const R=400,base=c.ang?c.ang.asc:0,P=(l,r)=>{const a=(180+l-base)*Math.PI/180;return [(430+r*Math.cos(a)).toFixed(1),(430-r*Math.sin(a)).toFixed(1)]},L=(l,a,b,x='')=>{const p=P(l,a),q=P(l,b);return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" ${x}/>`};
+ let s=`<circle cx="430" cy="430" r="${R}" fill="rgba(255,250,236,.65)"/><circle cx="430" cy="430" r="322"/><circle cx="430" cy="430" r="212"/>`;for(let i=0;i<12;i++){s+=L(i*30,R,c.ang?212:322);const t=P(i*30+15,361);s+=`<text x="${t[0]}" y="${t[1]}" class="z">${GL[i]}\uFE0E</text>`}
+ c.asp.filter(a=>PLN.includes(a.a.n)&&PLN.includes(a.b.n)&&!(c.moonRange&&(a.a.n==='Moon'||a.b.n==='Moon'))).slice(0,16).forEach(a=>{const p=P(a.a.lon,212),q=P(a.b.lon,212);s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" opacity=".55"/>`});
+ const l=c.pl.map(p=>({n:p.n,g:p.g,l:p.lon,d:p.lon})).sort((a,b)=>a.l-b.l);for(let k=0;k<40;k++)for(let i=0;i<l.length;i++){const a=l[i],b=l[(i+1)%l.length],g=((b.d-a.d)%360+540)%360-180;if(Math.abs(g)<11){const m=(11-Math.abs(g))/2+.05;a.d-=m;b.d+=m}}
+ l.forEach(p=>{const t=P(p.d,268);s+=L(p.l,322,308)+`<text x="${t[0]}" y="${t[1]}">${p.g}</text>`});if(c.ang)s+=L(c.ang.asc,R,212,'stroke-width="5"')+L(c.ang.mc,R,212,'stroke-width="3.5" stroke-dasharray="10 7"');
+ return `<svg class="whl" viewBox="0 0 860 860" role="img" aria-label="Your birth chart wheel. The placements are listed below.">${s}</svg>`}
+const PLN=K.PLANETS;
+W.chart=()=>{const c=D.chart();return {cur:4,t:'Birth Chart',s:'Your placements, in plain words',b:!c?noBirth('Your chart needs your date of birth.'):`${wheel(c)}${sh('Placements')}${c.pl.map(p=>p.n==='Moon'&&c.moonRange?ln('Moon in '+c.moonRange.map(sgn).join(' or '),'The Moon changed sign that day. The time of birth would settle it.'):ln(`${p.n} in ${sgn(p.sign)}`,`${cap(X.PLANET[p.n][1])}: ${X.SIGN[p.sign].how}.`,{k:`${Math.floor(p.deg)}°${p.retro?' · retrograde':''}${p.house?` · house ${p.house}, ${X.HOUSE[p.house-1]}`:''}`})).join('')}${c.ang?ln('Rising in '+sgn(K.signIdx(c.ang.asc)),`${cap(X.PLANET.Ascendant[1])}: ${X.SIGN[K.signIdx(c.ang.asc)].how}.`,{k:Math.floor(c.ang.asc%30)+'°'})+ln('Midheaven in '+sgn(K.signIdx(c.ang.mc)),`${cap(X.PLANET.Midheaven[1])}: ${X.SIGN[K.signIdx(c.ang.mc)].how}.`,{k:Math.floor(c.ang.mc%30)+'°'}):''}
+ ${sh('Closest aspects')}${c.asp.filter(a=>PLN.includes(a.a.n)&&PLN.includes(a.b.n)&&!(c.moonRange&&(a.a.n==='Moon'||a.b.n==='Moon'))).slice(0,6).map(a=>ln(`${a.a.n} ${X.ASPECT[a.n][0]} ${a.b.n}`,`${cap(X.PLANET[a.a.n][0])}, with ${X.PLANET[a.b.n][0]}. It ${X.ASPECT[a.n][1]}.`,{k:`${a.n} · ${a.orb.toFixed(1)}° apart from exact`})).join('')}${mini('Symbolic, from tradition.')}`}};
+W.transits=()=>{const c=D.chart();let l=[];if(c){const now=K.positions(new Date());now.forEach(t=>c.pl.forEach(n=>{if(n.n==='Moon'&&c.moonRange)return;const a=K.aspectBetween(t.lon,n.lon,{conjunction:3,sextile:2,square:3,trine:3,opposition:3});if(a)l.push({t:t.n,n:n.n,a:a.n,o:a.orb})}));l.sort((a,b)=>a.o-b.o)}
+ return {cur:4,t:'Your Transits Now',s:'How today’s sky meets your chart',b:!c?noBirth('Your transits compare today’s sky with the sky at your birth, so Kosmia needs your date of birth.'):`${l.slice(0,8).map(x=>ln(x.t===x.n?`${x.t} ${X.ASPECT[x.a][0]} its place at your birth`:`${x.t} ${X.ASPECT[x.a][0]} your ${x.n}`,`${cap(X.PLANET[x.t][0])}, touching ${X.PLANET[x.n][1]}. It ${X.ASPECT[x.a][1]}.`,{k:`${x.a} · ${x.o.toFixed(1)}° from exact`})).join('')||note('A quiet sky for your chart today.')}${mini('Calculated for this moment. Symbolic, never a prediction.')}`}};
+W.birth=()=>{const p=D.S.profile,b=V.b||(V.b=Object.assign({date:'',time:'',unk:false,place:'',lat:'',lon:'',tz:''},p.birth||{}));const P=V.places;return {cur:4,t:V.fresh?'When Were You Born?':'Birth Details',s:V.fresh?'It gives you your own sky':'Used only for your chart and your morning words',b:`${inp('bname','Your name','text',p.name,'autocomplete="name" maxlength="60"')}${inp('bdate','Date of birth','date',b.date,'min="1900-01-01" max="'+D.today()+'"')}${b.unk?'':inp('btime','Time of birth, local time','time',b.time)}<div class="gap"></div>${sw('I don’t know the time','Your Rising sign and houses will stay empty.',b.unk,'bunk','')}
+ <label class="fld"><span class="lab">Place of birth</span><span class="pn"><input data-f="bplace" type="text" value="${esc(V.f.bplace!=null?V.f.bplace:b.place)}" placeholder="Town or city" autocomplete="off"><button class="ed" data-a="bfind">${V.busy.place?'…':'Find'}</button></span></label>${P?(P.length?P.map((r,i)=>ln(esc([r.name,r.admin1,r.country].filter(Boolean).join(', ')),'',{a:'bpick',v:i})).join(''):note('No place found. Try a larger town nearby.')):b.tz?mini(`${esc(b.place)} · ${esc(b.tz)}`):''}
+ ${g2}${sw('Keep these in my account','So they are there on all your devices. Otherwise they stay on this phone.',V.bcons!=null?V.bcons:p.birth?p.consent:true,'bcons','')}${acts(bt(V.fresh?'Skip':'Not now',{a:V.fresh?'close':'back'},'t'),bt('Save',{a:'keepb'}))}`}};
+W.preferences=()=>({cur:4,t:'Preferences',s:'Your account, and what Kosmia may do',b:`${ln('Birth details','Date, time and place. Used only for your chart.',{go:'birth'})}${ln('Privacy and my data','What Kosmia may read. Export or delete everything.',{go:'privacy'})}${ln('Display','Archetype names, clock and larger text.',{go:'display'})}${ln('Account',C.user?esc(D.S.email):'Sign in',{go:C.user?'account':'signin'})}<div class="gap"></div>${sw('Reduce motion','Windows and pages change at once, with no sliding, turning or glow.',st.classList.contains('rm'),'pref','rm')}${lk(['Open the present Kosmia',{a:'old'}])}`});
+W.display=()=>{const p=D.get('prefs',{});return {cur:4,t:'Display',s:'How Kosmia looks and speaks',b:`<p class="mini" style="margin-bottom:12px">Archetype names</p>${nameSel()}${g2}${sw('Larger text','In the parchment windows.',p.big,'pref','big')}${sw('Twelve-hour clock','9:30 pm instead of 21:30.',p.clock==='12','pref','clock')}${sw('Reduce motion','No sliding, turning or glow.',p.rm,'pref','rm')}`}};
+W.privacy=()=>({cur:4,t:'Privacy and My Data',s:'Each of these is yours to turn on or off',b:`${sw('Read my Inner Cosmos answers','To write your illuminations, your Soul Portrait and your path.',D.may('answers'),'allow','answers')}${sw('Read my past pages','To find patterns, and to know you in your morning words and with Kassandra.',D.may('pages'),'allow','pages')}${sw('Tell Kassandra my birth chart','Your placements, when you ask her something.',D.may('chart'),'allow','chart')}${sw('Write my morning words for me','From your sign, your placements and the themes you chose.',!D.get('prefs',{}).noPersonal,'pers','')}
+ ${mini('When Kosmia writes for you, what you allowed is sent to an AI service for that request. “Reflect with Kosmia” reads one page, each time you ask.')}${sh('My data')}${ln('Export everything','A file with your pages, answers and readings.',{a:'export'})}${ln(V.w.dq?'Tap again to delete them':'Delete my Inner Cosmos','Your answers, illuminations and Soul Portraits.',{a:'delic'})}${ln('Delete my account','Everything, in both the new and the present Kosmia.',{go:'delacc'})}`});
+W.account=()=>({cur:4,t:'Account',s:esc(D.S.email),b:`${ln('Sign out','Everything you kept will be here when you return.',{a:'signout'})}${ln('Send me a link to change my password','',{a:'reset',v:D.S.email})}${ln('Delete my account','',{go:'delacc'})}`});
+W.delacc=()=>({cur:4,t:'Delete My Account',s:'This cannot be undone',b:`${rd('Your pages, readings, whispers, answers, Soul Portraits and birth details will be deleted, here and in the present Kosmia.')}${rd('If you would like to keep a copy, export it first.')}${lkl(['Export everything',{a:'export'}])}${g2}${inp('del','Type DELETE to confirm','text','','autocapitalize="characters" autocomplete="off"')}${acts(bt('Keep my account',{a:'back'},'t'),bt('Delete it',{a:'delacc'}))}`});
+/* the door */
+W.signin=()=>({cur:0,lock:1,t:'Welcome to Kosmia',s:'The art of becoming yourself',b:`<form data-a="signin">${inp('em','Email','email','','autocomplete="email" autocapitalize="off" required')}${inp('pw','Password','password','','autocomplete="current-password" required')}${V.err?`<p class="note er" role="alert">${esc(V.err)}</p>`:''}${acts(`<button class="btn g" type="submit"${V.busy.auth?' disabled':''}>${V.busy.auth?'One moment…':'Sign in'}</button>`)}</form>${lk(['Create an account',{a:'to',v:'signup'}],['I forgot my password',{a:'reset'}])}${mini('It is the same account as the present Kosmia. Your pages and readings are already here.')}`});
+W.signup=()=>({cur:0,lock:1,t:'Begin Your Journey',s:'An account keeps your pages private and safe',b:`<form data-a="signup">${inp('nm','What should Kosmia call you?','text','','autocomplete="given-name" maxlength="60"')}${inp('em','Email','email','','autocomplete="email" autocapitalize="off" required')}${inp('pw','Password','password','','autocomplete="new-password" required minlength="8"')}<p class="mini" style="margin-top:12px">At least 8 characters, with a letter and a number.</p>${V.err?`<p class="note er" role="alert">${esc(V.err)}</p>`:''}${acts(`<button class="btn g" type="submit"${V.busy.auth?' disabled':''}>${V.busy.auth?'One moment…':'Create my account'}</button>`)}</form>${lk(['I already have an account',{a:'to',v:'signin'}])}`});
+
+/* ---------- the five places ---------- */
+const CARDS={am:[['insight','e-sun','Morning Insight','Make space for what matters.','Read insight','Insight'],['intention','e-intent','Your Intention','Choose the direction of your day.','Set intention','Intention'],['practice','e-lotus','Today’s Practice','One small act, at your own pace.','Begin practice','Practice']],
+ pm:[['review','e-moonstar','Intention Review','How did your intention guide you today?','Revisit intention','Intention Review'],['unwind','e-candle','Unwind','A few quiet minutes before the page.','Begin unwinding','Unwind'],['reflect','e-book','Evening Reflection','Close the day in your own words.','Write tonight’s page','Reflection']]};
+const trk=m=>`<div class="trk ${m}t">${CARDS[m].map(([k,e,t,s,g],i)=>`<div class="card" data-k="${k}" data-n="${i}"><i class="em" style="background-image:url(a/${e}.webp)"></i><h2>${t}</h2><i class="dv"></i><p>${s}</p><button class="go" data-go="${k}"><span>${g}</span></button></div>`).join('')}</div>`;
+const CON=[[50,255],[112,207],[157,222],[190,175],[258,151],[285,112],[303,168],[252,220],[218,245]].map(([x,y])=>[x+38,y+34]);const CL=[0,1,3,4,5,6,7,8,2,1];
+const orbit=(a0,a1)=>{const P=a=>[480+350*Math.cos(a*Math.PI/180),440+392*Math.sin(a*Math.PI/180)];const [x0,y0]=P(a0),[x1,y1]=P(a1);return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A350 392 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}"/>`};
+const bead=a=>`<circle cx="${(480+350*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(440+392*Math.sin(a*Math.PI/180)).toFixed(1)}" r="9"/>`;
+st.innerHTML=`
+<section class="scr" id="s-today" aria-label="Today">
+ <div class="pl s3 am"></div><div class="pl s3 pm"></div><img class="moon" src="a/moon.webp" alt="">
+ <p class="t-date"></p>
+ <div class="t-mode"><button class="on" data-mode="am"><span>Morning</span></button><i></i><button data-mode="pm"><span>Evening</span></button></div>
+ <div class="car" id="car-t">${trk('am')}${trk('pm')}</div>
+ <div class="tabs3" id="tab-t"></div>
+ <div class="sec"><button data-go="sky">${im('i-crescent',150,104)}Sky<br>Today</button><button data-go="calendar">${im('i-cal',150,104)}Cosmic<br>Calendar</button><button data-go="capture">${im('i-feather',150,104)}Capture<br>a moment</button></div>
+</section>
+<section class="scr" id="s-journey" aria-label="Journey">
+ <div class="pl"></div>
+ <div class="land">
+  <button class="lm" data-go="guided" style="left:770px;top:1040px">${im('l-fork',60,53)}Guided Paths</button>
+  <button class="lm" data-go="evolution" style="left:284px;top:1104px">${im('l-crescent',60,69)}My Evolution</button>
+  <button class="lm cur" data-go="week" style="left:494px;top:1290px">${im('l-star',98,110)}This Week</button>
+  <button class="lm" data-go="focus" style="left:236px;top:1530px">${im('l-compass',84,84)}My Focus</button>
+ </div>
+ <div class="j-head"><h1><button data-go="path" class="jt1">The Path of Becoming</button></h1><p></p><button data-go="practice"><span>Continue my path</span></button></div>
+</section>
+<section class="scr" id="s-explore" aria-label="Explore">
+ <div class="pl day"></div><div class="pl dk"></div>
+ <div class="e-tabs" id="tab-e">${['Celestial<br>World','Mindful<br>Practices','Oracle &amp;<br>Kassandra'].map((t,i)=>`<button data-i="${i}"${i?'':' class="on"'}>${t}</button>`).join('')}</div>
+ <div class="car" id="car-e">
+  ${['celestial','practices','oracle'].map((n,j)=>`<div class="wa" data-n="${j}" style="background-image:url(a/ar-${n}.webp)"></div>`).join('')}
+  <img class="e-hor" src="a/e-hor.webp" alt="">
+  <i class="e-mist"></i>
+  <img class="e-base" src="a/e-base.webp" alt="">
+  <div class="wf" data-n="0">
+   <button class="ob" data-go="sky" style="left:118px;top:453px;width:340px"><i class="sd" style="top:300px;left:60px;right:50px"></i><img src="a/x-arm.webp" alt="" style="height:336px;margin-bottom:22px">Sky Today</button>
+   <button class="ob" data-go="calendar" style="left:478px;top:561px;width:370px"><i class="sd" style="top:196px;left:20px;right:0"></i><img src="a/x-cal.webp" alt="" style="width:326px;margin-bottom:20px">Cosmic<br>Calendar</button>
+   <button class="pb" data-go="moonrit" style="left:262px;top:950px;width:436px">Moon rituals</button></div>
+  <div class="wf" data-n="1">
+   <button class="ob" data-go="need" style="left:114px;top:594px;width:340px"><i class="sd" style="top:172px;left:20px;right:20px"></i><img src="a/x-cushion.webp" alt="" style="width:292px;margin-bottom:22px">Find by need</button>
+   <button class="ob" data-go="qualities" style="left:469px;top:540px;width:380px"><img src="a/x-flower.webp" alt="" style="width:292px;margin-bottom:7px">Explore qualities</button>
+   <button class="pb" data-go="allp" style="left:232px;top:950px;width:496px">Browse all practices</button></div>
+  <div class="wf" data-n="2">
+   <button class="ob" data-go="oracle" style="left:290px;top:356px;width:380px" aria-label="Ask Kassandra"><i class="sd" style="top:330px;left:70px;right:70px"></i><img src="a/x-ball.webp" alt="" style="height:360px"></button>
+   <p class="o-t" style="top:738px">Ask Kassandra</p>
+   <button class="o-q" data-go="oracle" style="top:790px"><span>Explore a question</span></button>
+   <button class="ob sm" data-go="tarot" style="left:140px;top:890px;width:210px;height:196px">${im('o-tarot',100,124)}Tarot</button>
+   <button class="ob sm" data-go="dreams" style="left:375px;top:890px;width:210px;height:196px">${im('o-dream',160,118)}Dreams</button>
+   <button class="ob sm" data-go="synchro" style="left:610px;top:890px;width:210px;height:196px">${im('o-stars',104,122)}Synchronicity</button></div>
+ </div>
+</section>
+<section class="scr" id="s-journal" aria-label="Journal" data-tab="0">
+ <div class="pl s3"></div><i class="jt jt2" style="background-image:url(a/j-tab2.webp)"></i><i class="jt jt3" style="background-image:url(a/j-tab3.webp)"></i>
+ <div class="j-tabs">${[['Today’s Page',234],['My Pages',518],['My Library',789]].map(([t,x],i)=>`<button data-tab="${i}" style="left:${x}px"${i?'':' class="on"'}><span>${t}</span></button>`).join('')}</div>
+ <div class="pgw"><div class="pg" id="pg"></div></div>
+</section>
+<section class="scr" id="s-cosmos" aria-label="My Cosmos">
+ <div class="pl"></div>
+ <div class="cg">
+  <svg viewBox="0 0 960 960" fill="none" stroke="#c9a45e" stroke-width="2">${orbit(22,70)}${orbit(110,196)}${orbit(240,338)}<g fill="#f6e3b0" stroke="#c9a45e" stroke-width="2">${bead(48)}${bead(166)}${bead(252)}</g></svg>
+  <button class="mir" data-go="portrait">
+   <svg viewBox="0 0 428 708"><g stroke="#f3dfae" stroke-width="1.6" opacity=".85" fill="none"><path d="M${CL.map(i=>CON[i].join(' ')).join('L')}"/></g>${CON.map(([x,y],i)=>`<g class="tw" style="animation-delay:${-(i*1.7%5).toFixed(1)}s"><circle cx="${x}" cy="${y}" r="12" fill="rgba(255,226,150,.3)"/><circle cx="${x}" cy="${y}" r="5.5" fill="#fff2c9"/></g>`).join('')}</svg>
+   <span class="a">My Soul Portrait</span><span class="b"></span><i class="c"></i><span class="d"><span>Open portrait</span></span></button>
+  <button class="co" data-go="ic" style="left:172px;top:0px">${im('c-star',96,110)}Inner<br>Cosmos</button>
+  <button class="co" data-go="blueprint" style="left:822px;top:272px">${im('c-globe',150,158)}My Celestial<br>Blueprint</button>
+  <button class="co" data-go="preferences" style="left:480px;top:800px">${im('c-cog',82,82)}Preferences</button>
+ </div>
+</section>
+<div id="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#c39a4e" d="M20 0l2.600 14.200L29 11l-3.200 6.400L40 20l-14.200 2.600L29 29l-6.400-3.200L20 40l-2.600-14.200L11 29l3.200-6.400L0 20l14.200-2.600L11 11l6.400 3.200z"/></svg><b>KOSMIA</b><i></i></div>
+<div id="lil"><img src="a/f-lily.webp" alt=""><img class="r" src="a/f-lily.webp" alt=""></div>
+<div id="sheet" class="win" role="dialog" aria-hidden="true"><div class="sh-bg"></div><div class="sh-head"><button class="sh-b"></button><button class="sh-x">Close${XI}</button><h1></h1><p class="sub"></p></div><div class="body"></div><div class="dock"></div></div>
+<div id="tst" role="status" aria-live="polite"></div>
+<nav id="nav" aria-label="Kosmia">${PL.map((k,i)=>`<button data-place="${k}"><i class="ic a" style="background-image:url(a/nav-${k}.png)"></i><i class="ic b" style="background-image:url(a/nav-${k}-on.png)"></i>${NAVL[i]}</button>`).join('')}</nav>
+<div id="frame"><div class="fl"></div><img src="a/f-sprig.webp" alt=""><img class="r" src="a/f-sprig.webp" alt=""></div>`;
+
+/* ---------- places ---------- */
+let cur='today',scale=1;
+const T={mode:'am',i:{am:0,pm:0}};
+function show(k){if(!PL.includes(k))k='today';cur=k;for(const p of PL)$('#s-'+p).classList.toggle('on',p==k);
+ $$('#nav button').forEach(b=>b.dataset.place==k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ st.classList.toggle('dark',k=='today'&&T.mode=='pm');try{history.replaceState(null,'','#'+k)}catch(_){}}
+/* a carousel never moves by itself: a drag or a tap on a label moves it */
+function carousel(root,n,render,on){let i=0,x0=null,dx=0,mv=false;
+ const put=(p,a)=>{root.classList.toggle('drag',!a);render(p)};
+ const set=(k,a=true)=>{i=Math.max(0,Math.min(n-1,k));put(i,a);if(!a)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(x0==null)root.classList.remove('drag')}));on&&on(i)};
+ root.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;mv=false});
+ root.addEventListener('pointermove',e=>{if(x0==null)return;dx=(e.clientX-x0)/scale;if(Math.abs(dx)>14){mv=true;let p=i-dx/560;p=p<0?p*.3:p>n-1?n-1+(p-n+1)*.3:p;put(p,false)}});
+ const up=()=>{if(x0==null)return;x0=null;if(mv)set(i+(dx<-80?1:dx>80?-1:0));else root.classList.remove('drag')};
+ root.addEventListener('pointerup',up);root.addEventListener('pointercancel',up);root.addEventListener('pointerleave',up);
+ root.addEventListener('click',e=>{if(mv){e.stopPropagation();e.preventDefault();mv=false}},true);
+ return {set,get i(){return i}}}
+/* p is the position, whole or between two tiles while a finger drags */
+function rT(p){$$('#car-t .trk').forEach(t=>$$('.card',t).forEach((c,j)=>{const d=j-p,a=Math.abs(d),s=Math.sign(d),m=Math.min(a,1),r=Math.max(0,a-1);
+ c.style.transform=`translateX(${(s*(m*206+r*40)).toFixed(1)}px) scale(${(1-m*.17-r*.05).toFixed(4)})`;c.style.zIndex=Math.round(30-a*10);c.style.setProperty('--f',Math.max(0,1-a*2.4).toFixed(3));c.classList.toggle('cur',a<.5)}))}
+function rE(p){$$('#car-e .wa').forEach((e,j)=>{const d=j-p,a=Math.abs(d),s=Math.sign(d),m=Math.min(a,1),r=Math.max(0,a-1);
+ e.style.transform=`translateX(${(s*(m*672+r*260)).toFixed(1)}px) scale(${(1-m*.21).toFixed(4)})`;e.style.zIndex=Math.round(30-a*10);e.classList.toggle('cur',a<.5)});
+ $$('#car-e .wf').forEach((e,j)=>{const d=j-p,a=Math.abs(d);e.style.transform=`translateX(${(d*520).toFixed(1)}px)`;e.style.opacity=Math.max(0,1-a*1.8).toFixed(3);e.classList.toggle('cur',a<.5)})}
+
+/* Today */
+const sT=$('#s-today'),tabT=$('#tab-t');
+const carT=carousel($('#car-t'),3,rT,i=>{T.i[T.mode]=i;$$('button',tabT).forEach((b,j)=>b.classList.toggle('on',j==i))});
+function mode(m){T.mode=m;sT.classList.toggle('dusk',m=='pm');$$('.t-mode button').forEach(b=>b.classList.toggle('on',b.dataset.mode==m));
+ tabT.innerHTML=CARDS[m].map((c,i)=>`<button data-i="${i}"><span>${c[5]}</span></button>`).join('');carT.set(T.i[m],false);st.classList.toggle('dark',cur=='today'&&m=='pm')}
+/* Explore */
+const sE=$('#s-explore');
+const carE=carousel($('#car-e'),3,rE,i=>{$$('#tab-e button').forEach((b,j)=>b.classList.toggle('on',j==i));sE.classList.toggle('orc',i==2)});
+/* what the places say today */
+function paint(){const k=D.today(),d=D.day(),dn=d.done||{},p=D.path(),pt=D.portrait();
+ $('.t-date').textContent=D.say(k,{day:'numeric',month:'long'});
+ $$('#car-t .card').forEach(c=>c.classList.toggle('done',!!dn[c.dataset.k]));
+ const ic=$('.card[data-k="intention"]');$('p',ic).textContent=d.int&&d.int.length<76?'“'+d.int+'”':d.int?'Your intention is set.':CARDS.am[1][3];$('.go span',ic).textContent=d.int?'See my intention':'Set intention';
+ const live=D.live(),h=$('.j-head');$('p',h).innerHTML=live?`Day ${D.pathDay()} <i>of</i> 90 &nbsp;·&nbsp; ${p.status==='paused'?'Paused':esc(p.seasons[D.season()].t)}`:'Ninety days, at your own pace';
+ const jb=$('.j-head>button');jb.dataset.go=live&&p.status!=='paused'?'practice':'path';$('span',jb).textContent=live?'Continue my path':'Begin my path';
+ const b=$('.mir .b');b.textContent=pt?pt.title:D.doneCh().length?'Ready to draw':'Yet to be drawn';b.style.fontSize=Math.min(62,Math.round(62*14.5/Math.max(14.5,b.textContent.length)))+'px';$('.mir .d span').textContent=pt?'Open portrait':D.doneCh().length?'Draw it':'Begin';
+ const pf=D.get('prefs',{});st.classList.toggle('rm',!!pf.rm);st.classList.toggle('big',!!pf.big)}
+const did=k=>{D.did(k);paint()};
+
+/* ---------- Journal: the living book ---------- */
+const J={tab:0,mode:'free',writing:false,draft:'',read:null,edit:null,flt:'All',sav:''};
+const DR=()=>'kosmia.n5.draft:'+((C.user&&C.user.id)||'device');
+const pg=$('#pg'),sJ=$('#s-journal'),orn=`<div class="orn">${STAR}</div>`;
+const askQ=()=>{const d=D.get('daily',null);return d&&d.day===D.today()&&d.question?d.question:X.ASK[Math.abs(D.dn(D.today()))%X.ASK.length]};
+const pageQ=()=>{const p=D.dayPage();return p&&(p.data||{}).q||askQ()};
+function loadDraft(){let o=null;try{o=JSON.parse(localStorage.getItem(DR())||'null')}catch(_){}const p=D.dayPage();
+ if(o&&o.t&&o.day!==D.today()){const y=D.dayPage(o.day);if(!y||y.body!==o.t)D.writeDay(o.day,o.t);o=null;try{localStorage.removeItem(DR())}catch(_){}}
+ J.day=D.today();J.draft=o?o.t:p?p.body:'';J.base=!p?'':o&&o.t!==p.body?o.b||'':p.body}
+const saveDraft=()=>{try{localStorage.setItem(DR(),JSON.stringify({day:J.day,t:J.draft,b:J.base||''}))}catch(_){}};
+let jT=0;/* if the page grew elsewhere (another phone, the present Kosmia) since this draft began, both texts are kept */
+function commit(){clearTimeout(jT);const p=D.dayPage(J.day),B=J.base||'';let t=J.draft;if(p&&p.body!==B&&p.body!==t){t=t===B||!t.trim()?p.body:p.body.replace(/\s+$/,'')+'\n\n'+(B&&t.startsWith(B)?t.slice(B.length):t).trim();J.draft=t;const e=$('#ta');if(e)e.value=t}J.base=t;if((p?p.body:'')===t)return Promise.resolve(true);if(!t.trim()){if(p)D.dropPage(p.id);try{localStorage.removeItem(DR())}catch(_){}return Promise.resolve(true)}
+ return D.writeDay(J.day,t,J.mode==='guided'?{q:pageQ()}:{}).then(r=>{if(r.ok&&J.draft===t)try{localStorage.removeItem(DR())}catch(_){}did('reflect');return r.ok})}
+const KND={reflection:'',synchronicity:'Synchronicity',intention:'Intention',gratitude:'Gratitude',whisper:'Whisper'};
+const lib=()=>{const o=[];D.S.fortunes.filter(f=>f.saved).forEach(f=>o.push(['Insights','Whisper',f.day,'“'+D.whisper(f.day).msg+'”','item|w:'+f.day]));
+ D.S.journal.forEach(j=>{if((j.data||{}).k)o.push(['Insights','Reflection',j.day,'Kosmia’s reflection on your page','item|r:'+j.id])});
+ D.doneCh().forEach(c=>{const x=D.chap(c);if(x.il)o.push(['Insights','Illumination',x.done.slice(0,10),KBANK[c].t,'illum|'+c])});D.ptN().forEach(n=>{const x=D.portrait(n);o.push(['Insights','Soul Portrait',x.at.slice(0,10),x.title,'portrait|'+n])});
+ Object.entries(D.get('kept',{})).forEach(([id,a])=>{const p=a&&X.PRAC.find(x=>x.id===id);if(p)o.push(['Practices','Practice',a,p.t,'pd|'+id])});
+ D.S.bookmarks.forEach(b=>{if(!LBL[b.kind])return;o.push([b.kind==='dream'?'Dreams':b.kind==='event'?'Insights':'Readings',LBL[b.kind],(b.data||{}).day||(b.at||'').slice(0,10),bmTitle(b),'item|b:'+b.id])});
+ D.S.readings.forEach(r=>o.push(['Readings','Tarot',r.day,r.question||'A tarot reading','item|t:'+r.id]));return o.sort((a,b)=>a[2]<b[2]?1:-1)};
+const dd=k=>D.say(k,{weekday:'long',day:'numeric',month:'long',year:k.slice(0,4)===D.today().slice(0,4)?undefined:'numeric'});
+function jr(){let h='';const p=D.dayPage(),P=J.tab==1?D.pages():[],day=D.say(D.today(),{day:'numeric',month:'long'}),Q=J.mode=='free'?'What is on your mind today?':pageQ(),qs=Q.length>75?' style="font-size:36px"':'';
+ if(J.tab==0&&J.writing)h=`<p class="sm">${day}</p>${orn}<p class="q" style="font-size:${Q.length>75?33:40}px">${esc(Q)}</p><textarea id="ta" placeholder="Begin here…" aria-label="Today’s page">${esc(J.draft)}</textarea><div class="wbar"><button class="tx" data-j="close">Close</button><button class="pb" data-j="save">Save</button></div><p class="svd">${STAR}<span>Saved to today’s page</span></p>`;
+ else if(J.tab==0)h=`<h2>${day}</h2>${orn}<p class="q"${qs}>${esc(Q)}</p><div class="lines">${esc(J.draft)}</div><div class="jm"><button data-j="free"${J.mode=='free'?' class="on"':''}><span>Free writing</span></button><i></i><button data-j="guided"${J.mode=='guided'?' class="on"':''}><span>Guided reflection</span></button></div>${J.draft.trim()?`<div class="wbar"><button class="pb" data-j="write">Continue</button><button class="tx" data-go="kref">Reflect with Kosmia</button></div>`:`<button class="pb" data-j="write">Begin writing</button>`}`;
+ else if(J.tab==1&&J.read!=null){const i=P.findIndex(x=>x.id===J.read),x=P[i];if(!x){J.read=null;return jr()}const own=x.kind!=='whisper';
+  h=J.edit!=null?`<p class="sm">${dd(x.day)}</p>${orn}<textarea id="tae" aria-label="This page">${esc(J.edit)}</textarea><div class="wbar"><button class="tx" data-j="ecl">Close</button><button class="pb" data-j="esv">Save</button><button class="tx" data-j="edl">${J.del?'Tap again':'Delete'}</button></div>`
+  :`<div class="pnav"><button data-j="list">‹ My Pages</button><button data-j="older"${i>=P.length-1?' disabled':''}>Earlier ›</button></div><p class="sm" style="margin-top:0">${dd(x.day)}</p>${orn}<div class="rdt">${x.title?`<b>${esc(x.title)}</b><br>`:''}${esc(x.text).replace(/\n/g,'<br>')}${x.j&&x.j.data&&x.j.data.k?`<p class="lab" style="margin:26px 0 8px">Kosmia reflected</p><i>${esc(x.j.data.k.reflect)}</i>`:''}</div><div class="pnav"><button data-j="newer"${i<=0?' disabled':''}>‹ Later</button><span class="lab" style="font-size:20px">${esc(x.mood||KND[x.kind]||'')}</span>${own?`<button data-j="edit">Edit</button>`:'<span style="min-width:150px"></span>'}</div>`}
+ else if(J.tab==1)h=`<p class="sm">Every day you wrote</p>${orn}<div class="lst">${P.slice(0,300).map(x=>`<button data-read="${esc(x.id)}"><span class="k">${dd(x.day)}${x.mood||KND[x.kind]?` &nbsp;·&nbsp; ${esc(x.mood||KND[x.kind])}`:''}</span><span class="e">${esc(((x.title?x.title+'. ':'')+x.text).slice(0,74).replace(/\s\S*$/,''))}…</span></button>`).join('')||'<p class="q" style="margin-top:40px;font-size:38px">Your first page is waiting.</p>'}</div>`;
+ else h=`<p class="sm">Everything you chose to keep</p><div class="flt">${['All','Insights','Practices','Readings','Dreams'].map(f=>`<button data-flt="${f}"${f==J.flt?' class="on"':''}><span>${f}</span></button>`).join('')}</div><div class="lst">${lib().filter(l=>J.flt=='All'||l[0]==J.flt).slice(0,300).map(([c,k,d,t,go])=>`<button data-go="${esc(go)}"><span class="k">${k}${d?' &nbsp;·&nbsp; '+(d===D.today()?'today':D.say(d,{day:'numeric',month:'long'})):''}</span><span class="e">${esc(t.length>92?t.slice(0,90).replace(/\s\S*$/,'')+'…':t)}</span></button>`).join('')||'<p class="q" style="margin-top:40px;font-size:38px">Nothing kept here yet.</p>'}</div>`;
+ pg.innerHTML=h;sJ.dataset.tab=J.tab;$$('.j-tabs button').forEach((b,i)=>b.classList.toggle('on',i==J.tab));
+ const t=$('#ta');if(t)t.addEventListener('input',()=>{J.draft=t.value;saveDraft();clearTimeout(jT);jT=setTimeout(commit,4000)});const e=$('#tae');if(e)e.addEventListener('input',()=>{J.edit=e.value})}
+function turn(fn){const sel=String(getSelection&&getSelection()||'');if(J.writing||J.edit!=null||sel||st.classList.contains('rm')||matchMedia('(prefers-reduced-motion:reduce)').matches){fn();jr();return}
+ pg.classList.add('out');setTimeout(()=>{fn();jr();pg.classList.remove('out');pg.classList.add('in');setTimeout(()=>pg.classList.remove('in'),230)},200)}
+const step=n=>{const P=D.pages(),i=P.findIndex(x=>x.id===J.read)+n;if(P[i])turn(()=>{J.read=P[i].id})};
+let px0=null;pg.addEventListener('pointerdown',e=>{px0=J.tab==1&&J.read!=null&&J.edit==null?e.clientX:null});
+pg.addEventListener('pointerup',e=>{if(px0==null)return;const d=(e.clientX-px0)/scale;px0=null;if(d<-90)step(1);else if(d>90)step(-1)});
+
+/* ---------- the parchment ---------- */
+const sheet=$('#sheet'),stack=[];
+const win=k=>{const i=k.indexOf('|'),f=W[i<0?k:k.slice(0,i)];return f&&f(i<0?undefined:k.slice(i+1))};
+const base=k=>k.split('|')[0];
+let shown=null;
+function draw(top=true){const k=stack[stack.length-1],P=win(k),ae=document.activeElement,fid=!top&&ae&&ae.dataset&&ae.dataset.f,ss=fid&&ae.type!=='date'&&ae.type!=='time'&&ae.type!=='email'?[ae.selectionStart,ae.selectionEnd]:null;
+ $('h1',sheet).innerHTML=P.t;$('h1',sheet).hidden=!P.t;$('.sub',sheet).innerHTML=P.s||'';$('.sub',sheet).hidden=!P.s;sheet.setAttribute('aria-label',(P.t||'Inner Cosmos').replace(/<[^>]+>|&amp;/g,''));
+ const b=$('.sh-b',sheet);b.hidden=stack.length<2||!!P.lock;if(stack.length>1){const o=win(stack[stack.length-2]);b.innerHTML=BI+`<span>${o.t&&o.t.length<20?o.t:'Back'}</span>`}
+ $('.sh-x',sheet).hidden=!!P.lock;sheet.classList.toggle('lock',!!P.lock);
+ const body=$('.body',sheet),y=body.scrollTop;body.innerHTML=P.b;body.scrollTop=top?0:y;$('.dock',sheet).innerHTML=P.dock||'';$('.dock',sheet).hidden=!P.dock;shown=k;
+ $$('textarea[data-f]',body).forEach(grow);if(fid){const e=$(`[data-f="${fid}"]`,body);if(e){e.focus({preventScroll:true});if(ss)try{e.setSelectionRange(...ss)}catch(_){}}}}
+const grow=t=>{t.style.height='auto';t.style.height=Math.max(t.scrollHeight,0)+'px'};
+const redraw=()=>{if(stack.length)draw(false)},redrawIf=n=>{if(stack.length&&base(stack[stack.length-1])===n)draw(false)};
+const hook=k=>{const f=W[base(k)];if(f&&f.on)f.on()};
+const locked=()=>sheet.classList.contains('lock')&&stack.length>0;
+function openW(k,swap){if(!W[base(k)])return;V.w={};if(!stack.length||base(k)!=='birth')V.places=null;const n=stack.indexOf(k);if(n>=0)stack.length=n;else if(swap)stack.pop();stack.push(k);draw();sheet.style.transform='';sheet.classList.add('open');st.classList.add('so');sheet.setAttribute('aria-hidden','false');hook(k)}
+function closeW(all){V.w={};V.qedit=null;if(!all&&stack.length>1){stack.pop();draw();return}stack.length=0;sheet.classList.remove('lock');sheet.style.transform='';sheet.classList.remove('open');st.classList.remove('so');sheet.setAttribute('aria-hidden','true');V.b=null;V.places=null;V.fresh=0;V.bcons=null;stopAu();if(document.activeElement&&sheet.contains(document.activeElement))document.activeElement.blur();if(cur==='journal'&&!J.writing&&J.edit==null)jr();paint()}
+{let y0=null,dy=0;const hd=$('.sh-head',sheet);
+ hd.addEventListener('pointerdown',e=>{if(e.target.closest('button')||locked())return;y0=e.clientY;dy=0;sheet.classList.add('drag');hd.setPointerCapture(e.pointerId)});
+ hd.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,(e.clientY-y0)/scale);sheet.style.transform=`translateY(${dy}px)`});
+ const up=()=>{if(y0==null)return;y0=null;sheet.classList.remove('drag');sheet.style.transform='';if(dy>150)closeW(true)};
+ hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',up)}
+sheet.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.f;if(!f)return;V.f[f]=e.target.value;if(e.target.tagName==='TEXTAREA')grow(e.target);
+ if(f==='int'){V.int=e.target.value.trim()||null;$$('.opt',sheet).forEach(o=>o.classList.remove('on'))}
+ if(f==='find'){V.find=e.target.value;const w=V.find.trim().toLowerCase(),l=w?X.PRAC.filter(p=>(p.t+' '+p.s+' '+p.need.join(' ')+' '+X.QUAL[p.q][0]).toLowerCase().includes(w)):X.PRAC.filter(p=>p.need.includes(V.need));$('#res').innerHTML=needRes(l,w);$$('.pill',sheet).forEach(p=>p.classList.toggle('on',!w&&p.dataset.v===V.need))}
+ if(f==='bdate'&&V.b)V.b.date=e.target.value;if(f==='btime'&&V.b)V.b.time=e.target.value});
+sheet.addEventListener('submit',e=>{e.preventDefault();const a=e.target.dataset.a;if(A[a])A[a]()});
+function toPage(mode){closeW(true);show('journal');J.tab=0;J.read=null;J.edit=null;J.mode=mode||J.mode;J.writing=false;jr()}
+
+/* ---------- what each tap does ---------- */
+const err=e=>toast(e&&e.status===429?e.message:e&&e.message&&e.status?e.message:'That did not reach Kosmia. Check your connection and try again.');
+const need=()=>{if(C.user)return true;toast('Sign in for this.');return false};
+const mkWeek=(n,s)=>{const p=D.path(),had=[];for(let i=1;i<n;i++){const w=D.get(`wk:${p.id}:${i}`,null);if(w)w.inv.forEach(x=>had.push(x.t))}const r=(D.week()||{}).review;
+ return D.inner({kind:'week',n,season:p.seasons[s].t+': '+p.seasons[s].s,portrait:D.may('answers')?D.portraitText():'',focus:D.get('focus',[]).filter(f=>f&&f.t).map(f=>f.t+(f.s?': '+f.s:'')),done:had,review:r?`Helped: ${r.help||'-'}. Did not: ${r.not||'-'}`:''}).then(x=>x.week).catch(()=>null)};
+const corr=()=>[0,1,2,3,4].map(c=>D.chap(c).corr).concat((D.portrait()||{}).corr).filter(Boolean).join('\n');
+const setInv=(x,s)=>{const w=D.week();w.inv[x].st=s;w.at=w.at||D.today();delete w.soft;D.setWeek(w)};
+const swapInv=(w,x)=>{const all=X.PRAC.filter(p=>!w.inv.some(i=>i.id===p.id||i.t===p.t)),p=all[Math.floor(Math.random()*all.length)];w.inv[x]={id:p.id,t:p.t,sub:p.s,how:p.how,why:''}};
+let au=null;function stopAu(){if(au){au.pause();au=null}V.au=''}
+const A={
+ close(){closeW(true)},back(){closeW()},
+ why(v){V.w[v]=!V.w[v];redraw()},
+ to(v){V.err='';openW(v,1)},
+ pers(){const p=D.get('prefs',{});D.patch('prefs',{noPersonal:!p.noPersonal});D.set('daily',null);V.noDaily='';redraw();hook(stack[stack.length-1])},
+ keepw(){const k=D.today(),f=D.fortune(k);D.turnWhisper(k,!(f&&f.saved));redraw()},unw(k){D.turnWhisper(k,!D.fortune(k).saved);redraw()},
+ insdone(){did('insight');openW('intention')},
+ pickint(v){V.int=v;V.f.int='';redraw()},
+ keepint(){const v=(V.f.int||'').trim()||V.int||D.day().int;if(!v)return toast('Choose one, or write your own.');D.setDay({int:v});V.int=null;delete V.f.int;did('intention');closeW(true);toast('Kept for today')},
+ pskip(){const p=D.practice();if(p.wk){const x=D.week().inv.findIndex(i=>i.t===p.t);if(x>=0)setInv(x,'skip')}else D.setDay({pr:null});redraw();toast('Set aside')},
+ pdone(){const p=D.practice();if(p.wk){const x=D.week().inv.findIndex(i=>i.t===p.t);if(x>=0)setInv(x,'done')}D.setDay({pr:Object.assign({},p)});did('practice');closeW(true);toast('Explored')},
+ topage(){toPage()},
+ rev(v){V.rev=v;redraw()},keeprev(){D.setDay({rev:V.rev||D.day().rev||'',line:val('rline',D.day().line)});V.rev=null;delete V.f.rline;did('review');closeW(true);toast('The day is closed')},
+ unwound(){did('unwind');toPage('guided')},
+ async listen(){if(V.au==='on'){au.pause();V.au='paused';return redraw()}if(V.au==='paused'&&au){au.play();V.au='on';return redraw()}if(V.au==='load'||!need())return;
+  const a=au=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=');a.play().catch(()=>{});V.au='load';redraw();
+  try{const u=tonight(),b=await C.speak((u.t+'. ... '+u.how.join(' ... ... ')).slice(0,1450));if(au!==a)return;a.src=URL.createObjectURL(b);a.onended=()=>{if(au===a){stopAu();redrawIf('unwind')}};
+   try{await a.play();V.au='on'}catch(e){V.au='paused';toast('Ready. Tap Listen once more.')}}catch(e){if(au===a)stopAu();err(e)}redrawIf('unwind')},
+ capfrom(v){V.f.cap=(V.f.cap||'')+(V.f.cap?'\n':'')+v;redraw();const t=$('[data-f="cap"]');t.focus();t.setSelectionRange(9e4,9e4)},
+ keepcap(){const t=val('cap');if(!t)return toast('Write a word or two first.');if(J.day!==D.today())loadDraft();J.draft=(J.draft.trim()?J.draft.replace(/\s+$/,'')+'\n\n':'')+(V.capq?V.capq+'\n':'')+`${D.clock(new Date())} · ${t}`;saveDraft();delete V.f.cap;V.capq='';commit();jr();closeW(true);toast('Kept on today’s page')},
+ ritwrite(v){V.capq=X.MOONRIT[v].q;openW('capture')},
+ async mkpath(){V.busy.path=1;redraw();let d=null;const f=D.get('focus',[]).filter(x=>x&&x.t).map(x=>x.t+(x.s?': '+x.s:''));if(C.user&&(inPt()||f.length))try{d=await D.inner({kind:'path',portrait:D.may('answers')?D.portraitText():'',focus:f});d.ai=1}catch(e){err(e)}
+  D.set('pathdraft',d||{seasons:X.SEASONS.map(s=>({a:s.a,t:s.t,s:s.s,why:''}))});V.busy.path=0;redrawIf('path')},
+ dropdraft(){D.set('pathdraft',null);redraw()},
+ beginpath(){const d=D.get('pathdraft'),p=D.path();if(p&&p.start&&p.status!=='ended')logPath(p);const id=D.uuid().slice(0,8);D.set('path',{id,seasons:d.seasons,start:D.today(),status:'active',off:0,ai:d.ai||0});if(d.week)D.set(`wk:${id}:1`,{inv:d.week,ai:1,at:D.today()});D.set('pathdraft',null);D.setDay({pr:null});paint();redraw();toast('Your path begins today')},
+ pausepath(){const p=D.path();if(p.status==='paused')D.set('path',Object.assign({},p,{status:'active',off:(p.off||0)+D.diff(p.pausedOn,D.today()),pausedOn:''}));else D.set('path',Object.assign({},p,{status:'paused',pausedOn:D.today()}));paint();redraw()},
+ endpath(){if(!V.w.end){V.w.end=1;return redraw()}const p=D.path();logPath(p);D.set('path',Object.assign({},p,{status:'ended',endedOn:D.today()}));V.w={};paint();redraw()},
+ invdone(x){const s=D.week().inv[+x].st==='done'?'':'done';setInv(+x,s);if(s)did('practice');redraw()},invdone2(x){setInv(+x,'done');did('practice');closeW();toast('Explored')},invskip(x){setInv(+x,D.week().inv[+x].st==='skip'?'':'skip');closeW()},
+ invswap(x){const w=D.week();swapInv(w,+x);w.at=w.at||D.today();delete w.soft;D.setWeek(w);redraw()},planswap(x){const n=nextWk().k,w=D.get(n);swapInv(w,+x);D.set(n,w);redraw()},
+ keepwr(){const w=D.week(),r=w.review||{};w.review={help:val('wh',r.help),not:val('wn',r.not)};w.at=w.at||D.today();delete w.soft;D.setWeek(w);delete V.f.wh;delete V.f.wn;closeW();toast('Kept with this week')},
+ addfo(v){const f=[0,1,2].map(i=>V.f['fo'+i]!=null?V.f['fo'+i]:(D.get('focus',[])[i]||{}).t||''),i=f.findIndex(x=>!x.trim());if(i<0)return toast('Three themes is enough. Clear one first.');V.f['fo'+i]=v;redraw()},
+ keepfo(){const o=D.get('focus',[]);D.set('focus',[0,1,2].map(i=>({t:val('fo'+i,(o[i]||{}).t),s:val('fs'+i,(o[i]||{}).s)})).filter(x=>x.t));[0,1,2].forEach(i=>{delete V.f['fo'+i];delete V.f['fs'+i]});closeW();toast('Your focus is saved')},
+ evf(v){V.evf=v;redraw()},
+ async mkpat(){if(!need())return;const l=D.pages().filter(x=>x.text.length>30).slice(0,60).map(x=>({day:x.day,text:x.text}));if(l.length<3)return toast('Kosmia needs at least three pages to look for themes.');V.busy.pat=1;redraw();try{const r=await D.inner({kind:'patterns',pages:l});if(D.may('pages'))D.set('patterns',{at:D.today(),list:r.patterns});toast(r.patterns.length?'Found '+r.patterns.length+(r.patterns.length===1?' theme':' themes'):'Nothing returns clearly yet. Look again after more pages.')}catch(e){err(e)}V.busy.pat=0;redrawIf('evolution')},
+ openday(d){const p=D.pages().find(x=>x.day===d);if(!p)return toast('That page is no longer here.');A.openpage(p.id)},openpage(id){closeW(true);show('journal');J.tab=1;J.read=id;J.edit=null;J.writing=false;jr()},
+ gpstart(id){D.patch('gp',{[id]:{start:D.today(),n:0}});redraw()},gpdone(id){const g=D.get('gp',{})[id],n=(g.n||0)+1,end=n>=X.GUIDED[id].d.length;D.patch('gp',{[id]:Object.assign({},g,{n,last:D.today()},end?{end:D.today()}:{})});redraw();toast(end?'You reached the end of this path':'Explored')},gpleave(id){if(!V.w.gpx){V.w.gpx=1;return redraw()}D.patch('gp',{[id]:null});V.w={};closeW()},
+ calv(v){V.cal.view=v;redraw()},calf(v){V.cal.f=v;redraw()},calmore(){V.cal.n++;redraw()},cald(v){V.cal.d=v;redraw()},calm(v){const [y,m]=(V.cal.m||D.today().slice(0,7)).split('-').map(Number);V.cal.m=new Date(Date.UTC(y,m-1+ +v,1)).toISOString().slice(0,7);redraw()},
+ need(v){V.need=v;V.find='';delete V.f.find;redraw()},pf(v){V.pf=v;redraw()},
+ pdtoday(id){const p=X.PRAC.find(x=>x.id===id),d=D.day();D.setDay({pr:{id,t:p.t,sub:p.s,how:p.how,why:''},done:Object.assign({},d.done,{practice:0})});closeW(true);T.mode==='am'&&carT.set(1+1);show('today');toast('It is today’s practice')},
+ pddone(id){const p=X.PRAC.find(x=>x.id===id);D.setDay({pr:{id,t:p.t,sub:p.s,how:p.how,why:''}});did('practice');closeW();toast('Explored')},
+ pdkeep(id){const k=D.get('kept',{});D.patch('kept',{[id]:k[id]?null:D.today()});redraw()},
+ kfrom(v){V.f.kas=v;redraw();const t=$('[data-f="kas"]');t.focus();t.setSelectionRange(9e4,9e4)},
+ async askk(){const t=val('kas');if(!t)return toast('Write your question first.');if(!need())return;V.kas.push({role:'user',content:t.slice(0,1200)});V.f.kas='';if(CARE.test(t)){V.careK=1;redraw();return bottom()}V.careK=0;V.busy.kas=1;redraw();bottom();
+  const c=D.chart(),me=D.may('chart')&&c?`${first()}. Sun ${sgn(c.pl[0].sign)}, Moon ${c.moonRange?'uncertain':sgn(c.pl[1].sign)}${c.ang?', Rising '+sgn(K.signIdx(c.ang.asc)):''}. ${c.pl.slice(2).map(p=>p.n+' '+sgn(p.sign)).join(', ')}`:'';
+  const po=[D.may('answers')&&D.portrait()?'Their Soul Portrait: '+D.portraitText():'',D.may('pages')?D.pages().slice(0,14).map(x=>`${x.day}: ${x.text.replace(/\s+/g,' ').slice(0,420)}`).join('\n'):''].filter(Boolean).join('\n\n');
+  try{const r=await C.kassandra(V.kas.slice(-12),{section:'Explore',view:'a question for Kassandra',portrait:po,personal:me});V.kas.push({role:'assistant',content:r.reply});if(V.kid)A.keepk(1)}catch(e){V.kas.pop();V.f.kas=t;err(e)}V.busy.kas=0;redrawIf('oracle');bottom()},
+ keepk(q){if(V.kid&&q!==1)return;V.kid=V.kid||D.uuid();D.saveBm('chat',V.kid,{title:(V.kas.find(m=>m.role==='user')||{content:''}).content.slice(0,60),msgs:V.kas.slice(-40)});if(q!==1)toast('Kept in My Library');redraw()},newk(){V.kas=[];V.kid=null;V.careK=0;redraw()},
+ async draw(){const ids=DK.map(c=>c.id),cs=[];while(cs.length<3){const r=crypto.getRandomValues(new Uint32Array(2)),id=ids.splice(r[0]%ids.length,1)[0];cs.push({id,name:card(id).name,pos:POS[cs.length],rv:r[1]%4===0})}
+  const q=val('tq').slice(0,300),t=V.tar={id:D.uuid(),type:'ask',q,open:!q,focus:'general',day:D.today(),at:new Date().toISOString(),cards:cs};V.busy.tar=1;redraw();
+  const local=()=>({title:'Three Pictures',message:'Kosmia’s own book has read your cards this time.',cards:cs.map(c=>c.rv?card(c.id).revm:card(c.id).upm),guidance:card(cs[2].id).growth||'',reflection:'What do I see first in these three pictures?'});
+  try{t.r=C.user&&!CARE.test(q)?await C.interpret('ask',q,cs.map(c=>({id:c.id,reversed:c.rv})),'general'):local()}catch(e){t.r=local();if(e.status===429)err(e)}V.busy.tar=0;redrawIf('tarot')},
+ newt(){V.tar=null;delete V.f.tq;redraw()},keept(){const t=V.tar;if(t.kept)return;const {kept,...d}=t;D.saveBm('tarot',t.id,d);t.kept=1;redraw();toast('Kept in My Library')},
+ async readd(){const t=val('dt');if(t.length<8)return toast('Tell a few more words of your dream first.');if(CARE.test(t)){V.dr={care:1};return redraw()}if(!need())return;V.busy.dr=1;redraw();try{const r=await C.dream({text:t,mood:'',symbols:[],dictionary:[]});V.dr={id:D.uuid(),day:D.today(),at:new Date().toISOString(),text:t,mood:'',symbols:[],interp:Object.assign({ai:true},r),note:''};delete V.f.dt}catch(e){err(e)}V.busy.dr=0;redrawIf('dreams')},
+ newd(){V.dr=null;redraw()},keepd(){const t=V.dr;if(t.kept)return;const {kept,...d}=t;D.saveBm('dream',t.id,d);t.kept=1;redraw();toast('Kept in My Library')},
+ syk(v){V.syk=v;redraw()},
+ async reads(){const t=val('st'),n=t.replace(/[^0-9]/g,'').slice(0,12),num=V.syk==='A number'&&n;if(!num&&t.length<8)return toast('Tell a little more first.');if(CARE.test(t)){V.sy={care:1};return redraw()}if(!need())return;V.busy.sy=1;redraw();
+  try{const r=await C.signs(num?{kind:'number',number:n,context:t===n?'':t,themes:[]}:{kind:'sync',text:(V.syk&&V.syk!=='Something else'?V.syk+': ':'')+t,feel:'',themes:[]});V.sy=Object.assign({id:D.uuid(),type:num?'number':'sync',day:D.today(),at:new Date().toISOString(),r:Object.assign({ai:true},r),themes:[]},num?{number:n,shown:(t.match(/\d[\d:.\/-]*\d|\d/)||[n])[0],context:t===n?'':t}:{text:t,feel:''});delete V.f.st;V.syk=''}catch(e){err(e)}V.busy.sy=0;redrawIf('synchro')},
+ news(){V.sy=null;redraw()},keeps(){const t=V.sy;if(t.kept)return;const {kept,...d}=t;D.saveBm('sign',t.id,d);t.kept=1;redraw();toast('Kept in My Library')},
+ lib(f){closeW(true);show('journal');J.tab=2;J.read=null;J.writing=false;J.flt=f;jr()},
+ mood(v){const p=D.dayPage();D.writeDay(p.day,p.body,{mood:p.data.mood===v?'':v});redraw()},
+ async reflect(){if(!need())return;await commit();const p=D.dayPage();if(!p)return redraw();if(CARE.test(p.body)){V.careR=1;return redraw()}V.careR=0;V.busy.ref=1;redraw();const of=D.hash(p.body);
+  try{const r=await D.inner({kind:'reflect',text:p.body,question:p.data.q||'',mood:p.data.mood||'',intention:D.day(p.day).int||''});if(r.care)V.careR=1;else{const n=D.dayPage(p.day)||p;D.writeDay(p.day,n.body,{k:Object.assign(r,{of})})}}catch(e){err(e)}V.busy.ref=0;redrawIf('kref')},
+ tomyes(){const p=D.dayPage(),r=p.data.k;D.set('tomorrow',{for:D.addD(D.today(),1),t:r.tomorrow});D.writeDay(p.day,p.body,{k:Object.assign({},r,{yes:1})});redraw()},tomno(){const p=D.dayPage();D.writeDay(p.day,p.body,{k:Object.assign({},p.data.k,{no:1})});redraw()},
+ delbm(id){if(V.w.del!==id){V.w.del=id;return redraw()}const b=D.S.bookmarks.find(x=>x.id===id);D.dropBm(b);closeW();toast('Deleted')},
+ /* Inner Cosmos */
+ allow(k){D.allow(k,!D.may(k));if(k==='pages'&&!D.may(k)){D.set('memory',null);D.set('patterns',null)}redraw()},
+ names(v){D.patch('prefs',{names:v});redraw()},
+ icgo(){const f=!D.get('icw',0);D.set('icw',1);if(f)startCh(D.doneCh().length?[0,1,2,3,4].find(i=>!D.chap(i).done)||0:0);else openW('ic',1)},
+ chapter(v){v=+v;if(!D.get('icw',0))return openW('welcome');if(D.chap(v).done)return openW('illum|'+v);startCh(v)},
+ ans(v){const [c,i,l]=v.split('.'),id=D.QID(+c,+i),q=KBANK[c].q[i],a=D.ans(),o=a[id]||'';D.set('ans',Object.assign({},a,{[id]:q[2]?(o===l?'':l):o.includes(l)?o.replace(l,''):[...o+l].sort().join('')}));redraw()},
+ qn(v){const [c,i]=v.split('.').map(Number);if(V.qedit){V.qedit=null;return openW('qreview|'+c,1)}i+1<KBANK[c].q.length?openW(`q|${c}.${i+1}`,1):openW('qnote|'+c,1)},
+ qs(v){const [c,i]=v.split('.').map(Number),a=Object.assign({},D.ans());delete a[D.QID(c,i)];D.set('ans',a);A.qn(v)},
+ qb(v){const [c,i]=v.split('.').map(Number);if(V.qedit){V.qedit=null;return openW('qreview|'+c,1)}i?openW(`q|${c}.${i-1}`,1):closeW()},
+ qnb(c){keepNote(c);openW(`q|${c}.${KBANK[c].q.length-1}`,1)},qnn(c){keepNote(c);openW('qreview|'+c,1)},
+ qedit(v){V.qedit=1;openW('q|'+v,1)},review(c){openW('qreview|'+c)},
+ chdone(c){D.patch('chap:'+c,{done:D.chap(c).done||new Date().toISOString()});paint();openW('illum|'+c,1);if(D.may('answers'))A.mkil(c)},
+ async mkil(c){if(!need())return;if(!D.may('answers'))return toast('Turn on “Let Kosmia read my answers” first.');V.busy['il'+c]=1;redraw();const n=D.get('notes',{})[c]||'',er=D.doneCh().filter(x=>x<+c&&D.chap(x).il).map(x=>D.chap(x).il.sketch).join('\n');
+  try{const r=await D.inner({kind:'illum',chapter:KBANK[c].t,answers:D.forAI([+c]),note:n,earlier:er,corrections:corr()});D.patch('chap:'+c,{il:r,fb:''})}catch(e){err(e)}V.busy['il'+c]=0;redrawIf('illum')},
+ ilfb(v){const [c,f]=v.split('.');D.patch('chap:'+c,{fb:f});redraw()},keepcor(c){D.patch('chap:'+c,{corr:val('cor'+c,D.chap(c).corr)});delete V.f['cor'+c];V.w={};redraw();toast('Kept. It outranks what Kosmia wrote.')},
+ async mkpt(){if(!need())return;if(!D.may('answers'))return toast('Turn on “Let Kosmia read my answers” first.');V.busy.pt=1;redraw();const ch=D.doneCh();
+  try{const r=await D.inner({kind:'portrait',answers:D.forAI(ch),notes:ch.map(c=>D.get('notes',{})[c]).filter(Boolean),corrections:corr()});const n=(D.ptN()[0]||0)+1;D.set('pt:'+n,Object.assign(r,{at:new Date().toISOString(),chs:ch}));V.busy.pt=0;paint();if(base(stack[stack.length-1]||'')==='portrait')openW('portrait',1);return A.mkgrp()}catch(e){err(e)}V.busy.pt=0;redrawIf('portrait')},
+ async mkgrp(){const n=D.ptN()[0],p=D.portrait();if(!p||V.busy.grp)return;V.busy.grp=1;redrawIf('portrait');const ch=p.chs||D.doneCh(),have=p.groups||[],b={kind:'groups',answers:D.forAI(ch),notes:ch.map(c=>D.get('notes',{})[c]).filter(Boolean),corrections:corr(),title:p.title};
+  const r=await Promise.all([1,2].map(h=>have.some(g=>h===1?g.g<5:g.g>4)?{groups:have.filter(g=>h===1?g.g<5:g.g>4)}:D.inner(Object.assign({half:h},b)).catch(e=>{err(e);return {groups:[]}})));
+  if(D.get('pt:'+n,null))D.patch('pt:'+n,{groups:r.flatMap(x=>x.groups)});V.busy.grp=0;redrawIf('portrait')},
+ keepren(){const v=val('ren');if(v)D.patch('pt:'+D.ptN()[0],{title:v});V.w={};delete V.f.ren;paint();redraw()},keeppcor(){D.patch('pt:'+D.ptN()[0],{corr:val('pcor',D.portrait().corr)});V.w={};delete V.f.pcor;redraw();toast('Kept. It guides everything written from now on.')},
+ /* birth, preferences, account */
+ bunk(){V.b.unk=!V.b.unk;redraw()},bcons(){const p=D.S.profile;V.bcons=!(V.bcons!=null?V.bcons:p.birth?p.consent:true);redraw()},
+ async bfind(){const q=val('bplace');if(q.length<2)return toast('Type a town or city first.');V.busy.place=1;redraw();try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name=${encodeURIComponent(q)}`),j=await r.json();V.places=(j.results||[]).filter(x=>x.timezone)}catch(e){toast('The place search is not available just now.')}V.busy.place=0;redraw()},
+ bpick(i){const r=V.places[+i];Object.assign(V.b,{place:[r.name,r.admin1,r.country].filter(Boolean).join(', '),lat:r.latitude,lon:r.longitude,tz:r.timezone});V.places=null;delete V.f.bplace;redraw()},
+ async keepb(){const b=V.b,p=D.S.profile,name=val('bname',p.name),typed=V.f.bplace!=null?V.f.bplace.trim():b.place;if(!b.date&&!V.fresh&&!name)return toast('Add your date of birth.');
+  if(typed!==b.place){if(typed)return toast('Tap Find, and choose your place from the list.');Object.assign(b,{place:'',lat:'',lon:'',tz:''})}
+  if(b.date&&(b.date>D.today()||b.date<'1900'))return toast('Check the date of birth.');const cons=V.bcons!=null?V.bcons:p.birth?p.consent:true,o={name};if(b.date){o.birth=Object.assign({},b,{time:b.unk?'':b.time});o.consent=cons}
+  Object.assign(p,o);if(b.date){const c=D.chart();if(c&&!p.sign)o.sign=K.SIGN_NAMES[c.pl[0].sign].toLowerCase()}
+  ['bname','bdate','btime','bplace'].forEach(k=>delete V.f[k]);const fr=V.fresh;V.b=null;V.noDaily='';D.set('daily',null);closeW(fr?true:undefined);if(fr)show('today');try{await D.saveProfile(o);toast('Saved')}catch(e){toast('Saved on this phone. It did not reach your account; try again later.')}paint()},
+ pref(k){const p=D.get('prefs',{});D.patch('prefs',k==='clock'?{clock:p.clock==='12'?'24':'12'}:{[k]:!p[k]});paint();redraw()},
+ old(){location.href='/'},
+ export(){const S=D.S,b=new Blob([JSON.stringify({exported:new Date().toISOString(),account:S.email,profile:S.profile,journal:S.journal,whispers:S.fortunes,readings:S.readings,kept:S.bookmarks,innerCosmos:KBANK.map((c,i)=>({chapter:c.t,answers:D.forAI([i]),note:D.get('notes',{})[i]||'',illumination:D.chap(i).il||null})),notes:Object.fromEntries(Object.entries(S.D).filter(([k,x])=>x.d!=null).map(([k,x])=>[k,x.d]))},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`kosmia-${D.today()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
+ delic(){if(!V.w.dq){V.w.dq=1;return redraw()}Object.keys(D.S.D).filter(k=>/^(ans|notes|chap:|pt:|pathdraft)/.test(k)).forEach(k=>D.set(k,null));V.w={};paint();redraw();toast('Your Inner Cosmos is deleted')},
+ async signout(){await commit();await D.push();const late=D.S.late||D.S.journal.some(j=>j.dy);if(late&&!V.w.so){V.w.so=1;return toast('Some words have not reached your account yet. Tap again to sign out anyway.')}const id=C.user&&C.user.id;try{await C.signOut()}catch(e){}D.wipe(id);location.replace('/new/')},
+ reset(v){const em=v||val('em');if(!/^\S+@\S+\.\S+$/.test(em))return toast('Write your email first.');C.resetPassword(em).then(()=>toast('If an account exists for that email, a link is on its way.'),err)},
+ async delacc(){if(val('del').toUpperCase()!=='DELETE')return toast('Type DELETE to confirm.');const id=C.user&&C.user.id;try{await C.deleteAccount();D.wipe(id);try{localStorage.removeItem('kosmia.v1')}catch(e){}location.replace('/new/')}catch(e){err(e)}},
+ async signin(){V.err='';V.busy.auth=1;const em=val('em'),pw=V.f.pw||'';redraw();try{await C.signIn(em,pw);delete V.f.pw;V.busy.auth=0}catch(e){V.busy.auth=0;V.err=authMsg(e);redraw()}},
+ async signup(){const em=val('em'),pw=V.f.pw||'';if(pw.length<8||!/\d/.test(pw)||!/[a-z]/i.test(pw)){V.err='The password needs at least 8 characters, with a letter and a number.';return redraw()}V.err='';V.busy.auth=1;redraw();V.join=val('nm')||' ';
+  try{const r=await C.signUp(em,pw,'');V.busy.auth=0;delete V.f.pw;if(!r.session){V.join='';V.err='Almost there. Open the link we sent to your email, then sign in.';openW('signin',1)}}catch(e){V.busy.auth=0;V.join='';V.err=authMsg(e);redraw()}}
+};
+const logPath=p=>D.set('pathlog',(D.get('pathlog',[])||[]).concat({start:p.start,end:D.today(),days:Math.min(90,D.pathDay(p)),t:p.seasons.map(s=>s.t)}));
+const keepNote=c=>{const k='qn'+c;if(V.f[k]!=null){D.patch('notes',{[c]:V.f[k].trim()});delete V.f[k]}};
+const startCh=c=>{const n=KBANK[c].q.findIndex((_,i)=>!D.ans()[D.QID(c,i)]);openW(n<0?'qreview|'+c:`q|${c}.${n}`,base(stack[stack.length-1]||'')==='welcome')};
+const bottom=()=>setTimeout(()=>{const b=$('.body',sheet),l=$$('.kt>*',b).pop();if(l)b.scrollTo({top:Math.max(0,l.offsetTop-60),behavior:st.classList.contains('rm')?'auto':'smooth'})},30);
+const authMsg=x=>{const m=(x&&x.message)||'';return /invalid login/i.test(m)?'That email and password don’t match.':/not confirmed/i.test(m)?'Please open the link we emailed you first.':/already (registered|exists)/i.test(m)?'An account already exists for this email. Sign in instead.':/rate limit|too many/i.test(m)?'Too many attempts. Please wait a minute and try again.':m||'Something went wrong. Please try again.'};
+
+addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let b;
+ if(locked()&&!sheet.contains(t))return;
+ if(b=c('#nav button')){if(J.writing)commit();closeW(true);show(b.dataset.place);return}
+ if(c('.sh-x')){closeW(true);return}
+ if(c('.sh-b')){closeW();return}
+ if(b=c('[data-mode]')){mode(b.dataset.mode);return}
+ if(b=c('#tab-t button')){carT.set(+b.dataset.i);return}
+ if(b=c('#tab-e button')){carE.set(+b.dataset.i);return}
+ if(b=c('#car-t .card:not(.cur)')){carT.set(+b.dataset.n);return}
+ if(b=c('#car-e .wa:not(.cur)')){carE.set(+b.dataset.n);return}
+ if(b=c('.j-tabs button')){const n=+b.dataset.tab;if(J.writing)commit();if(n!=J.tab||J.read!=null)turn(()=>{J.tab=n;J.read=null;J.edit=null;J.writing=J.writing&&n==0});return}
+ if(b=c('[data-read]')){turn(()=>J.read=b.dataset.read);return}
+ if(b=c('[data-flt]')){J.flt=b.dataset.flt;jr();return}
+ if(b=c('[data-j]')){const a=b.dataset.j;if(b.disabled)return;
+  if(a=='free'||a=='guided'){J.mode=a;jr()}else if(a=='write'){if(J.day!==D.today())loadDraft();J.writing=true;jr();const x=$('#ta');x&&x.focus()}
+  else if(a=='close'){commit();J.writing=false;jr()}else if(a=='list')turn(()=>J.read=null);else if(a=='older')step(1);else if(a=='newer')step(-1);
+  else if(a=='save'){if(!J.draft.trim())return toast('Write a few words first.');commit().then(ok=>{const s=$('.svd span');if(s)s.textContent=ok?'Saved to today’s page':'Kept on this phone for now';pg.classList.add('fx');setTimeout(()=>pg.classList.remove('fx'),2400)})}
+  else if(a=='edit'){J.edit=(D.pages().find(x=>x.id===J.read)||{}).text||'';J.del=0;jr()}else if(a=='ecl'){J.edit=null;jr()}
+  else if(a=='esv'){const j=D.S.journal.find(x=>x.id===J.read);if(j){if(!J.edit.trim())return toast('To remove this page, tap Delete.');j.body=J.edit;D.savePage(j).then(ok=>toast(ok?'Saved':'Kept on this phone for now'));if(j.day===D.today()&&(j.data||{}).src==='day')J.draft=J.base=j.body}J.edit=null;jr()}
+  else if(a=='edl'){if(!J.del){J.del=1;return jr()}const j=D.S.journal.find(x=>x.id===J.read);if(j){if(j.day===D.today()&&(j.data||{}).src==='day'){J.draft=J.base='';try{localStorage.removeItem(DR())}catch(_){}}D.dropPage(j.id)}J.edit=null;J.read=null;jr();toast('Deleted')}return}
+ if((b=c('[data-a]'))&&b.tagName!=='FORM'){if(b.disabled)return;e.preventDefault();if(A[b.dataset.a])A[b.dataset.a](b.dataset.v);return}
+ if(b=c('[data-go]')){const g=b.dataset.go;if(g=='reflect'){toPage('guided');return}if(g=='capture')V.capq='';if(!sheet.contains(b))closeW(true);openW(g)}});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&stack.length&&!locked())closeW()});
+function fit(){const w=Math.min(innerWidth,Math.max(320,innerHeight*.62));scale=w/960;st.style.left=((innerWidth-w)/2)+'px';st.style.transform='scale('+scale+')';const H=innerHeight/scale;st.style.height=H+'px';st.style.setProperty('--x',Math.max(0,H-1634)+'px')}
+/* a keyboard opening on a phone must not squeeze the page: only a change of width, or a large one, counts */
+let fw=innerWidth;fit();addEventListener('resize',()=>{const a=document.activeElement;if(innerWidth===fw&&a&&/TEXTAREA|INPUT/.test(a.tagName))return;fw=innerWidth;fit()});addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!/TEXTAREA|INPUT/.test(a.tagName)){scrollTo(0,0);fit()}},250));
+
+/* ---------- opening ---------- */
+const autoMode=()=>{const h=D.hour();return h>=17||h<4?'pm':'am'};
+let lastDay='',failT=0;
+function refresh(){if(lastDay!==D.today()){if(lastDay){commit();V.noDaily='';mode(autoMode())}lastDay=D.today();loadDraft()}else if(!J.writing){const p=D.dayPage();let o=null;try{o=localStorage.getItem(DR())}catch(_){}if(!o)J.draft=J.base=p?p.body:''}
+ paint();if(!J.writing&&J.edit==null)jr();if(stack.length&&!sheet.contains(document.activeElement))redraw()}
+D.on(refresh,()=>{if(Date.now()-failT>3e4){failT=Date.now();toast('Not everything has reached your account yet. It is kept on this phone and will be sent again.')}});
+async function enter(user){D.open();lastDay='';if(!user&&C.enabled){refresh();openW(V.join?'signup':'signin');return}
+ if(locked())closeW(true);refresh();if(!user)return;
+ try{await D.pull()}catch(e){toast('Your account could not be reached. You are seeing what this phone remembers.')}
+ if(V.join){const n=V.join.trim();V.join='';if(n)D.saveProfile({name:n}).catch(()=>{});V.fresh=1;openW('birth')}
+ else if(!stack.length&&cur==='today'&&!D.S.profile.sign&&!(D.S.profile.birth||{}).date&&!D.get('asked',0)){D.set('asked',1);V.fresh=1;openW('birth')}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(J.writing)commit();D.push()}else{refresh();if(C.user&&D.stale())D.pull().catch(()=>{})}});
+addEventListener('online',()=>{if(C.user)D.pull().catch(()=>{})});
+mode(autoMode());carE.set(0,false);
+{const h=decodeURIComponent((location.hash||'').slice(1));if(C.recovering){location.replace('/'+location.hash);return}
+ if(h==='evening')mode('pm');show(PL.includes(h)?h:'today');
+ let ready=false;C.onAuth(u=>{if(ready)enter(u)});
+ C.init().catch(()=>null).then(async u=>{ready=true;await enter(C.user||u);if(W[base(h)]&&!stack.length){const w=win(h);show(PL[w.cur]);openW(h)}})}
+window.KApp={W,V,J,stack,openW,closeW,mode,carT,carE,show,A};
+})();
