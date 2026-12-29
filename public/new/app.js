@@ -9,8 +9,6 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const paras=(s,c='rd')=>String(s||'').split(/\n+/).filter(x=>x.trim()).map(p=>`<p class="${c}">${esc(p)}</p>`).join('');
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 const PL=['today','practice','oracle','journal','cosmos'],NAVL=['Today','Practice','Oracle','Journal','My Cosmos'];
-/* which painted place each tab shows: Practice and Oracle share the sky of the old Explore */
-const SEC={today:'today',practice:'explore',oracle:'explore',journal:'journal',cosmos:'cosmos'};
 const st=document.getElementById('st');
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const im=(n,w,h,x='')=>`<i class="p" style="width:${w}px;height:${h}px;background-image:url(a/${n}.webp);${x}"></i>`;
@@ -284,120 +282,144 @@ W.signin=()=>({cur:0,lock:1,t:'Welcome to Kosmia',s:'The art of becoming yoursel
 W.signup=()=>({cur:0,lock:1,t:'Begin Your Journey',s:'An account keeps your pages private and safe',b:`<form data-a="signup">${inp('nm','What should Kosmia call you?','text','','autocomplete="given-name" maxlength="60"')}${inp('em','Email','email','','autocomplete="email" autocapitalize="off" required')}${inp('pw','Password','password','','autocomplete="new-password" required minlength="8"')}<p class="mini" style="margin-top:12px">At least 8 characters, with a letter and a number.</p>${V.err?`<p class="note er" role="alert">${esc(V.err)}</p>`:''}${acts(`<button class="btn g" type="submit"${V.busy.auth?' disabled':''}>${V.busy.auth?'One moment…':'Create my account'}</button>`)}</form>${lk(['I already have an account',{a:'to',v:'signin'}])}`});
 
 /* ---------- the five places ---------- */
-/* Today's invitations: three in the morning, two in the evening */
-const ROWS={am:[['perspective','e-sun','Daily Perspective'],['intention','e-intent','My Intention'],['horoscope','e-moonstar','My Horoscope']],pm:[['reflect','e-book','Reflect on Your Day'],['closing','e-candle','Closing Reflection']]};
-const CON=[[50,255],[112,207],[157,222],[190,175],[258,151],[285,112],[303,168],[252,220],[218,245]].map(([x,y])=>[x+38,y+34]);const CL=[0,1,3,4,5,6,7,8,2,1];
-const orbit=(a0,a1)=>{const P=a=>[480+350*Math.cos(a*Math.PI/180),440+392*Math.sin(a*Math.PI/180)];const [x0,y0]=P(a0),[x1,y1]=P(a1);return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A350 392 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}"/>`};
-const bead=a=>`<circle cx="${(480+350*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(440+392*Math.sin(a*Math.PI/180)).toFixed(1)}" r="9"/>`;
+const V9=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const AR='<i class="ar">'+V9('<path d="M9.500 5l6.500 7l-6.500 7"/>')+'</i>',TK='<i class="ar">'+V9('<path d="M5.500 12.500l4 4l9-9.500"/>')+'</i>',GT=V9('<path d="M9 4.500l7 7.500l-7 7.500"/>');
+const BK='<path d="M12 6.500C9.500 4.800 6 4.500 3 5v13.500c3-.5 6.500-.2 9 1.500c2.500-1.700 6-2 9-1.500V5c-3-.5-6.500-.2-9 1.500zM12 6.500V20"/>';
+const lay=(c,s='')=>`<i class="L ${c}"${s?` style="${s}"`:''}></i>`;
+/* Today's invitations, three for each half of the day: one in front, the other two behind it */
+const ROWS={am:[['perspective','persp','Daily<br>Perspective'],['horoscope','horo','My<br>Horoscope'],['intention','intent','My<br>Intention']],pm:[['reflect','reflect','Reflect on<br>Your Day'],['closing','closing','Closing<br>Reflection'],['unwind','unwind','Unwind']]};
+/* what the Oracle shows in front, one at a time */
+const ORC=[['sky','h-arm','Celestial<br>Cycles','Celestial Cycles','The Sky Today','The Moon, the planets, and what is coming.','Open the Sky','left:318px;top:16px;width:324px;height:417px'],
+ ['tarot','h-tarot','Tarot','Tarot reading','A Message for You','Draw a card and receive today’s guidance.','Draw a Card','left:203px;top:16px;width:554px;height:427px'],
+ ['dreams','h-dream','Dreams','Dreams','What the Night Left You','Tell a dream and look at its symbols.','Tell a Dream','left:235px;top:26px;width:490px;height:403px'],
+ ['synchro','h-sign','Synchronicities','Synchronicities','A Sign Worth Noticing','A coincidence that keeps returning.','Look at a Sign','left:245px;top:30px;width:470px;height:387px']];
+const CW=[['ic','ic','Inner Cosmos','Waxing crescent',82,0],['path','path','My Path','First quarter',486,0],['portrait','portrait','My Soul Portrait','Full moon',82,352],['blueprint','blue','My Celestial Blueprint','Waning crescent',486,352]];
+const NI=k=>`--m:url(${new URL('a/n-nav-'+k+'.webp',location.href).href})`;
 st.innerHTML=`
 <section class="scr" id="s-today" aria-label="Today">
- <div class="pl s3 am"></div><div class="pl s3 pm"></div><img class="moon" src="a/moon.webp" alt="">
+ ${['day','dawn','gold','night'].map(k=>`<i class="hv" id="sk-${k}" style="background-image:url(a/n-sky-${k}.webp)"></i>`).join('')}
+ <i id="sun"></i><div id="mon"><img src="a/n-moon.webp" alt=""><svg viewBox="0 0 100 100"><path fill="#12223f" fill-opacity=".9"/></svg></div>
+ ${['day','night'].map((k,i)=>`<div class="land ${i?'ln2':'ld'}"><u></u><i class="b" style="background-image:url(a/n-land-${k}.webp)"></i><i class="a" style="background-image:url(a/n-land-${k}.webp)"></i></div>`).join('')}
  <p class="t-date"></p>
- <div class="t-mode"><button class="on" data-mode="am"><span>Morning</span></button><i></i><button data-mode="pm"><span>Evening</span></button></div>
- <div class="t-col"><div class="tc" id="t-rows"></div><div class="tc" id="t-path"></div></div>
+ <div class="t-mode"><i class="pp"></i><button data-mode="am">${V9('<path d="M2.500 17h19M6.500 17a5.500 5.500 0 0 1 11 0M12 4v4M4.500 8.500l2.500 2.300M19.500 8.500l-2.500 2.300M8 5.500l1.300 3M16 5.500l-1.300 3"/>')}Morning</button><button data-mode="pm">Evening${V9('<path d="M17.500 15.500A8 8 0 0 1 9 4.500a8.200 8.200 0 1 0 8.500 11z"/>')}</button></div>
+ <div id="car-t">${['am','pm'].map(m=>`<div class="cset" data-m="${m}">${ROWS[m].map(([k,a],i)=>`<button class="nc" data-k="${k}" data-i="${i}" style="background-image:url(a/n-card-${a}.webp)"></button>`).join('')}</div>`).join('')}</div>
+ <div class="dots3"><i></i><i></i><i></i></div>
+ <div id="t-path"></div>
 </section>
-<section class="scr" id="s-explore" aria-label="Explore">
- <div class="pl day"></div><div class="pl dk"></div>
- <div class="e-tabs" id="tab-e">${['Mindful<br>Practices','Oracle'].map((t,i)=>`<button data-i="${i}"${i?'':' class="on"'}>${t}</button>`).join('')}</div>
- <div class="car" id="car-e">
-  ${['practices','oracle'].map((n,j)=>`<div class="wa" data-n="${j}" style="background-image:url(a/ar-${n}.webp)"></div>`).join('')}
-  <img class="e-hor" src="a/e-hor.webp" alt="">
-  <i class="e-mist"></i>
-  <img class="e-base" src="a/e-base.webp" alt="">
-  <div class="wf" data-n="0">
-   <button class="ob" data-go="need" style="left:114px;top:534px;width:340px"><i class="sd" style="top:172px;left:20px;right:20px"></i><img src="a/x-cushion.webp" alt="" style="width:292px;margin-bottom:22px">Find a practice</button>
-   <button class="ob" data-go="qualities" style="left:469px;top:480px;width:380px"><img src="a/x-flower.webp" alt="" style="width:292px;margin-bottom:7px">The six areas</button>
-   <button class="tc rec" id="p-rec" data-go="practice"></button></div>
-  <div class="wf" data-n="1">
-   <button class="ob" data-go="sky" style="left:290px;top:316px;width:380px" aria-label="Celestial Cycles"><i class="sd" style="top:372px;left:70px;right:70px"></i><img src="a/x-arm.webp" alt="" style="height:400px"></button>
-   <p class="o-t" style="top:738px">Celestial Cycles</p>
-   <button class="o-q" data-go="sky" style="top:790px"><span>The sky today, and what is coming</span></button>
-   <button class="ob sm" data-go="tarot" style="left:100px;top:890px;width:210px;height:196px">${im('o-tarot',100,124)}Tarot</button>
-   <button class="ob sm" data-go="dreams" style="left:322px;top:890px;width:210px;height:196px">${im('o-dream',160,118)}Dreams</button>
-   <button class="ob sm" data-go="synchro" style="left:548px;top:890px;width:230px;height:196px">${im('o-stars',104,122)}Synchronicities</button></div>
- </div>
+<section class="scr" id="s-practice" aria-label="Practice">
+ ${lay('p-bg')}${lay('top')}
+ <h1 class="ttl" style="top:calc(142px + var(--x)*.04)">Mindful Practices</h1><p class="tts lc" style="top:calc(216px + var(--x)*.06);font-size:20px">Rituals for a more aligned life</p>
+ ${lay('p-moons')}${lay('br','left:-34px;top:calc(300px + var(--x)*.3)')}${lay('br R','right:-34px;top:calc(300px + var(--x)*.3)')}${lay('p-cush')}${lay('p-smo')}${lay('p-inc')}
+ <button class="po" data-go="need" style="left:72px"><i class="e" style="background-image:url(a/n-emb-lotus.webp)"></i><b>Find a Practice</b><span class="lc">Search by feeling<br>or need</span>${AR}</button>${lay('p-div')}
+ <button class="po" data-go="qualities" style="left:508px"><i class="e" style="background-image:url(a/n-emb-six.webp)"></i><b>The Six Areas</b><span class="lc">Explore all areas<br>of wellbeing</span>${AR}</button>
+ ${lay('br','left:-40px;bottom:150px;width:150px;height:370px')}
+ <button id="p-rec" data-go="practice"></button>
+ <button class="bp iv" data-go="allp" style="left:250px;top:calc(1344px + var(--x)*.84);width:460px;height:90px">${V9(BK)}Practice Library${GT}</button>
+</section>
+<section class="scr" id="s-oracle" aria-label="Oracle">
+ ${lay('o-b')}${lay('o-a')}${lay('top')}
+ <h1 class="ttl" style="top:calc(136px + var(--x)*.04);font-size:58px">Oracle</h1><p class="tts" style="top:calc(202px + var(--x)*.06);font:italic 500 31px/1 var(--k-font-read)">Seek &nbsp;·&nbsp; Reflect &nbsp;·&nbsp; Receive</p>
+ <div class="hero" id="hero">${ORC.map(o=>`<img class="hh" src="a/n-${o[1]}.webp" alt="" style="${o[7]}">`).join('')}${lay('o-tb')}</div>
+ <div class="o-pa" id="o-pa"></div>
+ ${ORC.map(([k,a,t],i)=>`<button class="o-tl" data-or="${i}" style="left:${[86,291,495,700][i]}px"><i style="background-image:url(a/n-${a}.webp)"></i><span${i==3?' style="font-size:25px"':''}>${t}</span></button>`).join('')}
 </section>
 <section class="scr" id="s-journal" aria-label="Journal" data-tab="0">
- <div class="pl s3"></div><i class="jt jt2" style="background-image:url(a/j-tab2.webp)"></i><i class="jt jt3" style="background-image:url(a/j-tab3.webp)"></i>
- <div class="j-tabs">${[['Today’s Page',234],['My Days',518],['Calendar',789]].map(([t,x],i)=>`<button data-tab="${i}" style="left:${x}px"${i?'':' class="on"'}><span>${t}</span></button>`).join('')}</div>
+ <i class="hv" style="opacity:1;background-image:url(a/n-sky-night.webp)"></i>${lay('j-moon')}
+ <h1 class="ttl" style="top:calc(138px + var(--x)*.03);font-size:52px">Journal</h1>
+ <div class="L jp"><i class="b"></i>${[1,2,3].map(i=>`<i class="t t${i}" style="background-image:url(a/n-j-top${i}.webp)"></i>`).join('')}</div>
+ ${lay('br j-l1')}${lay('br R j-l2')}${lay('j-book')}
+ <div class="j-tabs">${[['Today’s Page',BK],['My Days','<path d="M4 7.500l9-3l7 2.500l-9 3.200zM4 7.500v3.500l7 2.800l9-3.300V7M4 12v3.500l7 2.800l9-3.300v-3.500"/>'],['Calendar','<rect x="4" y="5.500" width="16" height="14.500" rx="1.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4M8 13.500h.01M12 13.500h.01M16 13.500h.01M8 16.800h.01M12 16.800h.01"/>']].map(([t,s],i)=>`<button data-tab="${i}">${V9(s)}<span>${t}</span></button>`).join('')}</div>
  <div class="pgw"><div class="pg" id="pg"></div></div>
 </section>
 <section class="scr" id="s-cosmos" aria-label="My Cosmos">
- <div class="pl"></div>
- <div class="cg">
-  <svg viewBox="0 0 960 960" fill="none" stroke="#c9a45e" stroke-width="2">${orbit(22,70)}${orbit(110,196)}${orbit(240,338)}<g fill="#f6e3b0" stroke="#c9a45e" stroke-width="2">${bead(48)}${bead(166)}${bead(252)}</g></svg>
-  <button class="mir" data-a="mir">
-   <svg viewBox="0 0 428 708"><g stroke="#f3dfae" stroke-width="1.6" opacity=".85" fill="none"><path d="M${CL.map(i=>CON[i].join(' ')).join('L')}"/></g>${CON.map(([x,y],i)=>`<g class="tw" style="animation-delay:${-(i*1.7%5).toFixed(1)}s"><circle cx="${x}" cy="${y}" r="12" fill="rgba(255,226,150,.3)"/><circle cx="${x}" cy="${y}" r="5.5" fill="#fff2c9"/></g>`).join('')}</svg>
-   <span class="a">My Soul Portrait</span><span class="b"></span><i class="c"></i><span class="d"><span>Open portrait</span></span></button>
-  <button class="co" data-go="ic" style="left:172px;top:0px">${im('c-star',96,110)}Inner<br>Cosmos</button>
-  <button class="co" data-go="path" style="left:138px;top:300px">${im('l-compass',84,84)}My<br>Path</button>
-  <button class="co" data-go="blueprint" style="left:822px;top:272px">${im('c-globe',150,158)}My Celestial<br>Blueprint</button>
-  <button class="co" data-go="preferences" style="left:480px;top:800px">${im('c-cog',82,82)}Settings</button>
- </div>
+ <i class="hv" style="opacity:1;background-image:url(a/n-sky-night.webp)"></i>
+ <h1 class="ttl" style="top:calc(132px + var(--x)*.02);font-size:44px;z-index:2">My Cosmos</h1>
+ ${lay('c-body')}${lay('c-arch')}
+ ${[[196,208,0],[122,262,1],[62,332,3]].map(([x,y,n])=>['left','right'].map((s,r)=>lay('c-m',`${s}:${x-32}px;top:calc(${y-32}px + var(--x)*.1);background-image:url(a/n-ph${r?4-n:n}.webp)`)).join('')).join('')}
+ <div class="c-in" id="c-in" style="top:calc(222px + var(--x)*.22)"></div>
+ ${lay('br','left:-46px;top:calc(1010px + var(--x)*.5);width:170px;height:419px')}${lay('br R','right:-46px;top:calc(880px + var(--x)*.5);width:170px;height:419px')}
+ <div class="c-x"><svg viewBox="0 0 960 720" fill="none" stroke="#b8904a" stroke-width="2"><path d="M480 20V690M474 363H60M486 363H900" opacity=".75"/></svg>
+  ${CW.map(([g,a,t,s,x,y])=>`<button class="cw" ${g=='portrait'?'data-a="mir"':`data-go="${g}"`} style="left:${x}px;top:${y}px"><i class="L a" style="background-image:url(a/n-w-${a}.webp)"></i><i class="L p"></i><b>${t}</b><span class="lc">${s}</span>${GT}</button>`).join('')}${lay('c-cmp')}</div>
+ <button id="c-lv" data-a="lsp"></button>
+ <button class="c-set" data-go="preferences"><i></i>Settings</button>
+ <button class="bp dk" id="c-go" data-a="mir" style="left:236px;top:calc(1326px + var(--x)*.8);width:488px;height:104px"></button>
 </section>
-<div id="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#c39a4e" d="M20 0l2.600 14.200L29 11l-3.200 6.400L40 20l-14.200 2.600L29 29l-6.400-3.200L20 40l-2.600-14.200L11 29l3.200-6.400L0 20l14.200-2.600L11 11l6.400 3.200z"/></svg><b>KOSMIA</b><i></i></div>
-<div id="lil"><img src="a/f-lily.webp" alt=""><img class="r" src="a/f-lily.webp" alt=""></div>
-<button id="orb" data-go="oracle" aria-label="Ask Kassandra"><img src="a/x-ball.webp" alt=""></button>
+<div id="logo"><i class="s"></i><b>KOSMIA</b><i></i></div>
 <div id="sheet" class="win" role="dialog" aria-hidden="true"><div class="sh-bg"></div><div class="sh-head"><button class="sh-b"></button><button class="sh-x">Close${XI}</button><h1></h1><p class="sub"></p></div><div class="body"></div><div class="dock"></div></div>
 <div id="tst" role="status" aria-live="polite"></div>
-<nav id="nav" aria-label="Kosmia">${PL.map((k,i)=>`<button data-place="${k}"><i class="ic a" style="background-image:url(a/nav-${k}.png)"></i><i class="ic b" style="background-image:url(a/nav-${k}-on.png)"></i>${NAVL[i]}</button>`).join('')}</nav>
-<div id="frame"><div class="fl"></div><img src="a/f-sprig.webp" alt=""><img class="r" src="a/f-sprig.webp" alt=""></div>`;
+<nav id="nav" aria-label="Kosmia">${PL.map((k,i)=>`<button data-place="${k}"><i class="ic" style="${NI(k)}"></i>${NAVL[i]}</button>`).join('')}</nav>
+<button id="orb" data-go="oracle" aria-label="Ask Kassandra"><img src="a/n-ball.webp" alt=""></button>
+<div id="frame"></div>`;
 
 /* ---------- places ---------- */
 let cur='today',scale=1;
-const T={mode:'am',i:{am:0,pm:0}};
-function show(k){if(!PL.includes(k))k='today';cur=k;for(const s of ['today','explore','journal','cosmos'])$('#s-'+s).classList.toggle('on',s==SEC[k]);
- if(SEC[k]=='explore'){const p=k=='practice';sE.dataset.v=p?'p':'o';carE.lim(p?0:1,p?0:1);carE.set(p?0:1,false)}
+const T={mode:'am',i:{am:0,pm:0}},O={i:1};
+function show(k){if(!PL.includes(k))k='today';cur=k;for(const s of PL)$('#s-'+s).classList.toggle('on',s==k);
  $$('#nav button').forEach(b=>b.dataset.place==k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- st.classList.toggle('dark',k=='today'&&T.mode=='pm');st.dataset.at=k;try{history.replaceState(null,'','#'+k)}catch(_){}}
-/* a carousel never moves by itself: a drag or a tap on a label moves it */
-function carousel(root,n,render,on){let i=0,x0=null,dx=0,mv=false,lo=0,hi=n-1;
- const put=(p,a)=>{root.classList.toggle('drag',!a);render(p)};
- const set=(k,a=true)=>{i=Math.max(lo,Math.min(hi,k));put(i,a);if(!a)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(x0==null)root.classList.remove('drag')}));on&&on(i)};
- root.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;mv=false});
- root.addEventListener('pointermove',e=>{if(x0==null)return;dx=(e.clientX-x0)/scale;if(Math.abs(dx)>14){mv=true;let p=i-dx/560;p=p<lo?lo+(p-lo)*.3:p>hi?hi+(p-hi)*.3:p;put(p,false)}});
- const up=()=>{if(x0==null)return;x0=null;if(mv)set(i+(dx<-80?1:dx>80?-1:0));else root.classList.remove('drag')};
- root.addEventListener('pointerup',up);root.addEventListener('pointercancel',up);root.addEventListener('pointerleave',up);
- root.addEventListener('click',e=>{if(mv){e.stopPropagation();e.preventDefault();mv=false}},true);
- return {set,lim(a,b){lo=a;hi=b},get i(){return i}}}
-/* p is the position, whole or between two worlds while a finger drags */
-function rE(p){$$('#car-e .wa').forEach((e,j)=>{const d=j-p,a=Math.abs(d),s=Math.sign(d),m=Math.min(a,1),r=Math.max(0,a-1);
- e.style.transform=`translateX(${(s*(m*672+r*260)).toFixed(1)}px) scale(${(1-m*.21).toFixed(4)})`;e.style.zIndex=Math.round(30-a*10);e.classList.toggle('cur',a<.5)});
- $$('#car-e .wf').forEach(e=>{const d=e.dataset.n-p,a=Math.abs(d);e.style.transform=`translateX(${(d*520).toFixed(1)}px)`;e.style.opacity=Math.max(0,1-a*1.8).toFixed(3);e.classList.toggle('cur',a<.5)})}
+ if(k=='today')heavens();st.dataset.at=k;try{history.replaceState(null,'','#'+k)}catch(_){}}
+/* a sideways swipe over one part of a screen; it never moves by itself, and a tap does the same */
+function swipe(root,fn,skip){let x0=null,y0=0,sw=0;root.addEventListener('pointerdown',e=>{x0=skip&&e.target.closest(skip)?null:e.clientX;y0=e.clientY;sw=0});
+ root.addEventListener('pointerup',e=>{if(x0==null)return;const dx=(e.clientX-x0)/scale,dy=(e.clientY-y0)/scale;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){sw=1;setTimeout(()=>{sw=0},60);fn(dx<0?1:-1)}});
+ root.addEventListener('pointercancel',()=>{x0=null});root.addEventListener('click',e=>{if(sw){sw=0;e.stopPropagation();e.preventDefault()}},true)}
 
-/* Today */
+/* Today: the sky keeps the hour. The sun leaves the hills at sunrise, is highest halfway to six in the evening and is down by then;
+   from six until sunrise the moon is up, in its own phase. */
 const sT=$('#s-today');
-function mode(m){T.mode=m;sT.classList.toggle('dusk',m=='pm');$$('.t-mode button').forEach(b=>b.classList.toggle('on',b.dataset.mode==m));st.classList.toggle('dark',cur=='today'&&m=='pm');if(lastDay)today5()}
-/* a sideways swipe on Today turns morning into evening and back; the two words above do the same */
-{let x0=null,y0=0,sw=0;sT.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;sw=0});
- sT.addEventListener('pointerup',e=>{if(x0==null)return;const dx=(e.clientX-x0)/scale,dy=(e.clientY-y0)/scale;x0=null;if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*1.5){sw=1;mode(dx<0?'pm':'am')}});
- sT.addEventListener('pointercancel',()=>{x0=null});sT.addEventListener('click',e=>{if(sw){sw=0;e.stopPropagation();e.preventDefault()}},true)}
-/* Explore */
-const sE=$('#s-explore');
-const carE=carousel($('#car-e'),2,rE,i=>{$$('#tab-e button').forEach((b,j)=>b.classList.toggle('on',j==i));sE.classList.toggle('orc',i==1)});
+const CITY={'Europe/London':[51.5,-.1],'Europe/Dublin':[53.3,-6.3],'Europe/Lisbon':[38.7,-9.1],'Atlantic/Madeira':[32.7,-16.9],'Atlantic/Azores':[37.7,-25.7],'Europe/Madrid':[40.4,-3.7],'Europe/Paris':[48.9,2.3],'Europe/Brussels':[50.8,4.4],'Europe/Amsterdam':[52.4,4.9],'Europe/Berlin':[52.5,13.4],'Europe/Zurich':[47.4,8.5],'Europe/Rome':[41.9,12.5],'Europe/Vienna':[48.2,16.4],'Europe/Prague':[50.1,14.4],'Europe/Warsaw':[52.2,21],'Europe/Copenhagen':[55.7,12.6],'Europe/Oslo':[59.9,10.8],'Europe/Stockholm':[59.3,18.1],'Europe/Helsinki':[60.2,24.9],'Europe/Athens':[38,23.7],'Europe/Istanbul':[41,29],'Africa/Johannesburg':[-26.2,28],'Africa/Luanda':[-8.8,13.2],'Africa/Maputo':[-26,32.6],'Asia/Dubai':[25.2,55.3],'Asia/Kolkata':[22.6,77],'Asia/Calcutta':[22.6,77],'Asia/Singapore':[1.4,103.8],'Asia/Hong_Kong':[22.3,114.2],'Asia/Tokyo':[35.7,139.7],'Australia/Perth':[-32,115.9],'Australia/Adelaide':[-34.9,138.6],'Australia/Brisbane':[-27.5,153],'Australia/Sydney':[-33.9,151.2],'Australia/Melbourne':[-37.8,145],'Pacific/Auckland':[-36.8,174.8],'America/Sao_Paulo':[-23.5,-46.6],'America/Bahia':[-13,-38.5],'America/Fortaleza':[-3.7,-38.5],'America/Recife':[-8.1,-34.9],'America/Manaus':[-3.1,-60],'America/Argentina/Buenos_Aires':[-34.6,-58.4],'America/Santiago':[-33.4,-70.7],'America/Bogota':[4.7,-74.1],'America/Lima':[-12,-77],'America/Mexico_City':[19.4,-99.1],'America/New_York':[40.7,-74],'America/Toronto':[43.7,-79.4],'America/Chicago':[41.9,-87.6],'America/Denver':[39.7,-105],'America/Los_Angeles':[34,-118.2],'America/Vancouver':[49.3,-123.1]};
+const hrs=d=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:D.TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));return +p.hour+p.minute/60};
+const nowH=()=>{const q=/^(\d\d?):?(\d\d)?$/.exec(q0.get('t')||'');return q?+q[1]+(+q[2]||0)/60:hrs(new Date())};
+let sunR=[0,6.5];/* sunrise where the phone's clock is set, to the city; half past six when the zone is not in the list */
+function rise(){const k=D.today();if(sunR[0]===k)return sunR[1];let r=6.5;try{const c=CITY[D.TZ],A=window.Astronomy;if(c){const h=hrs(new Date()),from=new Date(Date.now()-h*36e5),t=A.SearchRiseSet(A.Body.Sun,new A.Observer(c[0],c[1],0),1,from,1.2);if(t)r=Math.min(9.5,Math.max(4,hrs(t.date)))}}catch(e){}sunR=[k,r];return r}
+const isEve=h=>h>=18||h<rise();
+/* the sun's road: out of the valley, up beside the words, down behind the temple's hill */
+const WAY=[[522,404],[652,374],[772,312],[818,196],[806,262],[768,330],[716,398]];
+const along=f=>{f=Math.min(.9999,Math.max(0,f))*(WAY.length-1);const i=Math.floor(f),t=f-i,p=j=>WAY[Math.max(0,Math.min(WAY.length-1,j))],c=k=>{const [a,b,d,e]=[p(i-1)[k],p(i)[k],p(i+1)[k],p(i+2)[k]];return .5*(2*b+(d-a)*t+(2*a-5*b+4*d-e)*t*t+(3*b-a-3*d+e)*t*t*t)};return [c(0),c(1)]};
+const stp=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+function heavens(){const h=nowH(),R=rise(),eve=T.mode=='pm',nt=isEve(h),ex=parseFloat(st.style.getPropertyValue('--x'))||0,lift=y=>404+ex*.42-(404-y)*(1+ex/443*.75);
+ const f=nt?.05:(h-R)/(18-R),n=nt?((h-18+24)%24)/(R+6):.45,op=(k,v)=>{$('#sk-'+k).style.opacity=v};
+ const [x,y]=along(f),[a,b]=[800+36*n,222-104*n*(1-n)*1.35],lo=1-Math.sin(Math.PI*Math.min(1,Math.max(0,f)));
+ op('day',1);op('dawn',f<.5?1-stp(.12,.34,f):0);op('gold',f>.5?stp(.66,.86,f):0);op('night',eve?1:0);
+ const s=$('#sun'),m=$('#mon');s.style.transform=`translate(${x.toFixed(1)}px,${(eve?lift(y)+150:lift(y)).toFixed(1)}px) scale(${(.62+.5*lo).toFixed(3)})`;s.style.opacity=eve?0:1;
+ m.style.transform=`translate(${a.toFixed(1)}px,${(eve?lift(b):lift(b)+120).toFixed(1)}px)`;m.style.opacity=eve?1:0;
+ $('.ln2').style.opacity=eve?1:0;$('.ld').style.filter=`brightness(${(1+.22*(1-lo)).toFixed(2)})`;
+ let g=180;try{g=K.moon(new Date()).ang}catch(e){}
+ /* the unlit part of the disc: its dark edge, and the terminator back */
+ const c=Math.cos(g*Math.PI/180),wax=g<180;$('#mon path').setAttribute('d',`M50 .5A49.500 49.500 0 0 ${wax?0:1} 50 99.500A${(Math.abs(c)*49.5).toFixed(1)} 49.500 0 0 ${wax===c>0?0:1} 50 .5z`)}
+function mode(m){T.mode=m;sT.classList.toggle('dusk',m=='pm');$$('.t-mode button').forEach(b=>b.classList.toggle('on',b.dataset.mode==m));$$('.cset').forEach(c=>c.classList.toggle('off',c.dataset.m!=m));heavens();turnT()}
+/* the three cards stand in a ring: the one in front, and one behind at each side */
+function turnT(i){const m=T.mode;if(i!=null)T.i[m]=(i+3)%3;const k=T.i[m];$$(`.cset[data-m="${m}"] .nc`).forEach((e,j)=>{const d=(j-k+3)%3;e.classList.toggle('r',d==1);e.classList.toggle('l',d==2);e.classList.toggle('cur',!d)});$$('.dots3 i').forEach((e,j)=>e.classList.toggle('on',j==k))}
+swipe($('#car-t'),d=>turnT(T.i[T.mode]+d));swipe(sT,d=>mode(d>0?'pm':'am'),'#car-t');
+/* Oracle: the chosen one stands on the cloth */
+const orc=i=>{O.i=(i+4)%4;const o=ORC[O.i];$$('.hero .hh').forEach((e,j)=>e.classList.toggle('on',j==O.i));$$('.o-tl').forEach((e,j)=>{e.classList.toggle('on',j==O.i);e.setAttribute('aria-pressed',j==O.i)});
+ $('#o-pa').innerHTML=`<p class="lc k">${o[3]}</p><h2>${o[4]}</h2><p>${o[5]}</p><button class="bp dk" data-go="${o[0]}">${O.i==1?V9('<rect x="9" y="5" width="10" height="15" rx="1.200" transform="rotate(8 14 12)"/><path d="M8.500 7L5 8l3 11.500l1.500-.3M14 9.500l.7 2.200l2.200.7l-2.200.7l-.7 2.200l-.7-2.200l-2.200-.7l2.200-.7z"/>'):V9('<path d="M12 3l1.700 6.300L20 11l-6.300 1.700L12 19l-1.700-6.300L4 11l6.300-1.700z"/>')}${o[6]}</button>`};
+swipe($('#hero'),d=>orc(O.i+d));
 /* what the places say today */
-/* Today's two papers: the invitations of this half of the day, and where the reader stands on their path */
-function today5(){const d=D.day(),dn=d.done||{},m=T.mode,p=D.path(),live=D.live(),pt=D.portrait(),pg=D.dayPage(),wr=!!(pg&&pg.body.trim()),sg=D.sunSign(),pr=D.practice(),nd=D.doneCh().length;
- const say={perspective:dn.perspective?'Read this morning.':persp().t,intention:d.int?'“'+d.int+'”':'Choose the direction of your day.',horoscope:dn.horoscope?'Read this morning.':sg?'For '+cap(sg)+', from today’s sky.':'Choose your sign.',reflect:wr?'Written. Add to it if you like.':'Close the day in your own words.',closing:dn.closing?'The day is closed.':'A few words to end the day.'};
- const ok={perspective:dn.perspective,intention:!!d.int,horoscope:dn.horoscope,reflect:wr,closing:dn.closing};
- $('#t-rows').innerHTML=(m=='pm'?`<div class="tint">${d.int?`<span class="lab">This morning you chose</span><p>“${esc(d.int)}”</p>`:'<p class="n">No intention today, and nothing is missing.</p>'}</div>`:'')+ROWS[m].map(([k,e,t])=>`<button class="trow${ok[k]?' done':''}" data-go="${k}"><i class="em" style="background-image:url(a/${e}.webp)"></i><span><b>${t}</b><em>${esc(say[k])}</em></span>${ok[k]?sv('tick'):ch}</button>`).join('');
- const step=`<button class="tstep" data-go="practice"><span><span class="lab">${live?'Today’s step':'Today’s practice'}${dn.practice?' &nbsp;·&nbsp; explored':''}</span><b>${esc(pr.t)}</b></span>${ch}</button>`;
- $('#t-path').innerHTML=(live?`<button class="tp" data-go="path"><span class="lab">My Path</span><b>${esc(p.seasons[D.season()].t)}</b><em>${p.status==='paused'?'Paused on day':'Day'} ${D.pathDay()} of 90 &nbsp;·&nbsp; Week ${D.weekN()}</em></button><i class="vine"><i style="width:${Math.round(Math.min(90,D.pathDay())/90*100)}%"></i></i>`
-  :pt?`<button class="tp" data-go="path"><span class="lab">My Path</span><b>Ninety days, in three seasons</b><em>Drawn from your Soul Portrait. Begin when you like.</em></button>`
-  :nd?`<button class="tp" data-go="portrait"><span class="lab">Inner Cosmos</span><b>Your Soul Portrait is ready</b><em>${nd} of 5 chapters complete. Draw it, or go on.</em></button>`
-  :`<button class="tp" data-a="iccont"><span class="lab">Inner Cosmos</span><b>${Object.keys(D.ans()).length?'Continue your Inner Cosmos':'Begin your Inner Cosmos'}</b><em>The questions that make Kosmia yours. Ten to begin.</em></button>`)+step}
-function paint(){const k=D.today(),pt=D.portrait();
+function today5(){const d=D.day(),dn=d.done||{},p=D.path(),live=D.live(),pt=D.portrait(),pg=D.dayPage(),wr=!!(pg&&pg.body.trim()),sg=D.sunSign(),pr=D.practice(),nd=D.doneCh().length;
+ const say={perspective:dn.perspective?'Read this morning.':persp().t,intention:d.int?'“'+d.int+'”':'Choose the direction of your day.',horoscope:dn.horoscope?'Read this morning.':sg?'For '+cap(sg)+', from today’s sky.':'Choose your sign.',reflect:wr?'Written. Add to it if you like.':d.int?'You chose: “'+d.int+'”':'Close the day in your own words.',closing:dn.closing?'The day is closed.':'A few words to end the day.',unwind:dn.unwind?'Done for tonight.':'A few quiet minutes before sleep.'};
+ const ok={perspective:dn.perspective,intention:!!d.int,horoscope:dn.horoscope,reflect:wr,closing:dn.closing,unwind:dn.unwind};
+ for(const m in ROWS)ROWS[m].forEach(([k,,t])=>{const e=$(`.nc[data-k="${k}"]`);e.classList.toggle('ok',!!ok[k]);e.innerHTML=`<h2>${t}</h2><span class="dvs"><i></i></span><p${say[k].length>74?' style="font-size:27px"':''}>${esc(say[k])}</p>${ok[k]?TK:AR}`});
+ T.ok=ok;
+ const P=(at,l,b,e,w)=>`<button class="t-path" ${at}><span class="lc">${l}</span><b>${b}</b><em>${e}</em>${w!=null?`<span class="vn"><i style="width:${w}%"></i></span>`:''}${AR}</button>`;
+ $('#t-path').innerHTML=(live?P('data-go="path"','My Path',esc(p.seasons[D.season()].t),`Season ${D.season()+1} &nbsp;·&nbsp; ${p.status==='paused'?'Paused on day':'Day'} ${D.pathDay()} of 90 &nbsp;·&nbsp; Week ${D.weekN()}`,Math.round(Math.min(90,D.pathDay())/90*100))
+  :pt?P('data-go="path"','My Path','Ninety Days','Three seasons, drawn from your Soul Portrait.<br>Begin when you like.')
+  :nd?P('data-go="portrait"','Inner Cosmos','Your Portrait Is Ready',`${nd} of 5 chapters complete. Draw it, or go on.`,nd*20)
+  :P('data-a="iccont"','Inner Cosmos',Object.keys(D.ans()).length?'Continue Your Cosmos':'Begin Your Cosmos','The questions that make Kosmia yours. Ten to begin.'))
+  +`<button class="t-step${pr.t.length>24?' lg':''}" data-go="practice"><span class="lc">${live?'Today’s step':'Today’s practice'}${dn.practice?' · explored':''}</span><b>${esc(pr.t)}</b>${pr.sub?`<em>${esc(pr.sub)}</em>`:''}${AR}</button>`}
+function paint(){const k=D.today(),pt=D.portrait(),dc=D.doneCh().length;
  $('.t-date').textContent=D.say(k,{day:'numeric',month:'long'});today5();
- {const r=D.practice(),dn=prsOf(D.day()).includes(r.t),e=$('#p-rec');e.dataset.go=r.id&&X.PRAC.some(x=>x.id===r.id)?'pd|'+r.id:'practice';
-  e.innerHTML=`<span class="lab">${dn?'Explored today':'Recommended for you'}</span><b>${esc(r.t)}</b><em>${esc(dn?'Write about it, or find another above.':r.wk?(D.live()?'The next invitation of your week, in your season of '+D.path().seasons[D.season()].t+'.':'The next of this week’s five invitations.'):r.why||'The one you chose for today.')}</em>`}
- const b=$('.mir .b');b.textContent=pt?pt.title:D.doneCh().length?'Ready to draw':'Yet to be drawn';b.style.fontSize=Math.min(62,Math.round(62*14.5/Math.max(14.5,b.textContent.length)))+'px';$('.mir .d span').textContent=pt?'Open portrait':D.doneCh().length?'Draw it':'Begin';
+ {const r=D.practice(),dn=prsOf(D.day()).includes(r.t),e=$('#p-rec'),x=X.PRAC.find(y=>y.id===r.id);e.dataset.go=x?'pd|'+x.id:'practice';
+  e.innerHTML=`<span class="h lc"><i></i>${dn?'Explored today':'Recommended for you'}<i></i></span><b>${esc(r.t)}</b><span class="m lc">${x?(x.m?x.m+' min':esc(x.k))+' · '+areaN(x):r.wk?'This week’s invitation':'For today'}</span><em>${esc(dn?'Write about it, or find another above.':r.sub||r.why||'The one you chose for today.')}</em><i class="pbt">${V9('<path d="M7 4.500v15l13-7.500z"/>')}</i>`}
+ const nm=pt?pt.title:dc?'Ready to Draw':'Yet to Be Drawn';
+ $('#c-in').innerHTML=`<p class="lc k">My Soul Portrait</p><h2 style="font-size:${Math.min(66,Math.round(66*19/Math.max(19,nm.length)))}px">${esc(nm)}</h2><span class="dvs" style="--w:118px;margin-top:12px"><i></i></span><p style="margin-top:8px">${esc(pt?String(pt.line||'').replace(/([^.!?])$/,'$1.'):dc?dc+(dc===1?' chapter':' chapters')+' of your Inner Cosmos complete. Your portrait can be drawn.':'It is drawn from your own answers in Inner Cosmos. Ten questions are enough to begin.')}</p>`;
+ $('#c-lv').innerHTML=`<span class="lc">The Living Soul Portrait</span><p>${V.lsp?'Written by Kosmia from your answers, only with your permission. You can correct every part of it.':'A dynamic reflection of who you are, your patterns, gifts and becoming, evolving with your journey.'}</p><i>i</i>`;
+ $('#c-go').innerHTML=(pt?'Explore My Portrait':dc?'Draw My Portrait':'Begin My Portrait')+GT;
  const pf=D.get('prefs',{});st.classList.toggle('rm',!!pf.rm);st.classList.toggle('big',!!pf.big)}
 const did=k=>{D.did(k);paint()};
 
 /* ---------- Journal: the living book ---------- */
 const J={tab:0,mode:'free',writing:false,draft:'',read:null,edit:null,flt:'All',sav:'',dk:null,m:''};
 const DR=()=>'kosmia.n5.draft:'+((C.user&&C.user.id)||'device');
-const pg=$('#pg'),sJ=$('#s-journal'),orn=`<div class="orn">${STAR}</div>`;
+const pg=$('#pg'),sJ=$('#s-journal'),orn='<div class="orn"></div>';
 const askQ=()=>{const d=D.get('daily',null);return d&&d.day===D.today()&&d.question?d.question:X.ASK[Math.abs(D.dn(D.today()))%X.ASK.length]};
 const pageQ=()=>{const p=D.dayPage();return p&&(p.data||{}).q||askQ()};
 function loadDraft(){let o=null;try{o=JSON.parse(localStorage.getItem(DR())||'null')}catch(_){}const p=D.dayPage();
@@ -425,7 +447,8 @@ const dd=k=>D.say(k,{weekday:'long',day:'numeric',month:'long',year:k.slice(0,4)
 const carry=()=>{const d=D.day(),pr=prsOf(d);return d.int||pr.length?`<p class="ji">${d.int?'Today I carry: “'+esc(d.int)+'”':''}${d.int&&pr.length?'<br>':''}${pr.length?'Explored: '+pr.map(esc).join(' · '):''}</p>`:''};
 function jr(){let h='';const t=D.today(),day=D.say(t,{day:'numeric',month:'long'}),Q=J.mode=='about'&&J.about?J.about:J.mode=='free'?'What is on your mind today?':pageQ(),qs=Q.length>75?' style="font-size:36px"':'';
  if(J.tab==0&&J.writing)h=`<p class="sm">${day}</p>${orn}<p class="q" style="font-size:${Q.length>75?33:40}px">${esc(Q)}</p><textarea id="ta" placeholder="Begin here…" aria-label="Today’s page">${esc(J.draft)}</textarea><div class="wbar"><button class="tx" data-j="close">Close</button><button class="pb" data-j="save">Save</button></div><p class="svd">${STAR}<span>Saved to today’s page</span></p>`;
- else if(J.tab==0)h=`<h2>${day}</h2>${carry()}${orn}<p class="q"${qs}>${esc(Q)}</p><div class="lines">${esc(J.draft)}</div><div class="jm"><button data-j="free"${J.mode=='free'?' class="on"':''}><span>Free writing</span></button><i></i><button data-j="guided"${J.mode=='guided'?' class="on"':''}><span>Guided reflection</span></button></div>${J.draft.trim()?`<div class="wbar"><button class="pb" data-j="write">Continue</button><button class="tx" data-go="closing">Closing reflection</button></div>`:`<button class="pb" data-j="write">Begin writing</button>`}`;
+ else if(J.tab==0){const w=J.draft.trim(),gd=J.mode!='free',F=V9('<path d="M20 4C12 4.500 7 9 6 17M6 17c4 .5 8-1 10-4.500c-1.500.3-2.500.2-3.500-.2c3-.3 5-1.500 6-3.500M4.500 20.500L6 17"/>'),N=V9('<path d="M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500zM14 6.500l3.500 3.500"/>');
+  h=`<h2>${day}</h2>${orn}<div class="jph"></div><p class="q"${Q.length>75?' style="font-size:35px"':Q.length>44?' style="font-size:41px"':''}>${esc(Q)}</p>${carry()||(gd?'':'<p class="q2">A space to reflect, explore and be honest with yourself.</p>')}<div class="lines">${esc(J.draft)}</div><div class="jbt">${w?`<button class="bp iv" data-go="closing" style="left:0;width:338px">Closing reflection</button>`:`<button class="bp iv" data-j="${gd?'free':'guided'}" style="left:0;width:338px">${F}${gd?'Free writing':'Guided reflection'}</button>`}<button class="bp gd" data-j="write" style="right:0;width:372px">${N}${w?'Continue':'Begin writing'}</button></div>`}
  else if(J.edit!=null){const x=J.read==='new'?{day:J.dk}:D.pages().find(y=>y.id===J.read);if(!x){J.edit=null;J.read=null;return jr()}
   h=`<p class="sm">${dd(x.day)}</p>${orn}<textarea id="tae" aria-label="This page" placeholder="Begin here…">${esc(J.edit)}</textarea><div class="wbar"><button class="tx" data-j="ecl">Close</button><button class="pb" data-j="esv">Save</button>${J.read==='new'?'':`<button class="tx" data-j="edl">${J.del?'Tap again':'Delete'}</button>`}</div>`}
  else if(J.dk){const L=days(),x=L.find(y=>y.k===J.dk)||{k:J.dk,pages:[],kept:[],d:D.day(J.dk)},d=x.d,pr=prsOf(d),cd=d.card&&card(d.card.id).name,lb=s=>`<p class="lab dl">${s}</p>`,none=!x.pages.length&&!x.kept.length&&!d.int&&!pr.length&&!cd;
@@ -437,8 +460,11 @@ function jr(){let h='';const t=D.today(),day=D.say(t,{day:'numeric',month:'long'
  else if(J.tab==1){const L=days().filter(x=>dayOk(x,J.flt));h=`<p class="sm">Your days, as you lived them</p><div class="flt">${['All','Pages','Practices','Readings','Dreams'].map(f=>`<button data-flt="${f}"${f==J.flt?' class="on"':''}><span>${f}</span></button>`).join('')}</div><div class="lst">${L.slice(0,300).map(dayRow).join('')||`<p class="q" style="margin-top:40px;font-size:38px;text-align:center">${J.flt=='All'?'Your first day is waiting.':'Nothing of this kind yet.'}</p>`}</div>`}
  else{const m=J.m||t.slice(0,7),[y,mo]=m.split('-').map(Number),n=new Date(Date.UTC(y,mo,0)).getUTCDate(),o=(new Date(Date.UTC(y,mo-1,1)).getUTCDay()+6)%7,has=new Set(days().map(x=>x.k));
   h=`<div class="mh"><button data-j="mprev" aria-label="Previous month">‹</button><p>${D.say(m+'-15',{month:'long',year:'numeric'})}</p><button data-j="mnext" aria-label="Next month"${m>=t.slice(0,7)?' disabled':''}>›</button></div><div class="mg">${['M','T','W','T','F','S','S'].map(x=>`<i>${x}</i>`).join('')}${'<span></span>'.repeat(o)}${Array.from({length:n},(_,i)=>{const k=`${m}-${String(i+1).padStart(2,'0')}`;return `<button data-day="${k}"${k===t?' class="td"':''}${k>t?' disabled':''} aria-label="${D.say(k)}${has.has(k)?', something kept':''}">${i+1}${has.has(k)?'<em></em>':''}</button>`}).join('')}</div>`}
- pg.innerHTML=h;sJ.dataset.tab=J.tab;$$('.j-tabs button').forEach((b,i)=>b.classList.toggle('on',i==J.tab));
+ pg.innerHTML=h;pg.classList.toggle('home',J.tab==0&&!J.writing);sJ.classList.toggle('wr',!!J.writing);sJ.dataset.tab=J.tab;placeTabs();$$('.j-tabs button').forEach((b,i)=>b.classList.toggle('on',i==J.tab));
  const a=$('#ta');if(a)a.addEventListener('input',()=>{J.draft=a.value;saveDraft();clearTimeout(jT);jT=setTimeout(commit,4000)});const e=$('#tae');if(e)e.addEventListener('input',()=>{J.edit=e.value})}
+/* the tab in front is the wide one; the other two take what is left */
+const TABX=[[[62,350],[412,222],[632,220]],[[92,190],[284,310],[648,190]],[[92,208],[302,214],[546,300]]];
+const placeTabs=()=>$$('.j-tabs button').forEach((b,i)=>{const [x,w]=TABX[J.tab][i];b.style.left=x+'px';b.style.width=w+'px'});
 function turn(fn){const sel=String(getSelection&&getSelection()||'');if(J.writing||J.edit!=null||sel||st.classList.contains('rm')||matchMedia('(prefers-reduced-motion:reduce)').matches){fn();jr();return}
  pg.classList.add('out');setTimeout(()=>{fn();jr();pg.classList.remove('out');pg.classList.add('in');setTimeout(()=>pg.classList.remove('in'),230)},200)}
 const step=n=>{if(!J.dk)return;const L=days(),y=n>0?L.find(x=>x.k<J.dk):L.slice().reverse().find(x=>x.k>J.dk);if(y)turn(()=>{J.dk=y.k})};
@@ -454,14 +480,14 @@ function draw(top=true){const k=stack[stack.length-1],P=win(k),ae=document.activ
  $('h1',sheet).innerHTML=P.t;$('h1',sheet).hidden=!P.t;$('.sub',sheet).innerHTML=P.s||'';$('.sub',sheet).hidden=!P.s;sheet.setAttribute('aria-label',(P.t||'Inner Cosmos').replace(/<[^>]+>|&amp;/g,''));
  const b=$('.sh-b',sheet);b.hidden=stack.length<2||!!P.lock;if(stack.length>1){const o=win(stack[stack.length-2]);b.innerHTML=BI+`<span>${o.t&&o.t.length<20?o.t:'Back'}</span>`}
  $('.sh-x',sheet).hidden=!!P.lock;sheet.classList.toggle('lock',!!P.lock);
- const body=$('.body',sheet),y=body.scrollTop;body.innerHTML=P.b;body.scrollTop=top?0:y;$('.dock',sheet).innerHTML=P.dock||'';$('.dock',sheet).hidden=!P.dock;shown=k;
+ const body=$('.body',sheet),y=body.scrollTop;body.innerHTML=P.b;body.scrollTop=top?0:y;$('.dock',sheet).innerHTML=P.dock||'';$('.dock',sheet).hidden=!P.dock;st.classList.toggle('ko',!!P.lock||base(k)==='oracle');st.classList.toggle('kd',!!P.dock);shown=k;
  $$('textarea[data-f]',body).forEach(grow);if(fid){const e=$(`[data-f="${fid}"]`,body);if(e){e.focus({preventScroll:true});if(ss)try{e.setSelectionRange(...ss)}catch(_){}}}}
 const grow=t=>{t.style.height='auto';t.style.height=Math.max(t.scrollHeight,0)+'px'};
 const redraw=()=>{if(stack.length)draw(false)},redrawIf=n=>{if(stack.length&&base(stack[stack.length-1])===n)draw(false)};
 const hook=k=>{const f=W[base(k)];if(f&&f.on)f.on()};
 const locked=()=>sheet.classList.contains('lock')&&stack.length>0;
 function openW(k,swap){if(!W[base(k)])return;V.w={};if(!stack.length||base(k)!=='birth')V.places=null;const n=stack.indexOf(k);if(n>=0)stack.length=n;else if(swap)stack.pop();stack.push(k);draw();sheet.style.transform='';sheet.classList.add('open');st.classList.add('so');sheet.setAttribute('aria-hidden','false');hook(k)}
-function closeW(all){V.w={};V.qedit=null;if(!all&&stack.length>1){stack.pop();draw();return}stack.length=0;sheet.classList.remove('lock');sheet.style.transform='';sheet.classList.remove('open');st.classList.remove('so');sheet.setAttribute('aria-hidden','true');V.b=null;V.places=null;V.hs=null;V.hso=0;V.fresh=0;V.ob=0;V.bd='';V.bcons=null;stopAu();if(document.activeElement&&sheet.contains(document.activeElement))document.activeElement.blur();if(cur==='journal'&&!J.writing&&J.edit==null)jr();paint()}
+function closeW(all){V.w={};V.qedit=null;if(!all&&stack.length>1){stack.pop();draw();return}stack.length=0;sheet.classList.remove('lock');sheet.style.transform='';sheet.classList.remove('open');st.classList.remove('so');sheet.setAttribute('aria-hidden','true');V.b=null;V.places=null;V.hs=null;V.hso=0;st.classList.remove('ko','kd');V.fresh=0;V.ob=0;V.bd='';V.bcons=null;stopAu();if(document.activeElement&&sheet.contains(document.activeElement))document.activeElement.blur();if(cur==='journal'&&!J.writing&&J.edit==null)jr();paint()}
 {let y0=null,dy=0;const hd=$('.sh-head',sheet);
  hd.addEventListener('pointerdown',e=>{if(e.target.closest('button')||locked())return;y0=e.clientY;dy=0;sheet.classList.add('drag');hd.setPointerCapture(e.pointerId)});
  hd.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,(e.clientY-y0)/scale);sheet.style.transform=`translateY(${dy}px)`});
@@ -489,7 +515,7 @@ const kAt=()=>{const k=stack[stack.length-1];if(k&&base(k)==='oracle')return;con
 const swapInv=(w,x)=>{const all=X.PRAC.filter(p=>!w.inv.some(i=>i.id===p.id||i.t===p.t)),p=all[Math.floor(Math.random()*all.length)];w.inv[x]={id:p.id,t:p.t,sub:p.s,how:p.how,why:''}};
 let au=null;function stopAu(){if(au){au.pause();au=null}V.au=''}
 const A={
- close(){closeW(true)},back(){closeW()},
+ close(){closeW(true)},back(){closeW()},lsp(){V.lsp=!V.lsp;paint()},
  mir(){D.portrait()||D.doneCh().length?openW('portrait'):A.iccont()},
  bd(v){V.bd=V.bd===v?'':v;redraw();const e=$('#bdx');if(e)$('.body',sheet).scrollTo({top:Math.max(0,e.offsetTop-40),behavior:st.classList.contains('rm')?'auto':'smooth'})},
  daycard(){const ids=DK.map(c=>c.id),r=crypto.getRandomValues(new Uint32Array(2));if(!ids.length)return;D.setDay({card:{id:ids[r[0]%ids.length],rv:r[1]%4===0}});redraw()},
@@ -612,8 +638,8 @@ addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let b;
  if(c('.sh-x')){closeW(true);return}
  if(c('.sh-b')){closeW();return}
  if(b=c('[data-mode]')){mode(b.dataset.mode);return}
- if(b=c('#tab-e button')){carE.set(+b.dataset.i);return}
- if(b=c('#car-e .wa:not(.cur)')){carE.set(+b.dataset.n);return}
+ if(b=c('.nc')){if(b.classList.contains('cur')){const k=b.dataset.k;k=='reflect'?toPage('guided'):openW(k)}else turnT(+b.dataset.i);return}
+ if(b=c('.o-tl')){const i=+b.dataset.or;i===O.i?openW(ORC[i][0]):orc(i);return}
  if(b=c('.j-tabs button')){const n=+b.dataset.tab;if(J.writing)commit();if(n!=J.tab||J.dk||J.edit!=null)turn(()=>{J.tab=n;J.dk=null;J.read=null;J.edit=null;J.writing=J.writing&&n==0});return}
  if(b=c('[data-day]')){if(!b.disabled)turn(()=>{J.dk=b.dataset.day});return}
  if(b=c('[data-flt]')){J.flt=b.dataset.flt;jr();return}
@@ -627,27 +653,31 @@ addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let b;
  if((b=c('[data-a]'))&&b.tagName!=='FORM'){if(b.disabled)return;e.preventDefault();if(A[b.dataset.a])A[b.dataset.a](b.dataset.v);return}
  if(b=c('[data-go]')){const g=b.dataset.go;if(g=='reflect'){toPage('guided');return}if(g=='capture')V.capq='';if(g=='oracle')kAt();if(!sheet.contains(b))closeW(true);openW(g)}});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&stack.length&&!locked())closeW()});
-function fit(){const w=Math.min(innerWidth,Math.max(320,innerHeight*.62));scale=w/960;st.style.left=((innerWidth-w)/2)+'px';st.style.transform='scale('+scale+')';const H=innerHeight/scale;st.style.height=H+'px';st.style.setProperty('--x',Math.max(0,H-1634)+'px')}
+function fit(){const w=Math.min(innerWidth,Math.max(320,innerHeight*.62));scale=w/960;st.style.left=((innerWidth-w)/2)+'px';st.style.transform='scale('+scale+')';const H=innerHeight/scale;st.style.height=H+'px';st.style.setProperty('--x',Math.max(0,H-1634)+'px');heavens()}
 /* a keyboard opening on a phone must not squeeze the page: only a change of width, or a large one, counts */
 let fw=innerWidth;fit();addEventListener('resize',()=>{const a=document.activeElement;if(innerWidth===fw&&a&&/TEXTAREA|INPUT/.test(a.tagName))return;fw=innerWidth;fit()});addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!/TEXTAREA|INPUT/.test(a.tagName)){scrollTo(0,0);fit()}},250));
 
 /* ---------- opening ---------- */
-const autoMode=()=>{const h=D.hour();return h>=17||h<4?'pm':'am'};
+/* evening from six until sunrise; the change happens by itself only when the hour turns, so a choice made by hand stands */
+const autoMode=()=>isEve(nowH())?'pm':'am';let lastAuto='';
+const hour=()=>{const a=autoMode();if(a!==lastAuto){lastAuto=a;mode(a);front()}else heavens()};
+/* the first invitation still open comes to the front */
+const front=()=>{const m=T.mode,i=ROWS[m].map(r=>r[0]),n=(m==='am'?['perspective','intention','horoscope']:i).find(k=>!(T.ok||{})[k]);turnT(n?i.indexOf(n):0)};
 let lastDay='',failT=0;
-function refresh(){if(lastDay!==D.today()){if(lastDay){commit();V.noDaily='';mode(autoMode())}lastDay=D.today();loadDraft()}else if(!J.writing){const p=D.dayPage();let o=null;try{o=localStorage.getItem(DR())}catch(_){}if(!o)J.draft=J.base=p?p.body:''}
- paint();if(!J.writing&&J.edit==null)jr();if(stack.length&&!sheet.contains(document.activeElement))redraw()}
+function refresh(){if(lastDay!==D.today()){if(lastDay){commit();V.noDaily=''}lastDay=D.today();loadDraft();V.fr=1}else if(!J.writing){const p=D.dayPage();let o=null;try{o=localStorage.getItem(DR())}catch(_){}if(!o)J.draft=J.base=p?p.body:''}
+ paint();if(V.fr){V.fr=0;front()}if(!J.writing&&J.edit==null)jr();if(stack.length&&!sheet.contains(document.activeElement))redraw()}
 D.on(refresh,()=>{if(Date.now()-failT>3e4){failT=Date.now();toast('Not everything has reached your account yet. It is kept on this phone and will be sent again.')}});
 async function enter(user){D.open();lastDay='';if(!user&&C.enabled){refresh();openW(V.join?'signup':'signin');return}
  if(locked())closeW(true);refresh();if(!user)return;
  try{await D.pull()}catch(e){toast('Your account could not be reached. You are seeing what this phone remembers.')}
  if(V.join){const n=V.join.trim();V.join='';if(n)D.saveProfile({name:n}).catch(()=>{});V.ob=1;openW('hello')}
  else if(!stack.length&&cur==='today'&&!D.S.profile.sign&&!(D.S.profile.birth||{}).date&&!D.get('asked',0)){D.set('asked',1);V.fresh=1;openW('birth')}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(J.writing)commit();D.push()}else{refresh();if(C.user&&D.stale())D.pull().catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(J.writing)commit();D.push()}else{refresh();hour();if(C.user&&D.stale())D.pull().catch(()=>{})}});
 addEventListener('online',()=>{if(C.user)D.pull().catch(()=>{})});
-mode(autoMode());carE.set(0,false);
+hour();orc(1);setInterval(()=>{if(!document.hidden)hour()},60000);
 {const h=decodeURIComponent((location.hash||'').slice(1));if(C.recovering){location.replace('/'+location.hash);return}
  if(h==='evening')mode('pm');show(PL.includes(h)?h:'today');
  let ready=false;C.onAuth(u=>{if(ready)enter(u)});
  C.init().catch(()=>null).then(async u=>{ready=true;await enter(C.user||u);if(W[base(h)]&&!stack.length){const w=win(h),at={path:4,week:4,inv:4,wreview:4,plan:4,focus:4,pastweek:4,pattern:4,need:1,qualities:1,practices:1,allp:1,pd:1,sky:2,body:2,calendar:2,event:2,moonrit:2,tarot:2,dreams:2,synchro:2}[base(h)];show(PL[at!=null?at:w.cur]);openW(h)}})}
-window.KApp={W,V,J,stack,openW,closeW,mode,carE,show,A,T};
+window.KApp={W,V,J,stack,openW,closeW,mode,show,A,T,turnT,orc,heavens,rise};
 })();
