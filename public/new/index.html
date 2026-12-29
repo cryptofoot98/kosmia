@@ -481,6 +481,38 @@ button.pill,.sw,.sel button{position:relative}button.pill::before,.sw::before,.s
 .j-head .jt1{height:auto;display:inline-block;font:inherit;padding:17px 0;margin:-17px 0}.big #sheet .body>*{zoom:1.13}
 .rdt,.lines{-webkit-user-select:text;user-select:text;white-space:pre-wrap}.rdt{white-space:normal}.lst{touch-action:pan-y}
 
+/* v4, first slice: Today as invitations on one paper with the path beneath, Practice and Oracle as tabs, Kassandra everywhere */
+.t-col{position:absolute;left:100px;width:760px;top:calc(498px + var(--x)*.42);display:flex;flex-direction:column;gap:12px}
+.tc{position:relative;border:0 solid transparent;border-width:42px 40px;border-image:url(a/card.webp) 64 60 fill/42px 40px stretch;filter:drop-shadow(0 9px 16px rgba(52,40,26,.38)) drop-shadow(0 2px 5px rgba(52,40,26,.22))}
+.trow{display:grid;grid-template-columns:120px 1fr 56px;align-items:center;min-height:132px;width:100%}
+.trow+.trow{border-top:2px solid rgba(184,144,74,.55)}
+.trow .em{display:block;width:96px;height:84px;background:50%/contain no-repeat;transition:filter .6s ease}
+.trow.done .em{filter:brightness(1.22) drop-shadow(0 0 9px rgba(255,216,128,.95)) drop-shadow(0 0 24px rgba(255,205,110,.75))}
+.trow span{display:block;min-width:0}
+.trow b{display:block;font:italic 700 52px/1 var(--k-font-title);white-space:nowrap}
+.trow em{display:block;font:italic 600 31px/1.1 var(--k-font-title);color:var(--ink2);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .chev,.tstep .chev{position:relative;right:auto;top:auto;margin:0;justify-self:center}
+.trow svg{width:44px;height:44px;fill:none;stroke:#6f7a52;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;justify-self:center}
+.tint{text-align:center;padding:0 10px 16px;border-bottom:2px solid rgba(184,144,74,.55)}
+.tint .lab{display:block;font-size:20px}
+.tint p{font:italic 700 40px/1.08 var(--k-font-title);margin-top:8px;text-wrap:balance}.tint p.n{font-size:34px;color:var(--ink2);margin-top:0}
+.tp{display:block;width:100%;text-align:center;padding:0 0 12px;min-height:108px}
+.tp .lab{display:block;font-size:20px}
+.tp b{display:block;font:italic 700 46px/1.02 var(--k-font-title);margin-top:7px;text-wrap:balance}
+.tp em{display:block;font:500 29px/1.15 var(--k-font-read);font-style:normal;margin-top:8px;text-wrap:balance}
+.vine{display:block;position:relative;height:6px;border-radius:3px;background:rgba(184,144,74,.32);margin:2px 40px 14px}
+.vine i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--gtx)}
+.tstep{display:grid;grid-template-columns:1fr 56px;align-items:center;width:100%;min-height:110px;border-top:2px solid rgba(184,144,74,.55);padding-left:14px}
+.tstep span{display:block;min-width:0}.tstep .lab{font-size:19px}
+.tstep b{display:block;font:italic 700 38px/1.05 var(--k-font-title);margin-top:6px;text-wrap:balance}
+#orb{position:absolute;right:30px;bottom:172px;width:124px;height:150px;display:grid;place-items:end center;transition:opacity .2s ease}
+#orb img{height:142px;filter:drop-shadow(0 4px 8px rgba(40,50,90,.35))}
+.so #orb,#st[data-at="oracle"] #orb{opacity:0;pointer-events:none}
+#s-explore[data-v="p"] .e-tabs button:not([data-i="0"]),#s-explore[data-v="o"] .e-tabs button[data-i="0"]{display:none}
+#s-explore[data-v="o"] .e-tabs button[data-i="1"]::before{display:none}
+#s-explore[data-v="p"] .wa:not([data-n="0"]),#s-explore[data-v="p"] .wf:not([data-n="0"]),#s-explore[data-v="o"] .wa[data-n="0"],#s-explore[data-v="o"] .wf[data-n="0"]{visibility:hidden}
+.ji{font:italic 600 29px/1.22 var(--k-font-title);color:var(--ink2);margin-top:10px;text-wrap:balance}
+
 </style></head><body><div id="st"></div>
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
