@@ -7,6 +7,7 @@
 //  path     {portrait?, focus?}                             -> {seasons:[{a, t, s, why}], week:[{t, how:[..], why}]}
 //  week     {season, n, portrait?, focus?, done?, review?}  -> {week:[{t, how:[..], why}]}
 //  patterns {pages:[{day, text}]}                           -> {patterns:[{t, s, days:[..]}]}
+//  perspective {title, text, portrait?, focus?, season?, intention?} -> {b, q}
 // answers: [{id:'C01Q01', q:'the question', a:['chosen option', ..]}]
 import { authUser, claim, fail, limit } from '../../lib/supa.mjs';
 import { write, obj, str, list } from '../../lib/claude.mjs';
@@ -92,6 +93,12 @@ export default async req => {
       system: `${VOICE} Write week ${Number(b.n) || 1} of the reader's ninety-day path. The season is "${clip(b.season, 40)}". ${WEEK}. Do not repeat earlier invitations; take their review into account.`,
       messages: [reader([who, arr(b.done).length ? `Invitations they have already had: ${arr(b.done).map(d => clip(d, 120)).slice(-20).join(' | ')}` : '', b.review ? `Their review of last week: ${block(b.review, 1200)}` : ''].filter(Boolean).join('\n'))],
       out: r => weekOut(r.week).length === 5 && { week: weekOut(r.week) }
+    }),
+    perspective: () => ({
+      schema: obj({ b: str, q: str }),
+      system: `${VOICE} Today Kosmia offers every reader the same short perspective, given between <perspective> tags. Bring it closer to this one reader. "b": 45 to 80 words on where this idea may meet their own days, drawn only from the themes they chose, their season and their Soul Portrait as given; do not repeat the perspective, do not give advice, and do not claim to know how their day will go. "q": one open question of under 22 words that carries the idea into their own life.`,
+      messages: [{ role: 'user', content: `<perspective>\n${clip(b.title, 120)}\n${block(b.text, 1500)}\n</perspective>\n<reader>\n${[who, b.season ? `Their season: ${clip(b.season, 200)}` : '', b.intention ? `Today they chose to carry: ${clip(b.intention, 160)}` : ''].filter(Boolean).join('\n')}\n</reader>` }],
+      out: r => r.b && { b: clip(r.b, 700), q: clip(r.q, 220) }
     }),
     patterns: () => ({
       effort: 'low',
