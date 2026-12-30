@@ -40,7 +40,7 @@ const note=t=>`<p class="note">${t}</p>`,mini=t=>`<p class="mini" style="margin-
 const wh=(l,t,x='')=>`<div class="pn wh">${l?`<span class="lab">${l}</span>`:''}<p${String(t).length>90?' style="font-size:41px"':''}>${t}</p>${x}</div>`;
 const why=(id,t)=>V.w[id]?`<p class="mini l">${t}</p>`:'';
 const wait=t=>`<p class="note wt">${STAR}<br>${t}</p>`;
-let tT=0;function toast(m){const e=$('#tst');e.textContent=m;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2800)}
+let tT=0;function toast(m){const e=$('#tst');e.textContent=m;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),Math.max(2800,String(m).length*60))}
 const val=(id,d='')=>String(V.f[id]!=null?V.f[id]:d).trim();
 const dayN=k=>{const n=D.diff(D.today(),k);return n===0?'today':n===1?'tomorrow':n===-1?'yesterday':'on '+D.say(k)};
 const when=d=>`${dayN(D.today(d))} at ${D.clock(d)}`;
@@ -110,7 +110,7 @@ W.capture=()=>({cur:0,t:'Capture a Moment',s:'A thought, a feeling, something yo
 
 /* Journey */
 const inPt=()=>D.may('answers')&&D.portrait();
-const seasonRow=(s,i,on)=>`<div class="pn jr${on===false?' rest':''}" style="padding-right:52px">${pic('ar-'+s.a,'background-size:auto 88%')}<div><b><small>${['I','II','III'][i]}</small>${esc(s.t)}</b><span>Days ${i*30+1}–${i*30+30} · ${esc(s.s)}</span></div></div>`;
+const seasonRow=(s,i,on)=>`<div class="pn jr${on===false?' rest':''}" style="padding-right:52px">${pic('ar-'+s.a,'background-size:auto 88%')}<div><b><small>${['I','II','III'][i]}</small>${esc(s.t)}</b><span>Stars ${i*30+1}–${i*30+30} · ${esc(s.s)}</span></div></div>`;
 /* My Path is one page: the three seasons, this week's invitations, the goals it is drawn from, and what lies behind */
 const weekB=()=>{const w=D.week(),n=w.inv.filter(i=>i.st==='done').length;return V.busy.week?wait('Kosmia is choosing this week’s invitations.'):`${w.inv.map((i,x)=>`<div class="pn pr ${i.st||''}"><button class="hit" data-a="invdone" data-v="${x}" aria-label="${i.st==='done'?'Mark as not explored':'Mark as explored'}"><i class="m"></i></button><button data-go="inv|${x}"><b>${esc(i.t)}</b>${i.st==='done'?'<span>Explored</span>':i.st==='skip'?'<span>Set aside</span>':i.sub?`<span>${esc(i.sub)}</span>`:''}</button></div>`).join('')}
  ${mini((n?['','One','Two','Three','Four','Five'][n]+' explored. ':'Take the ones that fit. ')+'Setting one aside is a choice, not a failure.')}${lk([w.review?'This week’s review':'Review this week',{go:'wreview'}],D.live()&&nextWk().last?null:['Plan next week',{go:'plan'}])}`};
@@ -120,12 +120,13 @@ W.path=()=>{const p=D.path(),dr=D.get('pathdraft',null),o={cur:4,t:'My Path',s:'
  if(V.busy.path)return Object.assign(o,{b:wait('Kosmia is drawing your path.')});
  if(dr)return Object.assign(o,{b:`${note(dr.ai?`Drawn from ${inPt()?'your Soul Portrait':'the goals you chose'}. It is a draft until you begin it.`:'A path anyone can walk. Draw it again after your Soul Portrait, and it will be more your own.')}${g2}${dr.seasons.map((s,i)=>seasonRow(s,i)).join('')}${dr.ai?lkl(['Why these three?',{a:'why',v:'pt'}])+(V.w.pt?dr.seasons.map(s=>`<p class="mini l"><b>${esc(s.t)}.</b> ${esc(s.why)}</p>`).join(''):''):''}
   ${mini('Pause or change it whenever you like. A missed day changes nothing.')}${acts(bt('Not now',{a:'dropdraft'},'t'),bt('Begin my path',{a:'beginpath'}))}`});
- if(D.live(p)){const n=D.pathDay(p),s=D.season(p),pz=p.status==='paused';return Object.assign(o,{s:`Day ${n} of 90 &nbsp;·&nbsp; Week ${D.weekN(p)} of 13`,b:`${note(pz?`Paused on day ${n}. It waits for you exactly here.`:`You are in the season of ${esc(p.seasons[s].t)}.`)}${g2}${p.seasons.map((x,i)=>seasonRow(x,i,i===s)).join('')}
-  ${sh('This week','five invitations, never homework')}${weekB()}${sh('What I am growing toward')}${focusLn()}${histB()}
-  ${mini('A missed day changes nothing.')}${acts(bt(pz?'Continue my path':'Pause',{a:'pausepath'},pz?'g':'t'),pz?'':bt('Today’s step',{go:'practice'}))}${lk(['Draw it again',{a:'mkpath'}],[V.w.end?'Tap again to end it':'End this path',{a:'endpath'}])}`})}
+ if(D.live(p)){const n=D.pathDay(p),s=D.season(p),pz=false;return Object.assign(o,{s:`Star ${n} of 90 &nbsp;·&nbsp; Season ${['I','II','III'][s]}`,b:`${note(pz?`Paused on day ${n}. It waits for you exactly here.`:`You are in the season of ${esc(p.seasons[s].t)}.`)}${g2}${p.seasons.map((x,i)=>seasonRow(x,i,i===s)).join('')}
+  ${sh('This week','five invitations, never homework')}${weekB()}${sh('What I am growing toward')}${focusLn()}${skies().length?sh('Skies behind you')+skies().map(skyRow).join(''):''}${histB()}
+  ${mini('The path moves only when you do. A missed day changes nothing.')}${acts(bt('My Crystals',{go:'crystals'},'t'),bt('Today’s step',{go:'practice'}))}${lk(['Draw it again',{a:'mkpath'}],[V.w.end?'Tap again to end it':'End this path',{a:'endpath'}])}`})}
+ if(myPath()&&litN()>=90)return Object.assign(o,{t:'Your Sky Is Complete',s:'Ninety stars, three constellations',b:skyEnd(p)+sh('Skies behind you')+skies().concat({start:p.start,end:D.lit(p)[89],t:p.seasons.map(s=>s.t)}).map(skyRow).join('')+histB()});
  const over=p&&p.start;return Object.assign(o,{b:`${note(over?(p.status==='ended'?'You ended your last path. What you explored stays here, below.':'You walked all ninety days. Rest, or draw another.'):'Three seasons of thirty days. Each week brings five small invitations, and you take the ones that fit.')}
   ${sh('How it is drawn')}${rd(inPt()?'From your Soul Portrait and the goals in My Focus.':'From the goals in My Focus, if you have chosen any. With a Soul Portrait it becomes closer to you.')}${focusLn()}${mini('You see the whole path before you begin it.')}${acts(bt('Draw my path',{a:'mkpath'}))}
-  ${sh('This week, without a path','five gentle invitations')}${weekB()}${histB()}`})};
+  ${sh('This week, without a path','five gentle invitations')}${weekB()}${skies().length?sh('Skies behind you')+skies().map(skyRow).join(''):''}${histB()}`})};
 const nextWk=()=>D.live()?{k:`wk:${D.path().id}:${D.weekN()+1}`,last:D.weekN()>=13}:(()=>{const w=K.isoWeek(D.addD(D.today(),7));return {k:`wk:free:${w.y}-W${w.w}`}})();
 W.path.on=()=>{const w=D.week();if(!w.soft||!D.live()||V.busy.week||!C.user||V.triedWk===D.weekKey()||!(inPt()||D.get('focus',[]).some(f=>f&&f.t)))return;const k=V.triedWk=D.weekKey();V.busy.week=1;redraw();
  mkWeek(D.weekN(),D.season()).then(r=>{if(r&&!D.get(k,null))D.set(k,{inv:r,ai:1})}).finally(()=>{V.busy.week=0;redrawIf('path')})};
@@ -264,7 +265,7 @@ W.chart=()=>{const c=D.chart();return {cur:4,t:'Birth Chart',s:'Your placements,
  ${sh('Closest aspects')}${c.asp.filter(a=>PLN.includes(a.a.n)&&PLN.includes(a.b.n)&&!(c.moonRange&&(a.a.n==='Moon'||a.b.n==='Moon'))).slice(0,6).map(a=>ln(`${a.a.n} ${X.ASPECT[a.n][0]} ${a.b.n}`,`${cap(X.PLANET[a.a.n][0])}, with ${X.PLANET[a.b.n][0]}. It ${X.ASPECT[a.n][1]}.`,{k:`${a.n} · ${a.orb.toFixed(1)}° apart from exact`})).join('')}${mini('Symbolic, from tradition.')}`}};
 W.transits=()=>{const c=D.chart();let l=[];if(c){const now=K.positions(new Date());now.forEach(t=>c.pl.forEach(n=>{if(n.n==='Moon'&&c.moonRange)return;const a=K.aspectBetween(t.lon,n.lon,{conjunction:3,sextile:2,square:3,trine:3,opposition:3});if(a)l.push({t:t.n,n:n.n,a:a.n,o:a.orb})}));l.sort((a,b)=>a.o-b.o)}
  return {cur:4,t:'Your Transits Now',s:'How today’s sky meets your chart',b:!c?noBirth('Your transits compare today’s sky with the sky at your birth, so Kosmia needs your date of birth.'):`${l.slice(0,8).map(x=>ln(x.t===x.n?`${x.t} ${X.ASPECT[x.a][0]} its place at your birth`:`${x.t} ${X.ASPECT[x.a][0]} your ${x.n}`,`${cap(X.PLANET[x.t][0])}, touching ${X.PLANET[x.n][1]}. It ${X.ASPECT[x.a][1]}.`,{k:`${x.a} · ${x.o.toFixed(1)}° from exact`})).join('')||note('A quiet sky for your chart today.')}${mini('Calculated for this moment. Symbolic, never a prediction.')}`}};
-W.birth=()=>{const p=D.S.profile,b=V.b||(V.b=Object.assign({date:'',time:'',unk:false,place:'',lat:'',lon:'',tz:''},p.birth||{}));const P=V.places;return {cur:4,t:V.fresh?'When Were You Born?':'Birth Details',s:V.fresh?'It gives you your own sky':'Used only for your chart and your morning words',b:`${inp('bname','Your name','text',p.name,'autocomplete="name" maxlength="60"')}${inp('bdate','Date of birth','date',b.date,'min="1900-01-01" max="'+D.today()+'"')}${b.unk?'':inp('btime','Time of birth, local time','time',b.time)}<div class="gap"></div>${sw('I don’t know the time','Your Rising sign and houses will stay empty.',b.unk,'bunk','')}
+W.birth=()=>{const p=D.S.profile,b=V.b||(V.b=Object.assign({date:'',time:'',unk:false,place:'',lat:'',lon:'',tz:''},p.birth||{}));const P=V.places;return {cur:4,t:V.fresh?'When Were You Born?':'Birth Details',s:V.fresh?'It gives you your own sky':'Used only for your chart and your morning words',b:`${V.ob&&V.fresh?ob4():''}${inp('bname','Your name','text',p.name,'autocomplete="name" maxlength="60"')}${inp('bdate','Date of birth','date',b.date,'min="1900-01-01" max="'+D.today()+'"')}${b.unk?'':inp('btime','Time of birth, local time','time',b.time)}<div class="gap"></div>${sw('I don’t know the time','Your Rising sign and houses will stay empty.',b.unk,'bunk','')}
  <label class="fld"><span class="lab">Place of birth</span><span class="pn"><input data-f="bplace" type="text" value="${esc(V.f.bplace!=null?V.f.bplace:b.place)}" placeholder="Town or city" autocomplete="off"><button class="ed" data-a="bfind">${V.busy.place?'…':'Find'}</button></span></label>${P?(P.length?P.map((r,i)=>ln(esc([r.name,r.admin1,r.country].filter(Boolean).join(', ')),'',{a:'bpick',v:i})).join(''):note('No place found. Try a larger town nearby.')):b.tz?mini(`${esc(b.place)} · ${esc(b.tz)}`):''}
  ${g2}${sw('Keep these in my account','So they are there on all your devices. Otherwise they stay on this phone.',V.bcons!=null?V.bcons:p.birth?p.consent:true,'bcons','')}${acts(bt(V.fresh?'Skip':'Not now',{a:V.ob?'obnext':V.fresh?'close':'back'},'t'),bt('Save',{a:'keepb'}))}`}};
 W.preferences=()=>({cur:4,t:'Settings',s:'Your account, and what Kosmia may do',b:`${ln('Birth details','Date, time and place. Used only for your chart.',{go:'birth'})}${ln('Privacy and my data','What Kosmia may read. Export or delete everything.',{go:'privacy'})}${ln('Display','Archetype names, clock and larger text.',{go:'display'})}${ln('Account',C.user?esc(D.S.email):'Sign in',{go:C.user?'account':'signin'})}<div class="gap"></div>${sw('Reduce motion','Windows and pages change at once, with no sliding, turning or glow.',st.classList.contains('rm'),'pref','rm')}${lk(['Open the present Kosmia',{a:'old'}])}`});
@@ -275,11 +276,84 @@ W.account=()=>({cur:4,t:'Account',s:esc(D.S.email),b:`${ln('Sign out','Everythin
 W.delacc=()=>({cur:4,t:'Delete My Account',s:'This cannot be undone',b:`${rd('Your pages, readings, whispers, answers, Soul Portraits and birth details will be deleted, here and in the present Kosmia.')}${rd('If you would like to keep a copy, export it first.')}${lkl(['Export everything',{a:'export'}])}${g2}${inp('del','Type DELETE to confirm','text','','autocapitalize="characters" autocomplete="off"')}${acts(bt('Keep my account',{a:'back'},'t'),bt('Delete it',{a:'delacc'}))}`});
 /* the first minutes: a welcome, up to three goals, birth details, then the first ten questions. Every step can be skipped */
 const GOALS=['To feel calmer','To know myself better','To trust myself','To finish what I begin','To be more present','To say what I need','To rest without earning it','To love with less fear'];
-W.hello=()=>({cur:0,t:first()?'Welcome, '+esc(first()):'Welcome',s:'The art of becoming yourself',b:`${rd('Kosmia is a quiet place to understand yourself through small daily practice: a thought for the morning, an intention to carry, and a page in the evening.')}${rd('The next few minutes make it yours. You can skip any step, and change everything later.')}${sh('What comes next')}${ln('What you would like to grow','Up to three goals, in your own words.',{k:'First'})}${ln('Your birth details','Optional. They give you your own sky.',{k:'Then'})}${ln('Ten first questions','The first chapter of your Inner Cosmos.',{k:'And'})}${acts(bt('Skip for now',{a:'obend'},'t'),bt('Begin',{a:'to',v:'goals'}))}`});
-W.goals=()=>{const g=V.obg||(V.obg=D.get('focus',[]).filter(f=>f&&f.t).map(f=>f.t));return {cur:0,t:'What Brings You Here?',s:'Choose up to three, or write your own',b:`<div class="pills">${GOALS.concat(g.filter(x=>!GOALS.includes(x))).map(t=>`<button class="pn pill${g.includes(t)?' on':''}" data-a="obg" data-v="${esc(t)}" aria-pressed="${g.includes(t)}">${esc(t)}</button>`).join('')}</div>${g2}${inp('obown','Or in your own words','text','','maxlength="60"')}${mini('These become My Focus. Your path and your morning words are drawn from them, and you can change them whenever you like.')}${acts(bt('Skip',{a:'obnext',v:'birth'},'t'),bt('Continue',{a:'keepobg'}))}`}};
+W.hello=()=>({cur:0,t:first()?'Welcome, '+esc(first()):'Welcome',s:'The art of becoming yourself',b:`${rd('Kosmia is a quiet place to understand yourself through small daily practice: a thought for the morning, an intention to carry, and a page in the evening.')}${rd('The next few minutes make it yours. You can skip any step, and change everything later.')}${sh('Four stars to your first light')}${ob4()}${mini('Your wishes, your sky and ten first questions. The fourth star brings your first crystal, and opens your path.')}${acts(bt('Skip for now',{a:'obend'},'t'),bt('Begin',{a:'to',v:'goals'}))}`});
+W.goals=()=>{const g=V.obg||(V.obg=D.get('focus',[]).filter(f=>f&&f.t).map(f=>f.t));return {cur:0,t:'What Brings You Here?',s:'Choose up to three, or write your own',b:`${V.ob?ob4():''}<div class="pills">${GOALS.concat(g.filter(x=>!GOALS.includes(x))).map(t=>`<button class="pn pill${g.includes(t)?' on':''}" data-a="obg" data-v="${esc(t)}" aria-pressed="${g.includes(t)}">${esc(t)}</button>`).join('')}</div>${g2}${inp('obown','Or in your own words','text','','maxlength="60"')}${mini('These become My Focus. Your path and your morning words are drawn from them, and you can change them whenever you like.')}${acts(bt('Skip',{a:'obnext',v:'birth'},'t'),bt('Continue',{a:'keepobg'}))}`}};
 /* the door */
 W.signin=()=>({cur:0,lock:1,t:'Welcome to Kosmia',s:'The art of becoming yourself',b:`<form data-a="signin">${inp('em','Email','email','','autocomplete="email" autocapitalize="off" required')}${inp('pw','Password','password','','autocomplete="current-password" required')}${V.err?`<p class="note er" role="alert">${esc(V.err)}</p>`:''}${acts(`<button class="btn g" type="submit"${V.busy.auth?' disabled':''}>${V.busy.auth?'One moment…':'Sign in'}</button>`)}</form>${lk(['Create an account',{a:'to',v:'signup'}],['I forgot my password',{a:'reset'}])}${mini('It is the same account as the present Kosmia. Your pages and readings are already here.')}`});
 W.signup=()=>({cur:0,lock:1,t:'Begin Your Journey',s:'An account keeps your pages private and safe',b:`<form data-a="signup">${inp('nm','What should Kosmia call you?','text','','autocomplete="given-name" maxlength="60"')}${inp('em','Email','email','','autocomplete="email" autocapitalize="off" required')}${inp('pw','Password','password','','autocomplete="new-password" required minlength="8"')}<p class="mini" style="margin-top:12px">At least 8 characters, with a letter and a number.</p>${V.err?`<p class="note er" role="alert">${esc(V.err)}</p>`:''}${acts(`<button class="btn g" type="submit"${V.busy.auth?' disabled':''}>${V.busy.auth?'One moment…':'Create my account'}</button>`)}</form>${lk(['I already have an account',{a:'to',v:'signin'}])}`});
+
+/* ---------- the sky: ninety stars, a crystal for each week, a constellation for each season ---------- */
+/* A star is lit on a day when a practice is explored, one a day; the path moves only then. Nothing here is stored twice:
+   stars are counted from the days themselves, crystals from the stars. Only what has already been celebrated is remembered. */
+const CX={'clear-quartz':['Clear Quartz','Beginning','For the first clear look at yourself.'],labradorite:['Labradorite','Becoming','For the self that showed its colours when it was turned to the light.'],
+ 'rose-quartz':['Rose Quartz','Gentleness','A soft start is still a start.'],amazonite:['Amazonite','Calm truth','For saying what is so, without hurry.'],citrine:['Citrine','Warmth','For the light you bring to ordinary days.'],
+ 'green-aventurine':['Green Aventurine','Growth','For what is quietly taking root.'],carnelian:['Carnelian','Courage','For beginning before you felt ready.'],sodalite:['Sodalite','Clear thought','For seeing your own mind more plainly.'],
+ fluorite:['Fluorite','Focus','For returning to what matters.'],'tigers-eye':['Tiger’s Eye','Steadiness','For holding your ground with open eyes.'],'smoky-quartz':['Smoky Quartz','Release','For what you have set down.'],
+ garnet:['Garnet','Devotion','For coming back, again and again.'],'black-tourmaline':['Black Tourmaline','Protection','For the boundaries you have drawn.'],obsidian:['Obsidian','Honesty','For looking at what is difficult.'],
+ amethyst:['Amethyst','Peace','For the quiet you have made.'],moonstone:['Moonstone','New cycles','For a season completed, and another opening.'],'lapis-lazuli':['Lapis Lazuli','Wisdom','For what sixty days have taught you.'],
+ selenite:['Selenite','Clarity','For a whole sky, walked to its end.']};
+const WKX=['rose-quartz','amazonite','citrine','green-aventurine','carnelian','sodalite','fluorite','tigers-eye','smoky-quartz','garnet','black-tourmaline','obsidian','amethyst'],SSX=['moonstone','lapis-lazuli','selenite'];
+const CXO=['clear-quartz','labradorite'].concat(WKX.slice(0,4),SSX[0],WKX.slice(4,8),SSX[1],WKX.slice(8),SSX[2]);
+const FIG=[['lily','The Lily'],['temple','The Temple'],['sun','The Sun'],['olive','The Olive Branch'],['lantern','The Lantern'],['boat','The Moon Boat']],ORD=['first','second','third','fourth','fifth','sixth'],NUM=['','One','Two','Three','Four','Five','Six'];
+const wkDay=w=>Math.min(90,w*7),skies=()=>(D.get('pathlog',[])||[]).filter(x=>x.stars>=90),skyN=()=>skies().length,figOf=(sk,s)=>FIG[((sk%2)*3+s)%6];
+const myPath=()=>{const p=D.path();return p&&p.start&&p.status!=='ended'?p:null},litN=()=>{const p=myPath();return p?D.lit(p).length:0},litToday=()=>{const l=myPath()?D.lit():[];return l[l.length-1]===D.today()};
+function earned(){const o={},add=(k,w)=>(o[k]=o[k]||[]).push(w);if(D.chap(0).done)add('clear-quartz','Your first ten answers');if(D.portrait())add('labradorite','Your Soul Portrait');
+ const one=(n,sk)=>{for(let w=1;w<=13;w++)if(n>=wkDay(w))add(WKX[w-1],`Stars ${(w-1)*7+1} to ${wkDay(w)} of your ${ORD[sk]||'next'} sky`);for(let s=0;s<3;s++)if(n>=(s+1)*30)add(SSX[s],figOf(sk,s)[1]+', complete')};
+ let sk=0;(D.get('pathlog',[])||[]).forEach(x=>{if(x.stars)one(x.stars,sk);if(x.stars>=90)sk++});if(myPath())one(litN(),sk);return o}
+const hintOf=k=>k==='clear-quartz'?'Your first ten answers':k==='labradorite'?'Your Soul Portrait':WKX.includes(k)?`Stars ${WKX.indexOf(k)*7+1} to ${wkDay(WKX.indexOf(k)+1)}`:'Complete '+figOf(skyN(),SSX.indexOf(k))[1];
+const cxi=(k,x='')=>`<img class="cxi${x}" src="a/n-cx-${k}.webp" alt="">`;
+/* what has been celebrated on this account; the first look only takes note, so nothing old is celebrated late */
+const gNow=()=>{const p=myPath(),e=earned();return {id:p?p.id:'',n:litN(),c:Object.fromEntries(Object.keys(e).map(k=>[k,e[k].length]))}};
+const gameSync=()=>D.set('game',gNow());
+function gameCheck(){if(!V.gready)return;const g=D.get('game',null),now=gNow();if(!g){D.set('game',now);return}let q=[];const sk=skyN(),KQ={'clear-quartz':'Ten honest looks at yourself. That is how a sky begins.','rose-quartz':'Seven times you came back to yourself. Keep this one near.'};
+ if(now.id&&now.id===g.id&&now.n===g.n+1&&litToday()){const n=now.n,w=Math.floor(n/7)+1,left=wkDay(Math.min(13,w))-n;
+  q.push({i:'n-star',k:`Star ${n} of 90`,t:n===1?'Your First Star':'A New Star',s:left>0&&n<90?`${NUM[left]||left} more ${left===1?'star':'stars'}, and ${CX[WKX[Math.min(13,w)-1]][0]} is yours.`:'It completes the seven.',c:'star'})}
+ Object.keys(now.c).forEach(k=>{if(now.c[k]>(g.c&&g.c[k]||0)){const e=earned()[k];q.push({i:'n-cx-'+k,k:e[e.length-1],t:CX[k][0],s:CX[k][2]+' It is kept in My Crystals.',c:'cx',q:e.length===1?KQ[k]:''})}});
+ if(now.id&&now.id===g.id)for(let s=0;s<3;s++)if(now.n>=(s+1)*30&&g.n<(s+1)*30){const f=figOf(sk,s);q.push({i:'n-md-'+f[0],k:`Season ${['I','II','III'][s]} complete`,t:f[1],s:s<2?`Thirty stars, and the constellation is whole. ${figOf(sk,s+1)[1]} opens above it.`:'Ninety stars. Your sky is complete.',c:'md',end:s===2,q:s<2?'Thirty lights, each one a choice you made. Look what they have drawn.':'Ninety lights, and not one of them was given to you. You lit them all.'})}
+ if(JSON.stringify(now)!==JSON.stringify(g))D.set('game',now);if(q.filter(x=>x.c==='cx').length>2)q=[];const st1=q[0]&&q[0].c==='star'?q.shift():null;
+ if(st1){V.newStar=now.n;setTimeout(()=>{V.newStar=0},3200);if(!q.length)litFlash(st1.k,now.n===1?'Every sky begins with one light.':st1.s)}if(q.length){V.cer=(V.cer||[]).concat(q);cerShow()}}
+let lfT=0;function litFlash(k,s){const e=$('#lit');e.innerHTML=`<i class="ray"></i><img src="a/n-star.webp" alt=""><span><b>${esc(k)}</b><em>${esc(s)}</em></span>`;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');clearTimeout(lfT);lfT=setTimeout(()=>e.classList.remove('go'),3400)}
+function cerShow(){const e=$('#cer'),c=(V.cer||[])[0];if(!c){e.classList.remove('on');st.classList.remove('cr');return}
+ e.className='on c-'+c.c;st.classList.add('cr');e.innerHTML=`<i class="hv" style="opacity:1;background-image:url(a/n-sky-night.webp)"></i><i class="ray"></i><img class="ci" src="a/${c.i}.webp" alt=""><p class="lc">${esc(c.k)}</p><h2>${esc(c.t)}</h2><p class="tx">${esc(c.s)}</p>${c.q?`<p class="kq"><img src="a/n-ball.webp" alt=""><span>“${esc(c.q)}”<small>Kassandra</small></span></p>`:''}<button class="bp gd" data-a="cernext">${c.end?'See My Sky':'Continue'}</button>`}
+
+/* the map: thirty stars climb from the temple to the season's constellation */
+const PT=i=>{const r=Math.floor(i/6),c=i%6;return [110+(r%2?5-c:c)*112,Math.round(570-r*82+Math.sin((c+r)*1.3)*12)]};
+function skyMap(){const p=myPath(),n=litN(),sk=skyN(),done=n>=90,cs=p?Math.min(2,Math.floor(Math.min(89,n)/30)):0;if(V.ms==null||V.ms>2)V.ms=cs;const s=V.ms,f=figOf(sk,s),td=litToday(),l=p?D.lit(p):[];
+ const pts=Array.from({length:30},(_,i)=>PT(i)),d=a=>a.map((q,i)=>(i?'L':'M')+q[0]+' '+q[1]).join(''),k=Math.max(0,Math.min(30,n-s*30));
+ let h=`<svg viewBox="0 0 780 847" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d(pts)}L390 186" stroke="#c9b27e" stroke-opacity=".3" stroke-width="2" stroke-dasharray="2 9"/>${k>1?`<path d="${d(pts.slice(0,k))}${k===30?'L390 186':''}" stroke="#e2c98c" stroke-opacity=".85" stroke-width="2.4"/>`:''}</svg>`;
+ pts.forEach(([x,y],i)=>{const g=s*30+i+1,on=g<=n,nx=p&&!done&&g===n+1&&!td;h+=`<button class="sr${on?' on':nx?' nx':''}${g===V.newStar?' new':''}" style="left:${x}px;top:${y}px" ${on?`data-go="star|${l[g-1]}" aria-label="Star ${g}, lit"`:nx?`data-go="star|today" aria-label="Star ${g}, today’s"`:`disabled aria-label="Star ${g}"`}><i></i></button>`});
+ for(let w=1;w<=12;w++){const g=wkDay(w),i=g-s*30-1;if(i<0||i>29)continue;const [x,y]=PT(i);h+=`<i class="mc${n>=g?' on':''}" style="left:${x}px;top:${y-50}px;background-image:url(a/n-cx-${WKX[w-1]}.webp)"></i>`}
+ h+=`<i class="mc big${n>=(s+1)*30?' on':''}" style="left:276px;top:118px;background-image:url(a/n-cx-${SSX[s]}.webp)"></i>${s===2?`<i class="mc big${n>=90?' on':''}" style="left:504px;top:118px;background-image:url(a/n-cx-${WKX[12]}.webp)"></i>`:''}`;
+ h+=`<button class="md${n>=(s+1)*30?' on':''}" data-go="path" aria-label="${f[1]}, my path"><img src="a/n-md-${f[0]}.webp" alt=""></button>`;
+ h+=`<button class="mv" data-a="mapturn" data-v="-1"${s?'':' disabled'} aria-label="The season before">${V9('<path d="M14.500 5l-6.500 7l6.500 7"/>')}</button><button class="mv r" data-a="mapturn" data-v="1"${s<2?'':' disabled'} aria-label="The next season">${V9('<path d="M9.500 5l6.500 7l-6.500 7"/>')}</button>`;
+ const here=s===cs&&p,in30=k,ti=p?esc(p.seasons[s].t):['The first season','The second season','The third season'][s];
+ const say=!p?(D.get('pathdraft',null)?'Your path is drawn. Begin it, and light the first star.':'Ninety stars wait to be lit, one for each day you give to yourself.'):done?`Ninety stars. Your ${ORD[sk]||'next'} sky is complete.`:s>cs?`Opens when ${figOf(sk,s-1)[1]} is whole.`:s<cs?'Thirty stars. The constellation is whole.':in30===0&&!td?'Light the first star today.':td?`Star ${in30} of 30 is lit. The next one waits for tomorrow.`:`Star ${in30+1} of 30 waits for you today.`;
+ h+=`<div class="mcap"><span class="lc">Season ${['I','II','III'][s]} &nbsp;·&nbsp; ${ti}</span><b>${f[1]}</b><em>${say}</em></div>`;$('#map').innerHTML=h}
+function cosmos5(){const pt=D.portrait(),dc=D.doneCh().length,p=myPath(),n=litN(),done=n>=90,got=Object.keys(earned()).length,nm=pt?pt.title:dc?'Ready to Be Drawn':'Yet to Be Drawn';
+ $('#c-in').innerHTML=`<span class="lc">My Soul Portrait</span><b style="font-size:${Math.min(50,Math.round(50*22/Math.max(22,nm.length)))}px">${esc(nm)}</b>`;skyMap();
+ const DR=[['ic','n-w-ic','Inner Cosmos','','data-go="ic"'],['pt','n-w-portrait','Soul Portrait','','data-a="mir"'],['bl','n-w-blue','My Blueprint','','data-go="blueprint"'],['cx','n-w-cx','My Crystals','','data-go="crystals"']];
+ $('#c-dr').innerHTML=DR.map(([k,a,t,s,at])=>`<button class="cd" ${at}><i class="a" style="background-image:url(a/${a}.webp)"></i><i class="p"></i><b>${t}</b>${s}</button>`).join('');
+ const g=$('#c-go'),set=(l,at)=>{g.removeAttribute('data-go');g.removeAttribute('data-a');g.setAttribute(at[0],at[1]);g.innerHTML=l+GT};
+ done?set('Draw My Next Sky',['data-go','path']):p?(litToday()?set('My Path',['data-go','path']):set('Light Today’s Star',['data-go','star|today'])):D.get('pathdraft',null)?set('Begin My Path',['data-go','path']):pt||dc||D.get('focus',[]).some(f=>f&&f.t)?set('Draw My Path',['data-go','path']):set('Begin My Cosmos',['data-a','iccont'])}
+/* the week on Today: seven stars and the crystal they bring */
+function weekStars(){const n=litN(),td=litToday(),w=Math.min(13,Math.floor((td?n-1:n)/7)+1),a=(w-1)*7,len=wkDay(w)-a;return `<span class="ws">${Array.from({length:len},(_,i)=>`<i class="${a+i<n?'on':a+i===n&&!td?'nx':''}"></i>`).join('')}<i class="x${n>=wkDay(w)?' on':''}" style="background-image:url(a/n-cx-${WKX[w-1]}.webp)"></i></span>`}
+const weekSay=()=>{const n=litN(),td=litToday(),w=Math.min(13,Math.floor((td?n-1:n)/7)+1),left=wkDay(w)-n;return `Star ${td?n:n+1} of 90 &nbsp;·&nbsp; ${left>0?`${left} ${left===1?'star':'stars'} to ${CX[WKX[w-1]][0]}`:CX[WKX[w-1]][0]+' is yours'}`};
+/* the first light: four stars before the path */
+const ob4=()=>{const f=D.get('focus',[]).some(x=>x&&x.t),b=!!((D.S.profile.birth||{}).date||D.S.profile.sign),q=!!D.chap(0).done,L=[['Your name',1],['Your wishes',f],['Your sky',b],['Ten questions',q]];return `<div class="ob4">${L.map(([t,on])=>`<span class="${on?'on':''}"><i></i>${t}</span>`).join('')}${cxi('clear-quartz',q?'':' off')}</div>`};
+
+W.crystals=()=>{const e=earned(),n=Object.keys(e).length;return {cur:4,t:'My Crystals',s:`${n} of 18 collected`,b:`${note(n?'Each one marks something you did. Tap a stone to read what it keeps.':'Every seven stars bring a stone, and every season a rarer one. The first comes with your first ten answers.')}<div class="cxg">${CXO.map(k=>e[k]?`<button class="pn" data-go="crystal|${k}">${cxi(k)}<b>${CX[k][0]}</b><span>${CX[k][1]}${e[k].length>1?' · '+e[k].length+' times':''}</span></button>`:`<div class="pn off">${cxi(k,' off')}<b>Still hidden</b><span>${hintOf(k)}</span></div>`).join('')}</div>${mini(n<18?'Eighteen stones in all. A whole sky brings every one of them.':'All eighteen are yours. In your next sky, each one can be earned again.')}`}};
+const carried=k=>{const l=myPath()?D.lit():[],w=WKX.indexOf(k),s=SSX.indexOf(k),r=w>=0?l.slice(w*7,wkDay(w+1)):s>=0?l.slice(s*30,s*30+30):[];return [...new Set(r.map(d=>D.day(d).int).filter(Boolean))].slice(-2)};
+W.crystal=k=>{const c=CX[k],e=earned()[k]||[],m=e.length?carried(k):[];return {cur:4,t:c[0],s:c[1],b:`<div class="cx1">${cxi(k)}</div>${wh('',c[2])}${m.length?sh('What you carried while you earned it')+m.map(t=>rd('“'+esc(t)+'”')).join(''):''}${sh('How it came to you')}${e.map(x=>ln(esc(x),'')).join('')||rd('It is still hidden.')}`}};
+W.star=k=>{if(k==='today'){const d=D.day(),n=litN()+1;return {cur:4,t:'Star '+n,s:'Waiting for today',b:`${note('One thing lights it. Choose whichever fits the day you are having.')}${g2}${ln('Explore today’s step','A small practice, chosen for this season.',{go:'practice'})}${ln('Set an intention','One sentence to carry through the day.',{go:'intention'})}${ln('Write in your journal','A few words are enough.',{a:'towrite'})}${mini('One star a day. Reading your horoscope or the Oracle is always open, and does not light it.')}`}}
+ const l=myPath()?D.lit():[],n=l.indexOf(k)+1,d=D.day(k),pr=prsOf(d),pg=D.dayPage(k),tx=pg&&pg.body.trim();
+ return {cur:4,t:n?'Star '+n:'A Star',s:dd(k),b:`${pr.length?sh('What you practised','','margin-top:0')+pr.map(t=>ln(esc(t),'')).join(''):''}${d.int?sh('What you carried','',pr.length?'':'margin-top:0')+rd('“'+esc(d.int)+'”'):''}${tx?sh('From your page')+rd(esc(cut(tx,260))):''}${lk([tx?'Open this day in my Journal':'Open this day',{a:'starday',v:k}])}`}};
+/* after ninety: the sky is kept, the portrait is drawn again from who you are now, and another sky begins */
+const skyRow=(x,i)=>`<div class="pn skr"><span>${[0,1,2].map(s=>`<img src="a/n-md-${figOf(i,s)[0]}.webp" alt="">`).join('')}</span><b>Your ${ORD[i]||'next'} sky</b><em>${D.say(x.start,{day:'numeric',month:'long'})} to ${D.say(x.end,{day:'numeric',month:'long',year:'numeric'})} · ${(x.t||[]).map(esc).join(', ')}</em></div>`;
+const skyEnd=p=>{const l=D.lit(p),sk=skyN(),pgs=D.pages().filter(x=>x.day>=l[0]&&x.day<=l[l.length-1]).length,prs=new Set(l.flatMap(k=>prsOf(D.day(k)))).size,nx=[0,1,2].map(s=>figOf(sk+1,s)[1]);
+ return `<div class="skm">${[0,1,2].map(s=>`<img src="a/n-md-${figOf(sk,s)[0]}.webp" alt="">`).join('')}</div>${note(`Ninety stars, from ${D.say(l[0],{day:'numeric',month:'long'})} to ${D.say(l[l.length-1],{day:'numeric',month:'long'})}. This sky is yours to keep.`)}
+ ${sh('What it holds')}${ln('Ninety days of practice',`${prs} different practices explored.`)}${ln(pgs===1?'One page written':pgs+' pages written','Every one is still in your Journal.')}${ln('Three constellations',p.seasons.map(s=>esc(s.t)).join(', ')+'.')}${ln('Eighteen crystals','The whole cabinet.',{go:'crystals'})}
+ ${sh('What comes next')}${rd('You are not who you were ninety days ago. Let your Soul Portrait be drawn again from who you are now, and then draw a new sky from it: three new seasons, under '+nx.slice(0,2).join(', ')+' and '+nx[2]+'.')}${rd('Your crystals stay, and each can be earned again. Your finished sky is kept here, in My Path.')}
+ ${acts(bt('My Soul Portrait',{go:'portrait'},'t'),bt('Draw my next sky',{a:'mkpath'}))}`};
 
 /* ---------- the five places ---------- */
 const V9=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -334,18 +408,15 @@ st.innerHTML=`
 <section class="scr" id="s-cosmos" aria-label="My Cosmos">
  <i class="hv" style="opacity:1;background-image:url(a/n-sky-night.webp)"></i>
  <h1 class="ttl" style="top:calc(132px + var(--x)*.02);font-size:44px;z-index:2">My Cosmos</h1>
- ${lay('c-body')}${lay('c-arch')}
- ${[[196,208,0],[122,262,1],[62,332,3]].map(([x,y,n])=>['left','right'].map((s,r)=>lay('c-m',`${s}:${x-32}px;top:calc(${y-32}px + var(--x)*.1);background-image:url(a/n-ph${r?4-n:n}.webp)`)).join('')).join('')}
- <div class="c-in" id="c-in" style="top:calc(222px + var(--x)*.22)"></div>
- ${lay('br','left:-46px;top:calc(1010px + var(--x)*.5);width:170px;height:419px')}${lay('br R','right:-46px;top:calc(880px + var(--x)*.5);width:170px;height:419px')}
- <div class="c-x"><svg viewBox="0 0 960 720" fill="none" stroke="#b8904a" stroke-width="2"><path d="M480 20V690M474 363H60M486 363H900" opacity=".75"/></svg>
-  ${CW.map(([g,a,t,s,x,y])=>`<button class="cw" ${g=='portrait'?'data-a="mir"':`data-go="${g}"`} style="left:${x}px;top:${y}px"><i class="L a" style="background-image:url(a/n-w-${a}.webp)"></i><i class="L p"></i><b>${t}</b><span class="lc">${s}</span>${GT}</button>`).join('')}${lay('c-cmp')}</div>
- <button id="c-lv" data-a="lsp"></button>
+ <button id="c-in" data-a="mir"></button>
+ <div id="map"></div>
+ <div id="c-dr"></div>
  <button class="c-set" data-go="preferences"><i></i>Settings</button>
- <button class="bp dk" id="c-go" data-a="mir" style="left:236px;top:calc(1326px + var(--x)*.8);width:488px;height:104px"></button>
+ <button class="bp dk" id="c-go"></button>
 </section>
 <div id="logo"><i class="s"></i><b>KOSMIA</b><i></i></div>
 <div id="sheet" class="win" role="dialog" aria-hidden="true"><div class="sh-bg"></div><div class="sh-head"><button class="sh-b"></button><button class="sh-x">Close${XI}</button><h1></h1><p class="sub"></p></div><div class="body"></div><div class="dock"></div></div>
+<div id="cer" role="dialog" aria-live="polite"></div><div id="lit" aria-live="polite"></div>
 <div id="tst" role="status" aria-live="polite"></div>
 <nav id="nav" aria-label="Kosmia">${PL.map((k,i)=>`<button data-place="${k}"><i class="ic" style="${NI(k)}"></i>${NAVL[i]}</button>`).join('')}</nav>
 <button id="orb" data-go="oracle" aria-label="Ask Kassandra"><img src="a/n-ball.webp" alt=""></button>
@@ -400,7 +471,8 @@ function today5(){const d=D.day(),dn=d.done||{},p=D.path(),live=D.live(),pt=D.po
  for(const m in ROWS)ROWS[m].forEach(([k,,t])=>{const e=$(`.nc[data-k="${k}"]`);e.classList.toggle('ok',!!ok[k]);e.innerHTML=`<h2>${t}</h2><span class="dvs"><i></i></span><p${say[k].length>74?' style="font-size:27px"':''}>${esc(say[k])}</p>${ok[k]?TK:AR}`});
  T.ok=ok;
  const P=(at,l,b,e,w)=>`<button class="t-path" ${at}><span class="lc">${l}</span><b>${b}</b><em>${e}</em>${w!=null?`<span class="vn"><i style="width:${w}%"></i></span>`:''}${AR}</button>`;
- $('#t-path').innerHTML=(live?P('data-go="path"','My Path',esc(p.seasons[D.season()].t),`Season ${D.season()+1} &nbsp;·&nbsp; ${p.status==='paused'?'Paused on day':'Day'} ${D.pathDay()} of 90 &nbsp;·&nbsp; Week ${D.weekN()}`,Math.round(Math.min(90,D.pathDay())/90*100))
+ $('#t-path').innerHTML=(live?P('data-go="path"',`My Path &nbsp;·&nbsp; Season ${['I','II','III'][D.season()]}`,esc(p.seasons[D.season()].t),weekStars()+weekSay())
+  :myPath()&&litN()>=90?P('data-go="path"','My Path','Your Sky Is Complete','Ninety stars. Draw the next one when you are ready.')
   :pt?P('data-go="path"','My Path','Ninety Days','Three seasons, drawn from your Soul Portrait.<br>Begin when you like.')
   :nd?P('data-go="portrait"','Inner Cosmos','Your Portrait Is Ready',`${nd} of 5 chapters complete. Draw it, or go on.`,nd*20)
   :P('data-a="iccont"','Inner Cosmos',Object.keys(D.ans()).length?'Continue Your Cosmos':'Begin Your Cosmos','The questions that make Kosmia yours. Ten to begin.'))
@@ -409,10 +481,7 @@ function paint(){const k=D.today(),pt=D.portrait(),dc=D.doneCh().length;
  $('.t-date').textContent=D.say(k,{day:'numeric',month:'long'});today5();
  {const r=D.practice(),dn=prsOf(D.day()).includes(r.t),e=$('#p-rec'),x=X.PRAC.find(y=>y.id===r.id);e.dataset.go=x?'pd|'+x.id:'practice';
   e.innerHTML=`<span class="h lc"><i></i>${dn?'Explored today':'Recommended for you'}<i></i></span><b>${esc(r.t)}</b><span class="m lc">${x?(x.m?x.m+' min':esc(x.k))+' · '+areaN(x):r.wk?'This week’s invitation':'For today'}</span><em>${esc(dn?'Write about it, or find another above.':r.sub||r.why||'The one you chose for today.')}</em><i class="pbt">${V9('<path d="M7 4.500v15l13-7.500z"/>')}</i>`}
- const nm=pt?pt.title:dc?'Ready to Draw':'Yet to Be Drawn';
- $('#c-in').innerHTML=`<p class="lc k">My Soul Portrait</p><h2 style="font-size:${Math.min(66,Math.round(66*19/Math.max(19,nm.length)))}px">${esc(nm)}</h2><span class="dvs" style="--w:118px;margin-top:12px"><i></i></span><p style="margin-top:8px">${esc(pt?String(pt.line||'').replace(/([^.!?])$/,'$1.'):dc?dc+(dc===1?' chapter':' chapters')+' of your Inner Cosmos complete. Your portrait can be drawn.':'It is drawn from your own answers in Inner Cosmos. Ten questions are enough to begin.')}</p>`;
- $('#c-lv').innerHTML=`<span class="lc">The Living Soul Portrait</span><p>${V.lsp?'Written by Kosmia from your answers, only with your permission. You can correct every part of it.':'A dynamic reflection of who you are, your patterns, gifts and becoming, evolving with your journey.'}</p><i>i</i>`;
- $('#c-go').innerHTML=(pt?'Explore My Portrait':dc?'Draw My Portrait':'Begin My Portrait')+GT;
+ cosmos5();gameCheck();
  const pf=D.get('prefs',{});st.classList.toggle('rm',!!pf.rm);st.classList.toggle('big',!!pf.big)}
 const did=k=>{D.did(k);paint()};
 
@@ -523,7 +592,7 @@ const A={
  obg(v){const g=V.obg||(V.obg=[]),i=g.indexOf(v);if(i>=0)g.splice(i,1);else if(g.length>=3)return toast('Three is enough to begin with. Clear one first.');else g.push(v);redraw()},
  keepobg(){const own=val('obown'),g=(V.obg||[]).slice(),o=D.get('focus',[]);if(own&&!g.includes(own)){if(g.length>=3)return toast('Three is enough to begin with. Clear one first.');g.push(own)}D.set('focus',g.map(t=>o.find(x=>x&&x.t===t)||{t,s:''}));delete V.f.obown;V.obg=null;V.fresh=1;openW('birth',1)},
  obnext(v){if(v==='birth'){V.obg=null;delete V.f.obown;V.fresh=1;openW('birth',1)}else{V.b=null;V.fresh=0;openW('welcome',1)}},
- obend(){closeW(true);show('today')},
+ obend(){closeW(true);show(D.chap(0).done?'cosmos':'today')},
  why(v){V.w[v]=!V.w[v];redraw()},
  to(v){V.err='';openW(v,1)},
  pers(){const p=D.get('prefs',{});D.patch('prefs',{noPersonal:!p.noPersonal});D.set('daily',null);V.noDaily='';redraw();hook(stack[stack.length-1])},
@@ -626,13 +695,21 @@ const A={
  async signup(){const em=val('em'),pw=V.f.pw||'';if(pw.length<8||!/\d/.test(pw)||!/[a-z]/i.test(pw)){V.err='The password needs at least 8 characters, with a letter and a number.';return redraw()}V.err='';V.busy.auth=1;redraw();V.join=val('nm')||' ';
   try{const r=await C.signUp(em,pw,'');V.busy.auth=0;delete V.f.pw;if(!r.session){V.join='';V.err='Almost there. Open the link we sent to your email, then sign in.';openW('signin',1)}}catch(e){V.busy.auth=0;V.join='';V.err=authMsg(e);redraw()}}
 };
-const logPath=p=>D.set('pathlog',(D.get('pathlog',[])||[]).concat({start:p.start,end:D.today(),days:Math.min(90,D.pathDay(p)),t:p.seasons.map(s=>s.t)}));
+const logPath=p=>D.set('pathlog',(D.get('pathlog',[])||[]).concat({start:p.start,end:D.today(),days:Math.min(90,D.pathDay(p)),stars:D.lit(p).length,t:p.seasons.map(s=>s.t)}));
 const keepNote=c=>{const k='qn'+c;if(V.f[k]!=null){D.patch('notes',{[c]:V.f[k].trim()});delete V.f[k]}};
 const startCh=c=>{const n=KBANK[c].q.findIndex((_,i)=>!D.ans()[D.QID(c,i)]);openW(n<0?'qreview|'+c:`q|${c}.${n}`,base(stack[stack.length-1]||'')==='welcome')};
 const bottom=()=>setTimeout(()=>{const b=$('.body',sheet),l=$$('.kt>*',b).pop();if(l)b.scrollTo({top:Math.max(0,l.offsetTop-60),behavior:st.classList.contains('rm')?'auto':'smooth'})},30);
 const authMsg=x=>{const m=(x&&x.message)||'';return /invalid login/i.test(m)?'That email and password don’t match.':/not confirmed/i.test(m)?'Please open the link we emailed you first.':/already (registered|exists)/i.test(m)?'An account already exists for this email. Sign in instead.':/rate limit|too many/i.test(m)?'Too many attempts. Please wait a minute and try again.':m||'Something went wrong. Please try again.'};
 
+/* whatever can light a star, bring a crystal or begin a path is followed by a look at the sky */
+['pdone','invdone','invdone2','pddone','chdone','mkpt','beginpath','endpath'].forEach(k=>{const f=A[k];A[k]=function(){const r=f.apply(A,arguments);Promise.resolve(r).then(()=>{if(k==='beginpath'||k==='endpath'){V.ms=null;if(k==='beginpath'&&skyN())toast('Kassandra: “This is not starting over. You begin from everything you have learned.”')}paint()});return r}});
+A.towrite=()=>toPage('free');
+A.cernext=()=>{const c=V.cer.shift();cerShow();if(c&&c.end&&!V.cer.length){closeW(true);show('cosmos');openW('path')}};
+A.mapturn=v=>{V.ms=Math.max(0,Math.min(2,(V.ms||0)+ +v));skyMap()};
+A.starday=k=>{closeW(true);show('journal');J.tab=1;J.read=null;J.edit=null;turn(()=>{J.dk=k})};
+swipe($('#map'),d=>A.mapturn(d));
 addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let b;
+ if(st.classList.contains('cr')&&!c('#cer'))return;
  if(locked()&&!sheet.contains(t))return;
  if(b=c('#nav button')){if(J.writing)commit();closeW(true);show(b.dataset.place);return}
  if(c('.sh-x')){closeW(true);return}
@@ -668,8 +745,9 @@ function refresh(){if(lastDay!==D.today()){if(lastDay){commit();V.noDaily=''}las
  paint();if(V.fr){V.fr=0;front()}if(!J.writing&&J.edit==null)jr();if(stack.length&&!sheet.contains(document.activeElement))redraw()}
 D.on(refresh,()=>{if(Date.now()-failT>3e4){failT=Date.now();toast('Not everything has reached your account yet. It is kept on this phone and will be sent again.')}});
 async function enter(user){D.open();lastDay='';if(!user&&C.enabled){refresh();openW(V.join?'signup':'signin');return}
- if(locked())closeW(true);refresh();if(!user)return;
+ if(locked())closeW(true);refresh();if(!user){V.gready=1;return}
  try{await D.pull()}catch(e){toast('Your account could not be reached. You are seeing what this phone remembers.')}
+ V.gready=1;gameCheck();{const l=myPath()?D.lit():[],z=l[l.length-1];if(z&&litN()<90&&D.diff(z,D.today())>=4)setTimeout(()=>toast('Kassandra: “Your stars kept their places while you were away. Shall we light the next?”'),900)}
  if(V.join){const n=V.join.trim();V.join='';if(n)D.saveProfile({name:n}).catch(()=>{});V.ob=1;openW('hello')}
  else if(!stack.length&&cur==='today'&&!D.S.profile.sign&&!(D.S.profile.birth||{}).date&&!D.get('asked',0)){D.set('asked',1);V.fresh=1;openW('birth')}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(J.writing)commit();D.push()}else{refresh();hour();if(C.user&&D.stale())D.pull().catch(()=>{})}});
@@ -679,5 +757,5 @@ hour();orc(1);setInterval(()=>{if(!document.hidden)hour()},60000);
  if(h==='evening')mode('pm');show(PL.includes(h)?h:'today');
  let ready=false;C.onAuth(u=>{if(ready)enter(u)});
  C.init().catch(()=>null).then(async u=>{ready=true;await enter(C.user||u);if(W[base(h)]&&!stack.length){const w=win(h),at={path:4,week:4,inv:4,wreview:4,plan:4,focus:4,pastweek:4,pattern:4,need:1,qualities:1,practices:1,allp:1,pd:1,sky:2,body:2,calendar:2,event:2,moonrit:2,tarot:2,dreams:2,synchro:2}[base(h)];show(PL[at!=null?at:w.cur]);openW(h)}})}
-window.KApp={W,V,J,stack,openW,closeW,mode,show,A,T,turnT,orc,heavens,rise};
+window.KApp={gameCheck,gameSync,skyMap,W,V,J,stack,openW,closeW,mode,show,A,T,turnT,orc,heavens,rise};
 })();

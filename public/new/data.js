@@ -94,10 +94,13 @@ const setDay=(o,k=today())=>patch('day:'+k,o);
 const did=x=>{const d=day();if((d.done||{})[x])return;setDay({done:Object.assign({},d.done,{[x]:1})})};
 /* ---------- the path ---------- */
 const path=()=>get('path',null);
-function pathDay(p=path()){if(!p||!p.start)return 0;return diff(p.start,p.status==='paused'?p.pausedOn:p.status==='ended'?p.endedOn:today())-(p.off||0)+1}
+/* a star is lit on each day something was done: a practice explored, an intention set or a page written that day.
+   One a day; the path's day is the next star to light, so nobody falls behind */
+function lit(p=path()){if(!p||!p.start)return [];const o=[],e=p.status==='ended'&&p.endedOn?p.endedOn:today(),W={};(S.journal||[]).forEach(j=>{if(j.day&&(j.body||'').trim()&&(!j.at||today(new Date(j.at))===j.day))W[j.day]=1});for(let k=p.start,i=0;k<=e&&i<1500&&o.length<90;k=addD(k,1),i++){const x=get('day:'+k,{});if((x.prs&&x.prs.length)||((x.done||{}).practice&&x.pr)||x.int||W[k])o.push(k)}return o}
+function pathDay(p=path()){if(!p||!p.start)return 0;const l=lit(p);return Math.min(90,l.length+(l[l.length-1]===today()?0:1))}
 const season=(p=path())=>p&&p.seasons?Math.min(2,Math.floor((Math.max(1,pathDay(p))-1)/30)):0;
 const weekN=(p=path())=>Math.floor((Math.max(1,Math.min(90,pathDay(p)))-1)/7)+1;
-const live=(p=path())=>!!(p&&p.start&&(p.status==='active'||p.status==='paused')&&pathDay(p)<=90);
+const live=(p=path())=>!!(p&&p.start&&(p.status==='active'||p.status==='paused')&&lit(p).length<90);
 const isoWk=()=>{const w=K.isoWeek(today());return w.y+'-W'+w.w};
 const weekKey=()=>live()?`wk:${path().id}:${weekN()}`:`wk:free:${isoWk()}`;
 function fromCat(qs,seed,n=5,skip=[]){let l=X.PRAC.filter(p=>qs.includes(p.q)&&!skip.includes(p.t+'.')&&!skip.includes(p.t));if(l.length<n)l=l.concat(X.PRAC.filter(p=>!l.includes(p)&&!skip.includes(p.t)));return seeded(l,hash(seed)).slice(0,n).map(p=>({id:p.id,t:p.t,sub:p.s,how:p.how,why:''}))}
@@ -140,6 +143,6 @@ function daily(){const k=today(),have=get('daily',null);if(have&&have.day===k)re
 function general(){const s=sunSign();if(!s||!window.KosmiaForecast)return null;const r=KosmiaForecast.write(K,s,'overview','daily',K.period('daily',TZ),TZ);return r}
 /* the auth listener may have forgotten who was signed in by now, so the caller says whose memory to clear */
 function wipe(id){S=blank();try{['kosmia.n5:','kosmia.n5.draft:'].forEach(k=>localStorage.removeItem(k+(id||'device')))}catch(e){}}
-window.KD={get S(){return S},C,K,X,TZ,uuid,open,pull,push,keep,get,set,patch,today,addD,diff,say,clock,hour,city,h12,saveProfile,savePage,dropPage,dayPage,writeDay,pages,saveBm,dropBm,whisper,fortune,turnWhisper,chart,sunSign,day,setDay,did,path,pathDay,season,weekN,live,weekKey,week,setWeek,fromCat,practice,QID,ans,answered,forAI,chosen,chap,doneCh,ptN,portrait,portraitText,may,allow,inner,daily,general,wipe,hash,dn,
+window.KD={get S(){return S},C,K,X,TZ,uuid,open,pull,push,keep,get,set,patch,today,addD,diff,say,clock,hour,city,h12,saveProfile,savePage,dropPage,dayPage,writeDay,pages,saveBm,dropBm,whisper,fortune,turnWhisper,chart,sunSign,day,setDay,did,path,lit,pathDay,season,weekN,live,weekKey,week,setWeek,fromCat,practice,QID,ans,answered,forAI,chosen,chap,doneCh,ptN,portrait,portraitText,may,allow,inner,daily,general,wipe,hash,dn,
  stale:()=>Date.now()-pulledAt>6e4,on(a,b){onChange=a;onFail=b}};
 })();
