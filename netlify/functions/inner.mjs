@@ -8,6 +8,7 @@
 //  week     {season, n, portrait?, focus?, done?, review?}  -> {week:[{t, how:[..], why}]}
 //  patterns {pages:[{day, text}]}                           -> {patterns:[{t, s, days:[..]}]}
 //  perspective {title, text, portrait?, focus?, season?, intention?} -> {b, q}
+//  chapter  {figure, season, next?, pages?, intentions?, practices?, portrait?, corrections?} -> {found, practised, open, next}
 // answers: [{id:'C01Q01', q:'the question', a:['chosen option', ..]}]
 import { authUser, claim, fail, limit } from '../../lib/supa.mjs';
 import { write, obj, str, list } from '../../lib/claude.mjs';
@@ -43,6 +44,8 @@ export default async req => {
   if (b.kind === 'reflect' && text.length < 12) return fail(400, 'Write a few more words first');
   if ((b.kind === 'illum' || b.kind === 'portrait' || b.kind === 'groups') && answers.length < 3) return fail(400, 'Answer a few more questions first');
   if (b.kind === 'patterns' && pages.length < 3) return fail(400, 'Kosmia needs at least three pages to look for themes');
+  const intentions = arr(b.intentions).map(x => clip(x, 160)).filter(Boolean).slice(0, 30), practices = arr(b.practices).map(x => clip(x, 100)).filter(Boolean).slice(0, 30);
+  if (b.kind === 'chapter' && pages.length + intentions.length + practices.length < 3) return fail(400, 'There is too little from this season to write from yet');
   if (b.kind === 'reflect' && CARE.test(text)) return Response.json({ care: true });
 
   const reader = s => ({ role: 'user', content: `<reader>\n${s}\n</reader>` });
@@ -106,6 +109,13 @@ export default async req => {
       system: `${VOICE} The reader has asked you to look for what returns across their journal pages. "patterns": two to four themes that truly appear on at least two different pages, each {"t": two to five words, "s": 25 to 45 words on how it returns, tentatively and without any dates in the sentence, "days": the dates (YYYY-MM-DD) of the pages it came from}. If little returns, give fewer. Never infer anything about health.`,
       messages: [reader(pages.map(p => `${p.day}: ${p.text}`).join('\n'))],
       out: r => { const d = new Set(pages.map(p => p.day)); return { patterns: arr(r.patterns).map(p => ({ t: clip(p?.t, 60), s: clip(p?.s, 400), days: [...new Set(arr(p?.days).filter(x => d.has(x)))].slice(0, 8) })).filter(p => p.t && p.days.length > 1).slice(0, 4) }; }
+    }),
+    chapter: () => ({
+      effort: 'medium',
+      schema: obj({ found: str, practised: str, open: str, next: str }),
+      system: `${VOICE} The reader has lit thirty stars, one for each day given to themselves, and so finished a season of their ninety-day path. Its constellation is ${clip(b.figure, 30) || 'whole'}; the season was "${clip(b.season, 200)}". Write the chapter of that season: a look back at what these thirty days showed, in the past tense, resting only on their journal pages, the intentions they carried and the practices they explored, as given. Quote a few of their own words where it helps; never mention dates. "found": 60 to 100 words on what they discovered or saw more clearly. "practised": 45 to 80 words on what they began to do, naming the practices and intentions that returned. "open": 40 to 70 words on what is still unresolved or only beginning, said without judgement. "next": 30 to 55 words carrying one thread forward${b.next ? ` into the season that follows, ${clip(b.next, 200)}` : '; the ninety days are complete, so point to what they may wish to keep'}, as an invitation and never an instruction. If there are no pages, say plainly in "found" that you are writing from their intentions and practices alone, and keep everything shorter. Never infer anything about health.`,
+      messages: [reader([who, corrections ? `They corrected Kosmia before. Their corrections outrank everything else: ${corrections}` : '', intentions.length ? `Intentions they carried: ${intentions.join(' | ')}` : '', practices.length ? `Practices they explored: ${practices.join(' | ')}` : '', pages.length ? `Their pages from this season:\n${pages.map(p => `${p.day}: ${p.text}`).join('\n')}` : 'They did not share any pages.'].filter(Boolean).join('\n\n'))],
+      out: r => r.found && { found: clip(r.found, 1100), practised: clip(r.practised, 900), open: clip(r.open, 800), next: clip(r.next, 700) }
     })
   };
   if (!Object.hasOwn(jobs, b.kind)) return fail(400, 'Unknown request');
