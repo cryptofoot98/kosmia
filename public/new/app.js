@@ -118,32 +118,54 @@ const med=(s,on,at='',o=0,sk=skyN())=>`<button class="mdl${on?' on':''}" style="
 /* three seasons, one described at a time */
 const threeB=(L,extra='')=>{const s=V.sn||0,x=L[s];return `<div class="tri">${[0,1,2].map(i=>med(i,i===s,`data-a="sn" data-v="${i}"`,(i-s+4)%3-1)).join('')}</div><div class="one fadein"><span class="lab">Season ${R3[s]} &nbsp;·&nbsp; days ${s*30+1} to ${s*30+30}</span><h2>${esc(x.t)}</h2><p>${esc(x.s)}</p>${x.why?`<em>${esc(x.why)}</em>`:''}${extra}</div>`};
 const minsOf=p=>{const x=X.PRAC.find(y=>y.id===p.id);return x?(x.m?x.m+(x.m===1?' minute':' minutes'):x.k):''};
-const cardFace=(k,t,s,x='')=>`<div class="fc"><span class="lab">${k}</span><h2${t.length>26?' class="sm"':''}>${esc(t)}</h2>${s?`<p>${esc(s)}</p>`:''}${x}</div>`;
-const cardBack=(n,say)=>`<div class="bk"><span class="lab">Day</span><b>${n}</b><em>${say}</em></div>`;
-function deck(){const l=D.lit(),n=l.length,td=litToday(),no=td?n:n+1,d=D.day(),p=D.practice(),from=Math.floor((no-1)/7)*7+1,o=[];
- for(let i=from;i<no;i++){const q=D.day(l[i-1]),pt=(q.pr||{}).t||prsOf(q)[0]||(q.int?'An intention':'A page in your journal');o.push(`<div class="dc past" data-n="${i}"><div class="in">${cardFace(`Day ${i} &nbsp;·&nbsp; ${D.say(l[i-1],{day:'numeric',month:'long'})}`,pt,'','<i class="seal"></i>')}</div></div>`)}
- const s=V.step,h=p.how||[],face=td?cardFace('Day '+no,p.t,'Complete.','<i class="seal"></i>')
-  :s!=null?`<div class="fc stp"><span class="lab">Step ${s+1} of ${h.length}</span><i class="brt"></i><p class="how fadein">${esc(h[s])}</p><span class="dts">${h.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</span></div>`
-  :cardFace(`Day ${no}${minsOf(p)?' &nbsp;·&nbsp; '+minsOf(p):''}`,p.t,p.sub||'',V.w.wy&&p.why?`<em class="fadein">${esc(p.why)}</em>`:'<i class="orn"></i>');
- o.push(`<div class="dc now${td||d.open?' open':''}${td?' done':''}" data-n="${no}"><div class="in">${cardBack(no,V.busy.week?'Being chosen for you…':'Touch to open')}${face}</div>${td||d.open?'':`<button class="hit" data-a="dayopen" aria-label="Open the card for day ${no}"></button>`}</div>`);
- if(no<90)o.push(`<div class="dc lock" data-n="${no+1}"><div class="in">${cardBack(no+1,td?'Opens tomorrow':'Opens after today’s')}</div></div>`);
- return `<div class="deck">${o.join('')}</div>`}
+/* the celestial deck. Every card has the same rim and the same size: a painted back for its season, and a face where a scene stands above
+   torn parchment. The scene belongs to the kind of practice and grows through three moments; nothing of a card's meaning is in the picture. */
+const CATQ={presence:'presence',balance:'emotion',acceptance:'emotion',courage:'courage',compassion:'emotion',discipline:'living',gratitude:'gratitude',purpose:'awareness',clarity:'awareness'},
+ CATI={'one-conversation':'relationships','ten-breaths':'presence','long-exhale':'presence','set-it-down':'awareness','one-thing-undone':'living','as-they-are':'relationships','one-preference':'confidence','ask-for-it':'relationships','unfinished-share':'creativity','quiet-wish':'relationships','reach-out':'relationships','ten-with-no-one':'creativity','one-no':'boundaries','the-other-side':'relationships'},
+ CATW=[['boundaries',/\b(say no|decline|boundar\w*|limits?|protect\w*|turn down)\b/],['gratitude',/\b(thank\w*|grateful|gratitude|appreciat\w*|good things?)\b/],['creativity',/\b(draw|paint|sketch|creat\w*|make something|sing|doodle|compose|poem|play)\b/],['confidence',/\b(confiden\w*|proud|strengths?|did well|compliment|prefer\w*|good at)\b/],['courage',/\b(brave|courage\w*|afraid|fears?|putting off|avoid\w*|dare|begin the)\b/],['relationships',/\b(friend|someone|person|call|message|listen to|together|love[ds]?|partner|family|neighbour)\b/],['presence',/\b(breath\w*|breathe|sit still|silen\w*|quiet|listen|walk|taste|sounds?|slow\w*|phone)\b/],['emotion',/\b(feel\w*|sad\w*|ang\w*|cry|worr\w*|comfort|kind\w*|gentle|heart)\b/],['awareness',/\b(notice|write|ask yourself|name|patterns?|remember|mirror|look back)\b/]],
+ catOf=p=>{const x=p&&X.PRAC.find(y=>y.id===p.id||y.t===p.t);if(x)return CATI[x.id]||CATQ[x.q]||'living';for(const s of [(p&&p.t)||'',((p&&p.how)||[]).join(' ')]){const m=CATW.find(w=>w[1].test(s.toLowerCase()));if(m)return m[0]}return 'living'};
+const snOf=n=>Math.min(2,Math.floor((n-1)/30)),orL='<i class="orl"></i>';
+const cardBack=(n,say)=>`<div class="bk" style="background-image:url(a/d-back${snOf(n)+1}.webp)"><span class="dn"><i></i>Day ${n}<i></i></span><em>${say}</em>${orL}</div>`;
+const cardLock=(n,td)=>`<div class="bk lk" style="background-image:url(a/d-back${snOf(n)+1}.webp)"><i class="vl"></i><i class="vl b"></i><span class="dn"><i></i>Day ${n}<i></i></span><i class="pdl"></i><h3>${td?'A new reflection awaits you tomorrow.':'A new page is waiting for you.'}</h3>${orL}<p>${td?'Return tomorrow to open the next card and continue your journey.':'It opens the day after you complete today’s card.'}</p></div>`;
+/* c kind of practice, m which of its moments (1 to 3), all: keep the three ready, so one can melt into the next */
+const cardFace=(c,m,txt,x='',all)=>`<div class="fc" data-c="${c}"><span class="wn">${(all?[1,2,3]:[m]).map(i=>`<i class="sc${i===m?' on':''}" data-m="${i}" style="background-image:url(a/d-${c}${i}.webp)"></i>`).join('')}</span><i class="fr"></i>${x}<div class="ft">${txt}</div></div>`;
+const fTx=(k,t,s,x='')=>`<span class="lab">${k}</span><h2${t.length>52?' class="xs"':t.length>26?' class="sm"':''}>${esc(t)}</h2>${s?`<p>${esc(s)}</p>`:''}${x}`,seal='<i class="dsl"></i>',feltS=f=>f?`<span class="fltd"><i></i>It felt ${esc(f.toLowerCase())}.</span>`:'';
+const stM=(s,n)=>s==null?1:n<2?3:1+Math.round(s/(n-1)*2);
+function nowTx(){const d=D.day(),p=D.practice(),h=p.how||[],s=V.step,no=litToday()?litN():litN()+1;
+ if(litToday())return fTx('Day '+no,p.t,'Complete.',feltS(d.felt));
+ if(s!=null)return `<span class="stl"><span>${s+1} of ${h.length}</span></span><p class="how">${esc(h[s])}</p><span class="dts" role="img" aria-label="Step ${s+1} of ${h.length}">${h.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</span>`;
+ return fTx(`Day ${no}${minsOf(p)?' &nbsp;·&nbsp; '+minsOf(p):''}`,p.t,p.sub||'',V.w.wy&&p.why?`<em>${esc(p.why)}</em>`:orL)}
+function deck(){const l=D.lit(),n=l.length,td=litToday(),no=td?n:n+1,d=D.day(),p=D.practice(),from=Math.floor((no-1)/7)*7+1,o=[],nb=(i,t)=>`<button class="nb" data-a="daygo" data-v="${i}" aria-label="${t}"></button>`;
+ for(let i=from;i<no;i++){const q=D.day(l[i-1]),r=q.pr||prsOb(q),pt=r.t||(q.int?'An intention':'A page in your journal'),dt=D.say(l[i-1],{day:'numeric',month:'long'});
+  o.push(`<div class="dc past" data-n="${i}"><div class="in">${cardFace(r.t?catOf(r):'awareness',3,fTx(dt,pt,r.sub||'',feltS(q.felt)),`<span class="rbn">Day ${i}</span>${seal}`)}</div>${nb(i,`Day ${i}, ${dt}, completed`)}</div>`)}
+ const h=p.how||[],face=cardFace(catOf(p),td?3:stM(V.step,h.length),nowTx(),td?seal:'',!td);
+ o.push(`<div class="dc now${td||d.open?' open':''}${td?' done':''}" data-n="${no}"><i class="hal"></i><div class="in">${cardBack(no,V.busy.week?'Being chosen for you…':'Touch to open')}${face}</div>${td||d.open?'':`<button class="hit" data-a="dayopen" aria-label="Open the card for day ${no}"></button>`}${nb(no,'Today’s card')}</div>`);
+ if(no<90)o.push(`<div class="dc lock" data-n="${no+1}"><div class="in">${cardLock(no+1,td)}</div>${nb(no+1,`Day ${no+1}, not open yet`)}</div>`);
+ return `<div class="deck" tabindex="0" role="group" aria-label="Your cards. The left and right arrow keys move between them.">${o.join('')}</div>`}
+const prsOb=q=>{const x=(q.prs||[])[0];return x?Object.assign({},X.PRAC.find(y=>y.id===x.id)?{sub:X.PRAC.find(y=>y.id===x.id).s}:{},x):{}};
+/* long words are made to fit their parchment, never cut */
+function fitCards(){$$('.dc .ft',sheet).forEach(e=>{let z=Math.max(1,Math.min(1.25,$('.deck',sheet).offsetHeight/808));e.style.setProperty('--z',z.toFixed(2));while(e.scrollHeight>e.clientHeight+1&&z>.66){z-=.04;e.style.setProperty('--z',z.toFixed(2))}})}
+/* a step changes the words and lets the scene melt into its next moment; the card itself stays where it is */
+function stepIn(still){const f=$('.dc.now .fc',sheet);if(!f)return redraw();const m=litToday()?3:stM(V.step,(D.practice().how||[]).length);$$('.sc',f).forEach(e=>e.classList.toggle('on',+e.dataset.m===m));const t=$('.ft',f);t.innerHTML=nowTx();t.classList.remove('turn');if(!still){void t.offsetWidth;t.classList.add('turn')}$('.dft[data-for="now"]',sheet).innerHTML=deckFoot();fitCards()}
 function deckFoot(){const d=D.day(),p=D.practice(),n=litN(),h=p.how||[],s=V.step;
  if(litToday())return d.felt?`<p class="fsay">${n%7?'Day '+(n+1)+' opens tomorrow.':'Seven days, and a new crystal. That is a whole week.'}</p>${lk(['Write about it',{a:'topage',v:abt((d.pr||p).t)}],n%7?null:['Look back at this week',{go:'wreview'}])}`:`<p class="fsay">How did it feel?</p>${pl(['Light','Steady','Difficult'],'','felt')}`;
- if(!d.open)return '<p class="fsay">One small thing for today.</p>';
+ if(!d.open)return '<svg class="tap" viewBox="0 0 44 46" aria-hidden="true"><path d="M18 28V14a3 3 0 0 1 6 0v11l8 1.600a4 4 0 0 1 3.200 4.400L34 38a6 6 0 0 1-6 5h-5a7 7 0 0 1-5.600-2.800L11 31.500a2.600 2.600 0 0 1 4-3.300L18 31M14.500 17a8 8 0 1 1 13 0M11 20A13 13 0 1 1 31 20"/></svg><p class="fsay">One small thing for today.</p>';
  if(s!=null)return acts(bt('Back',{a:'step',v:s-1},'t'),s<h.length-1?bt('Next',{a:'step',v:s+1}):bt('Mark as complete',{a:'daydone'}));
  return `${acts(d.seen||!h.length?bt('Mark as complete',{a:'daydone'}):bt('Show me how',{a:'step',v:0}))}${lk(d.seen?['The steps again',{a:'step',v:0}]:h.length?['Mark as complete',{a:'daydone'}]:null,p.why?['Why this one?',{a:'why',v:'wy'}]:null,['Another for today',{a:'dayswap'}])}`}
 W.path=()=>{const p=D.path(),dr=D.get('pathdraft',null),o={cur:4,t:'My Path',s:'Ninety days, one card a day'};
  if(V.busy.path)return Object.assign(o,{b:wait('Kosmia is drawing your path.')});
  if(dr){const s=V.sn||0;return Object.assign(o,{t:'Your Three Seasons',s:dr.ai?`Drawn from ${inPt()?'your Soul Portrait':'the goals you chose'}`:'A path anyone can walk',b:`${threeB(dr.seasons)}${acts(s<2?bt('Next season',{a:'sn',v:s+1}):bt('Begin my path',{a:'beginpath'}))}${lk(['Not now',{a:'dropdraft'}],s<2?['Begin now',{a:'beginpath'}]:null)}`})}
- if(D.live(p))return Object.assign(o,{s:`Season ${R3[D.season(p)]} &nbsp;·&nbsp; ${esc(p.seasons[D.season(p)].t)}`,b:`<div class="wkt">${weekStars()}<p>${weekSay()}</p></div>${deck()}<div class="dft" data-for="now">${deckFoot()}</div><div class="dft" data-for="past" hidden><p class="fsay">A day you gave to yourself.</p>${lk(['Open this day',{a:'pastday'}],['Back to today',{a:'totday'}])}</div><div class="dft" data-for="lock" hidden><p class="fsay">${litToday()?'It opens in the morning.':'Complete today’s card, and this one opens tomorrow.'}</p>${lk(['Back to today',{a:'totday'}])}</div>${lk(['My ninety days',{go:'ninety'}])}`});
+ if(D.live(p))return Object.assign(o,{pg:'deck',s:`Season ${R3[D.season(p)]} &nbsp;·&nbsp; ${esc(p.seasons[D.season(p)].t)}`,b:`<div class="wkt">${weekStars()}<p>${weekSay()}</p></div>${deck()}<div class="dft" data-for="now">${deckFoot()}</div><div class="dft" data-for="past" hidden><p class="fsay s">A day you gave to yourself.</p>${acts(bt('Today’s card'+GT,{a:'totday'}))}${lk(['Open this day',{a:'pastday'}])}</div><div class="dft" data-for="lock" hidden><p class="fsay">${litToday()?'It opens in the morning.':'Complete today’s card, and this one opens tomorrow.'}</p>${acts(bt('Today’s card'+GT,{a:'totday'}))}</div>${lk(['My ninety days',{go:'ninety'}])}`});
  if(myPath()&&litN()>=90)return Object.assign(o,{t:'Your Sky Is Complete',s:'Ninety stars, three constellations',b:skyEnd(p)+lk(['My ninety days',{go:'ninety'}])});
  return Object.assign(o,{b:`<div class="tri rest">${[0,1,2].map(i=>med(i,i===1,'disabled',i-1)).join('')}</div><div class="one"><h2>${p&&p.start?'Another path, when you like':'One small thing a day'}</h2><p>Each day a card waits for you. Open it, do what it asks, and a star is lit. Ninety stars make your sky.</p></div>${acts(bt('Draw my path',{a:'mkpath'}))}<div class="gap2"></div>${focusLn()}${evo().length?lk(['What lies behind me',{go:'history'}]):''}`})};
 /* the card in the middle decides what is said below */
 W.path.drawn=()=>{const b=$('.body',sheet),k=$('.deck',b);if(!k)return;b.classList.add('still');const now=$('.dc.now',k),mid=e=>e.offsetLeft+e.offsetWidth/2-k.clientWidth/2;
  const look=()=>{const c=k.scrollLeft+k.clientWidth/2;let best=now,bd=1e9;$$('.dc',k).forEach(e=>{const q=(e.offsetLeft+e.offsetWidth/2-c)/e.offsetWidth,a=Math.min(1,Math.abs(q));e.style.setProperty('--f',a.toFixed(3));e.style.setProperty('--s',(Math.sign(q)*a).toFixed(3));if(Math.abs(q)<bd){bd=Math.abs(q);best=e}});
-  const w=best.classList.contains('now')?'now':best.classList.contains('lock')?'lock':'past';V.dkn=+best.dataset.n;$$('.dft',b).forEach(e=>{e.hidden=e.dataset.for!==w})};
- k.scrollLeft=mid(now);look();k.addEventListener('scroll',look,{passive:true});V.toDay=()=>k.scrollTo({left:mid(now),behavior:st.classList.contains('rm')?'auto':'smooth'})};
+  const w=best.classList.contains('now')?'now':best.classList.contains('lock')?'lock':'past';V.dkn=+best.dataset.n;$$('.dc',k).forEach(e=>{e.classList.toggle('mid',e===best);$('.nb',e).disabled=e===best});$$('.dft',b).forEach(e=>{e.hidden=e.dataset.for!==w})};
+ k.scrollLeft=mid(now);look();k.addEventListener('scroll',look,{passive:true});V.goDay=n=>{const e=$(`.dc[data-n="${n}"]`,k);if(e)k.scrollTo({left:mid(e),behavior:st.classList.contains('rm')||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};V.toDay=()=>V.goDay(now.dataset.n);
+ k.addEventListener('keydown',e=>{const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(!d)return;e.preventDefault();V.goDay(V.dkn+d)});fitCards();
+ /* today’s pictures are ready before the card is touched */
+ const fc=$('.fc',now);if(fc)['d-face',...[1,2,3].map(i=>'d-'+fc.dataset.c+i)].forEach(n=>{const i=new Image();(V.keep=V.keep||{})[n]=i;i.src=`a/${n}.webp`;i.decode&&i.decode().catch(()=>{})})};
 W.path.on=()=>{const w=D.week();if(D.day().open||!w.soft||!D.live()||V.busy.week||!C.user||V.triedWk===D.weekKey()||!(inPt()||D.get('focus',[]).some(f=>f&&f.t)))return;const k=V.triedWk=D.weekKey();V.busy.week=1;redraw();
  mkWeek(D.weekN(),D.season()).then(r=>{if(r&&!D.get(k,null))D.set(k,{inv:r,ai:1})}).finally(()=>{V.busy.week=0;redrawIf('path')})};
 W.ninety=()=>{const p=myPath(),n=litN(),o={cur:4,t:'My Ninety Days',s:p?`${n} ${n===1?'star':'stars'} lit`:''};if(!p)return Object.assign(o,{b:note('There is no path yet.')+acts(bt('My Path',{go:'path'}))});
@@ -731,7 +753,7 @@ const A={
  keepobg(){const own=val('obown'),g=(V.obg||[]).slice(),o=D.get('focus',[]);if(own&&!g.includes(own)){if(g.length>=3)return toast('Three is enough to begin with. Clear one first.');g.push(own)}D.set('focus',g.map(t=>o.find(x=>x&&x.t===t)||{t,s:''}));delete V.f.obown;V.obg=null;V.fresh=1;openW('birth',1)},
  obnext(v){if(v==='birth'){V.obg=null;delete V.f.obown;V.fresh=1;openW('birth',1)}else{V.b=null;V.fresh=0;openW('welcome',1)}},
  obend(){closeW(true);show(D.chap(0).done?'cosmos':'today')},
- why(v){V.w[v]=!V.w[v];redraw()},
+ why(v){V.w[v]=!V.w[v];v==='wy'&&$('.dc.now.open .fc',sheet)?stepIn(1):redraw()},
  to(v){V.err='';openW(v,1)},
  pers(){const p=D.get('prefs',{});D.patch('prefs',{noPersonal:!p.noPersonal});D.set('daily',null);V.noDaily='';redraw();hook(stack[stack.length-1])},
  keepw(){const k=D.today(),f=D.fortune(k);D.turnWhisper(k,!(f&&f.saved));redraw()},unw(k){D.turnWhisper(k,!D.fortune(k).saved);redraw()},
@@ -841,8 +863,11 @@ const authMsg=x=>{const m=(x&&x.message)||'';return /invalid login/i.test(m)?'Th
 Object.assign(A,{
  /* the day's card */
  tosky(){closeW(true);V.ms=null;show('cosmos');skyMap()},
- dayopen(){if(V.busy.week)return toast('One moment. Kosmia is choosing this week’s cards.');const c=$('.dc.now',sheet);if(!c||c.classList.contains('open'))return;D.setDay({open:1,pr:Object.assign({},D.practice())});c.classList.add('open');$('.dft[data-for="now"]',sheet).classList.add('hush');setTimeout(()=>{redrawIf('path');paint()},st.classList.contains('rm')?0:760)},
- step(v){v=+v;V.step=v<0?null:v;if(v===(D.practice().how||[]).length-1)D.setDay({seen:1});redraw()},
+ dayopen(){if(V.busy.week)return toast('One moment. Kosmia is choosing this week’s cards.');const c=$('.dc.now',sheet);if(!c||c.classList.contains('open'))return;D.setDay({open:1,pr:Object.assign({},D.practice())});c.classList.add('open','lft');$('.dft[data-for="now"]',sheet).classList.add('hush');/* the turn plays to its end; then only the words below change, so that the painting never leaves the screen */
+ let end=0;const foot=()=>{const f=$('.dft[data-for=now]',sheet);if(f&&sheet.contains(c)){f.innerHTML=deckFoot();f.classList.remove('hush')}},fin=()=>{if(end++)return;c.classList.remove('lft');const b=$('.hit',c);b&&b.remove();foot();paint()};
+ if(st.classList.contains('rm')||matchMedia('(prefers-reduced-motion:reduce)').matches)return fin();
+ c.addEventListener('animationend',e=>{if(e.animationName==='flp')fin()});setTimeout(()=>{if(!end)foot()},800);setTimeout(fin,2000)},
+ step(v){v=+v;V.step=v<0?null:v;if(v===(D.practice().how||[]).length-1)D.setDay({seen:1});stepIn()},daygo(v){V.goDay&&V.goDay(+v)},
  dayswap(){const p=D.practice(),w=D.week(),all=X.PRAC.filter(x=>x.t!==p.t&&!w.inv.some(i=>i.t===x.t)),x=all[Math.floor(Math.random()*all.length)],n={id:x.id,t:x.t,sub:x.s,how:x.how,why:''},c=$('.dc.now',sheet);
   const go=()=>{const q=w.inv.findIndex(i=>i.t===p.t);if(q>=0){w.inv[q]=n;w.at=w.at||D.today();delete w.soft;D.setWeek(w)}D.setDay({pr:n,seen:0});V.step=null;V.w={};redrawIf('path');paint()};
   if(st.classList.contains('rm')||!c)return go();c.classList.remove('open');setTimeout(()=>{go();const e=$('.dc.now',sheet);if(e){e.classList.add('flip0');e.classList.remove('open');void e.offsetWidth;e.classList.remove('flip0');e.classList.add('open')}},640)},
@@ -852,7 +877,7 @@ Object.assign(A,{
   c.insertAdjacentHTML('beforeend','<i class="seal drop"></i>');c.classList.add('glow');$('.dft[data-for="now"]',sheet).classList.add('hush');
   setTimeout(()=>{if(!to||!to.isConnected||!c.isConnected)return;const a=c.getBoundingClientRect(),b=to.getBoundingClientRect(),o=sheet.getBoundingClientRect(),e=document.createElement('i');e.className='fly';sheet.append(e);const x0=(a.left+a.width/2-o.left)/scale,y0=(a.top+a.height*.62-o.top)/scale,x1=(b.left+b.width/2-o.left)/scale,y1=(b.top+b.height/2-o.top)/scale,T=(x,y,s,r)=>`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
    e.animate([{transform:T(x0,y0,.3,0),opacity:0},{transform:T(x0,y0-40,1.5,40),opacity:1,offset:.25},{transform:T((x0+x1)/2+90,(y0+y1)/2-30,1.1,150),opacity:1,offset:.65},{transform:T(x1,y1,.5,270),opacity:1}],{duration:1000,easing:'cubic-bezier(.45,.05,.3,1)'}).onfinish=()=>e.remove()},620);setTimeout(end,1640)},
- felt(v){D.setDay({felt:v});redraw()},totday(){V.toDay&&V.toDay()},pastday(){const k=D.lit()[V.dkn-1];if(k)openW('star|'+k)},
+ felt(v){D.setDay({felt:v});$('.dc.now.done .fc',sheet)?stepIn(1):redraw()},totday(){V.toDay&&V.toDay()},pastday(){const k=D.lit()[V.dkn-1];if(k)openW('star|'+k)},
  sn(v){v=+v;if(v===(V.sn||0)||V.busy.sn)return;V.sn=v;if(st.classList.contains('rm'))return redraw();$$('.mdl',sheet).forEach((e,i)=>{e.style.setProperty('--o',(i-v+4)%3-1);e.classList.toggle('on',i===v)});$('.one',sheet).style.cssText='opacity:0;transition:opacity .2s';V.busy.sn=1;setTimeout(()=>{V.busy.sn=0;redraw()},480)},async redrawpath(){V.sn=0;openW('path');await A.mkpath()},
  /* the portrait */
  sel(v){const n=v==='me'?'me':+v,again=n===V.sel;V.sel=n;V.w={};if(again){if(n==='me'&&D.portrait())openW('pread');return}$('.orbit .ctr',sheet).classList.toggle('on',n==='me');$('#selb').innerHTML=selB();ringTo(n,true)},
