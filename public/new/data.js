@@ -94,9 +94,10 @@ const setDay=(o,k=today())=>patch('day:'+k,o);
 const did=x=>{const d=day();if((d.done||{})[x])return;setDay({done:Object.assign({},d.done,{[x]:1})})};
 /* ---------- the path ---------- */
 const path=()=>get('path',null);
-/* a star is lit on each day something was done: a practice explored, an intention set or a page written that day.
+/* a star is lit when the day's one invitation is marked complete. Before the day kept in p.one, an intention or a page was enough,
+   and those stars stay lit.
    One a day; the path's day is the next star to light, so nobody falls behind */
-function lit(p=path()){if(!p||!p.start)return [];const o=[],e=p.status==='ended'&&p.endedOn?p.endedOn:today(),W={};(S.journal||[]).forEach(j=>{if(j.day&&(j.body||'').trim()&&(!j.at||today(new Date(j.at))===j.day))W[j.day]=1});for(let k=p.start,i=0;k<=e&&i<1500&&o.length<90;k=addD(k,1),i++){const x=get('day:'+k,{});if((x.prs&&x.prs.length)||((x.done||{}).practice&&x.pr)||x.int||W[k])o.push(k)}return o}
+function lit(p=path()){if(!p||!p.start)return [];const o=[],e=p.status==='ended'&&p.endedOn?p.endedOn:today(),W={};(S.journal||[]).forEach(j=>{if(j.day&&(j.body||'').trim()&&(!j.at||today(new Date(j.at))===j.day))W[j.day]=1});for(let k=p.start,i=0;k<=e&&i<1500&&o.length<90;k=addD(k,1),i++){const x=get('day:'+k,{});if(((x.done||{}).practice&&x.pr)||(!(p.one&&k>=p.one)&&((x.prs&&x.prs.length)||x.int||W[k])))o.push(k)}return o}
 function pathDay(p=path()){if(!p||!p.start)return 0;const l=lit(p);return Math.min(90,l.length+(l[l.length-1]===today()?0:1))}
 const season=(p=path())=>p&&p.seasons?Math.min(2,Math.floor((Math.max(1,pathDay(p))-1)/30)):0;
 const weekN=(p=path())=>Math.floor((Math.max(1,Math.min(90,pathDay(p)))-1)/7)+1;
@@ -109,7 +110,9 @@ function week(){const k=weekKey(),w=get(k,null);if(w)return w;const p=path();
 const setWeek=w=>set(weekKey(),w);
 /* today's practice: one chosen today, else the next open invitation of the week */
 function practice(){const d=day();if(d.pr)return d.pr;const w=week(),o=w.inv.filter(i=>!i.st);const i=o.length?o[0]:null;
- if(i)return Object.assign({wk:weekKey()},i);const c=X.PRAC[Math.abs(dn(today()))%X.PRAC.length];return {id:c.id,t:c.t,sub:c.s,how:c.how,why:''}}
+ if(i)return Object.assign({wk:weekKey()},i);
+ if(live()){const p=path(),x=fromCat((X.SEASONS.find(s=>s.t===p.seasons[season()].t)||X.SEASONS[season()]).q,weekKey()+':'+pathDay(),1,w.inv.map(i=>i.t))[0];if(x)return x}
+const c=X.PRAC[Math.abs(dn(today()))%X.PRAC.length];return {id:c.id,t:c.t,sub:c.s,how:c.how,why:''}}
 /* ---------- the Inner Cosmos ---------- */
 const QID=(c,i)=>`C0${c+1}Q${String(i+1).padStart(2,'0')}`;
 const ans=()=>get('ans',{});
