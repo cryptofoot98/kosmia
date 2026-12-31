@@ -517,7 +517,7 @@ const cxSeen=e=>{const now=Object.keys(e),old=D.get('cxseen',null);if(!old){D.se
 W.crystals=()=>{const e=earned(),n=Object.keys(e).length,nw=V.cxnew||(V.cxnew=cxSeen(e));
  return {cur:4,pg:'cx',t:'My Crystals',s:'Your collected treasures along the journey.',b:`<p class="gct"><i></i>${n} of 18 collected<i class="r"></i></p><div class="gx">${CXO.map((k,i)=>cxCell(k,i,e,nw.includes(k))).join('')}</div>`}};
 const cxStill=()=>st.classList.contains('rm')||matchMedia('(prefers-reduced-motion:reduce)').matches;
-W.crystals.drawn=()=>{const b=$('.body',sheet),g=$('.gx',b),look=()=>sheet.classList.toggle('gsc',b.scrollTop>6),nw=V.cxnew||[];
+W.crystals.drawn=()=>{new Image().src='a/g-torn.webp';const b=$('.body',sheet),g=$('.gx',b),look=()=>sheet.classList.toggle('gsc',b.scrollTop>6),nw=V.cxnew||[];
  /* a page begins at its crown; coming back from a stone, or with a new one, the cabinet stands where that stone is */
  let y=V.cxs||0;V.cxs=0;if(nw.length){const c=$(`.gc[data-k="${nw[nw.length-1]}"]`,g);if(c){const r=CXO.indexOf(c.dataset.k)/3|0;y=r?g.offsetTop+(CXL.y[r-1]-365)*CXL.k+22:0}}
  b.scrollTop=y;look();b.onscroll=()=>{if(sheet.dataset.pg==='cx')look()};
