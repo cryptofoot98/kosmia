@@ -446,7 +446,7 @@ function skyMap(dir){const p=myPath(),n=litN(),sk=skyN(),done=n>=90,cs=p?Math.mi
  for(let v=1;v<=12;v++){const q=wkDay(v),i=q-s*30-1;if(i<0||i>29)continue;const [x,y]=g.p[i],[a,b]=(g.st||{})[i]||(()=>{const u=x-395||1,z=y-390,r=Math.hypot(u,z);return [Math.max(70,Math.min(714,x+u/r*58)),y+z/r*58]})();h+=`<i class="mc${n>=q?' on':''}" style="left:${a}px;top:${b}px;--d:${v*.9}s;background-image:url(a/n-cx-${WKX[v-1]}.webp)"></i>`}
  h+=`<i class="mc big${whole?' on':''}" style="left:252px;top:100px;background-image:url(a/n-cx-${SSX[s]}.webp)"></i>${s===2?`<i class="mc big${n>=90?' on':''}" style="left:534px;top:100px;--d:2s;background-image:url(a/n-cx-${WKX[12]}.webp)"></i>`:''}`;
  h+=`<button class="md${whole?' on':''}" data-go="${whole?'chapter|'+s:'ninety'}" aria-label="${f[1]}"><img src="a/n-md-${f[0]}.webp" alt=""></button>`;
- if(lock)h+=`<i class="lock" style="left:${g.lock[0]}px;top:${g.lock[1]}px"></i>`;
+ if(lock)h+=`<i class="slk" style="left:${g.lock[0]}px;top:${g.lock[1]}px"></i>`;
  const in30=k,ti=p?esc(p.seasons[s].t):['The first season','The second season','The third season'][s];
  const say=!p?(D.get('pathdraft',null)?'Your path is drawn. Begin it, and light the first star.':'Ninety stars wait to be lit, one for each day you give to yourself.'):done?`Ninety stars. Your ${ORD[sk]||'next'} sky is complete.`:s>cs?`Opens when ${figOf(sk,s-1)[1]} is whole.`:s<cs?'Thirty stars. The constellation is whole.':in30===0&&!td?'Light the first star today.':td?`Star ${in30} of 30 is lit. The next one waits for tomorrow.`:`Star ${in30+1} of 30 waits for you today.`;
  h+=`<div class="mcap"><span class="lc">Season ${['I','II','III'][s]} &nbsp;·&nbsp; ${ti}</span><b>${f[1]}</b><em>${say}</em></div>`;$('.dyn',e).innerHTML=h;
