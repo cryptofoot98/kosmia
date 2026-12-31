@@ -1,0 +1,3 @@
+S=" Keep every shape and every position of the reference exactly as it is, the same size and the same place in the canvas; change only what is asked. The painting still fills the whole square canvas."
+j('sp-m4b',['raw/sp-m4.png'],'1024x1024',"The same place before the flower has opened: in the same spot, one large tightly closed dusty-pink rosebud on its stem with the same leaves around it, in quieter blue moonlight."+S)
+j('sp-m3b',['raw/sp-m3.png'],'1024x1024',"The same mountain in the deep blue hour before sunrise: no sun and no amber light, the sky deep navy softening to dusty blue, the snow in quiet blue shadow, the flowers and the compass in the same places in quiet blue light."+S)
