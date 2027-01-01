@@ -17,6 +17,7 @@ NEW=open(H+'home.css',encoding='utf-8').read()
 h=sub(h,"@media(prefers-reduced-motion:reduce)",NEW+"\n@media(prefers-reduced-motion:reduce)")
 h=sub(h,'<main id="app" aria-label="Kosmia, Living Universe, Version 2"></main>','<main id="frame" aria-label="Kosmia"><canvas id="scene" aria-hidden="true"></canvas><div id="app"></div></main>')
 h=sub(h,'<script src="app.js"></script>','<script src="app.js"></script><script src="scene.js"></script>')
+h=sub(h,'<script src="/sky.js"></script>','<script src="/sky.js"></script><script src="/forecast.js"></script>')   # the horoscopes of the main app
 open(O+'index.html','w',encoding='utf-8',newline='\n').write(h)
 # ---------- app.js ----------
 s=open(R+'app.js',encoding='utf-8').read()
@@ -35,6 +36,10 @@ s=sub(s,"app.addEventListener('scroll', e => { if (e.target.id === 'screen') app
 s=sub(s,"document.addEventListener('keydown', e => { if (e.key === 'Escape' && stack.length && !(stack[0] === 'welcome')) close(); });","document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (stack.length) { if (stack[0] !== 'welcome') close(); } else ACT.home(); });")
 s=sub(s," if (!S.phase || !S.days[ymd()]) {"," S.tab = '';   // Kosmia always opens on the landscape\n if (!S.phase || !S.days[ymd()]) {")
 s=sub(s,"/* sideways on the Today picture changes morning and evening; sideways on the sky changes constellation; a sheet is pulled down */","/* sideways on Today changes morning and evening; sideways on the sky changes constellation; a sheet or a place is pulled down */")
+# the horoscope, the profile and the subscription page; About keeps only what is about Kosmia
+s=sub(s,"function begin() {",open(H+'more.js',encoding='utf-8').read()+"function begin() {")
+a=s.index("<div class=\"rows\">${C ? act('My account', signed() ? 'Signed in · saved across your devices'"); b=s.index("${act('Move to the next day'",a)
+s=s[:a]+'<div class="rows">'+s[b:]
 s=sub(s,"window.KV = {get S() { return S; }, J, day, chart, open, go, ACT, P, written};","window.KV = {get S() { return S; }, J, day, chart, open, go, ACT, P, written, now};")
 open(O+'app.js','w',encoding='utf-8',newline='\n').write(s)
 for f in ['text.js','engine.js','daysky.js']: shutil.copyfile(R+f,O+f)

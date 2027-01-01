@@ -4,7 +4,7 @@
 .home{position:absolute;inset:0;z-index:1;color:#f8eeda}
 .top{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 22px}
 .top .brand{margin:0;font-size:18px;letter-spacing:.34em;text-shadow:0 1px 10px rgb(16 34 52 / .5)}
-.top .tools{display:flex;gap:8px}.top button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:19px;padding:0}.top .info{font-size:16px}
+.top .tools{display:flex;gap:8px}.top button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:19px;padding:0}.top .prof svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .hello{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));left:22px;max-width:216px;text-shadow:0 1px 12px rgb(16 34 52 / .55)}
 .hello .eyebrow{color:#f3dfae;margin-bottom:5px}.hello h1{font-size:29px;line-height:1.08;font-weight:400;margin:0}
 .mooncard{position:absolute;top:calc(62px + env(safe-area-inset-top,0px));right:14px;width:124px;border-radius:16px;padding:9px 10px 10px;text-align:left;display:grid;grid-template-columns:26px 1fr;column-gap:8px;row-gap:5px;align-items:center}
@@ -13,7 +13,10 @@
 .mooncard .moonsvg circle{fill:rgb(34 57 71 / .16);stroke:currentColor;stroke-opacity:.55}.mooncard .moonsvg path{fill:#f1e3bd}.dusk .mooncard .moonsvg circle{fill:rgb(255 255 255 / .08)}
 .lower{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));transition:opacity .3s,transform .3s}
 .away .lower{opacity:0;transform:translateY(14px);pointer-events:none}.back .lower{animation:fade .4s ease-out}
-.daycard{display:flex;align-items:center;gap:13px;width:min(252px,100%);border-radius:18px;padding:9px 14px 9px 9px;text-align:left;margin-bottom:9px}
+.duo{display:flex;gap:8px;align-items:stretch;margin-bottom:9px}
+.daycard{display:flex;align-items:center;gap:13px;flex:1;min-width:0;border-radius:18px;padding:9px 12px 9px 9px;text-align:left}
+.horo{flex:none;width:92px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px}
+.horo .ico{font:27px/28px var(--sym);color:#7a6230;transition:color 1.5s}.dusk .horo .ico{color:#ecd197}.horo b{font-weight:400;font-size:14px;white-space:nowrap}.horo small{font:10px var(--sans);opacity:.86;white-space:nowrap}
 .daycard .cardflip{width:52px;height:72px}.daycard .card-symbol{font-size:24px}.daycard .cardface small{font-size:6.5px;margin-top:5px}.daycard .cardface{padding:3px}.daycard .cardface:before{inset:3px}
 .daycard .copy{display:block;flex:1;min-width:0}.daycard .eyebrow{display:block;font-size:10px;opacity:.78;margin-bottom:3px}.daycard strong{display:block;font-weight:400;font-size:17px;line-height:1.16;margin-bottom:5px}
 .daycard .text-action{display:block;font-size:11.5px;color:inherit;opacity:.85}
@@ -30,6 +33,12 @@
 .panel .cosmos-hero{background:rgb(20 40 59 / .72);padding-top:32px}
 .panel .oracle-hero{height:auto;min-height:0;background-image:none;background-color:rgb(20 40 59 / .72);padding:36px 22px 18px}
 .panel .journey-hero{min-height:0;background-image:none;background-color:rgb(20 40 59 / .72);padding-top:32px}
+.sheet .hper{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 0 4px}.sheet .hper button{padding:8px 2px;font-size:13px}.sheet .hcat{margin:8px 0 4px}.sheet .hcat .chip{padding:7px 11px}
+.signs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:2px 0 14px}.signs button{font:10px var(--sans);letter-spacing:.04em;color:#59635f;border:1px solid #c2af84;border-radius:12px;background:#f9f4e9;padding:7px 0 6px}.signs button i{display:block;font:normal 21px/24px var(--sym);color:#a58a54}.signs .sel{background:#263e50;color:#f2e7cc;border-color:#263e50}.signs .sel i{color:#ecd197}
+.sheet .mylights{text-align:center;font:13px var(--sans);color:#59635f;margin:0 0 10px}
+.sheet .inc{margin:4px 0 12px;padding:0 0 0 18px;font-size:15px;line-height:1.45}.sheet .inc li{margin:0 0 5px}.sheet .inc li::marker{color:#a58a54}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0 12px}.plan{position:relative;border:1px solid #c2af84;border-radius:14px;background:#f9f4e9;padding:16px 6px 12px;text-align:center}.plan.best{border-color:#263e50}.plan i{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font:normal 10px var(--sans);letter-spacing:.08em;background:#263e50;color:#f2e7cc;border-radius:10px;padding:3px 9px;white-space:nowrap}.plan b{display:block;font-weight:400;font-size:17px}.plan strong{display:block;font-weight:400;font-size:26px;color:#263e50;margin:2px 0 3px}.plan small{display:block;font:12px/1.5 var(--sans);color:#59635f}
+.sheet .primary[disabled]{opacity:.55}
 .toast{bottom:auto!important;top:calc(10px + env(safe-area-inset-top,0px))}
 @media(max-height:620px){.hello h1{font-size:26px}.tile{height:72px}}
 @media(max-width:350px){.tile b{font-size:12.5px}.tile small{font-size:9px;letter-spacing:-.01em}.dock{gap:6px}.lower{left:9px;right:9px}}
