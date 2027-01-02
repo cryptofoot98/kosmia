@@ -3,7 +3,7 @@
    Kosmia's writer wrote for the sign (/api/horoscope, written once for everyone of that sign and kept for the period). */
 const HSIGN = K.SIGN_NAMES.map(s => s.toLowerCase());
 const HPER = [['daily', 'Today'], ['weekly', 'Week'], ['monthly', 'Month'], ['yearly', 'Year']];
-const HCAT = [['overview', 'Overview'], ['love', 'Love'], ['family', 'Family'], ['health', 'Wellbeing'], ['career', 'Work'], ['money', 'Money']];
+const HCAT = [['overview', 'Overview', 'compass'], ['love', 'Love', 'rings'], ['family', 'Family', 'lantern'], ['health', 'Wellbeing', 'lily'], ['career', 'Work', 'key'], ['money', 'Money', 'casket']];
 const HKEY = 'kosmia-v3-horoscope';
 const HZ = (() => { try { return JSON.parse(localStorage.getItem(HKEY)) || {}; } catch (e) { return {}; } })(), hAsk = {};
 const ownSign = () => chart() ? pl('Sun').sign : null;
@@ -29,29 +29,6 @@ function horo(si, cat, period) {
  h.wait = hAsk[id] === 1;
  return h;
 }
-SH.horoscope = () => {
- const si = hsign(), own = ownSign(), mine = si === own, period = V.hp || 'daily', cat = V.hc || 'overview', h = horo(si, cat, period);
- const seg = (l, cur, a) => l.map(([k, n]) => `<button data-a="${a}:${k}" class="${k === cur ? 'selected' : ''}" aria-pressed="${k === cur}">${n}</button>`).join('');
- return {h: sheet(sgn(si), `<div class="medallion">${SG[si]}</div>
- <div class="time-switch hper" role="group" aria-label="Period">${seg(HPER, period, 'hper')}</div>
- <div class="chips hcat" role="group" aria-label="Area of life">${HCAT.map(([k, n]) => `<button class="chip ${k === cat ? 'sel' : ''}" data-a="hcat:${k}" aria-pressed="${k === cat}">${n}</button>`).join('')}</div>
- <h3>${hhead(period, h.per)}</h3>
- ${h.wait ? '<p class="src" role="status">Kosmia is writing this horoscope…</p>' : `${paras(h.body)}${src('To keep in mind', esc(h.focus))}<h3>A question to carry</h3><p>${esc(h.reflection)}</p>`}
- <details${own == null ? ' open' : ''}><summary>Read another sign<small>${mine ? 'A partner, a friend, your Rising sign' : 'You are reading ' + sgn(si)}</small></summary><div class="signs">${SG.map((g, i) => `<button data-a="hsign:${i}" class="${i === si ? 'sel' : ''}" aria-pressed="${i === si}" aria-label="${sgn(i)}${i === own ? ', your sign' : ''}"><i>${g}</i>${sgn(i).slice(0, 3)}</button>`).join('')}</div></details>
- ${mine || own == null ? '' : secondary('Back to ' + sgn(own) + ', my sign', 'hsign:' + own)}
- ${h.ai || !C || signed() ? '' : secondary('Sign in for the written horoscope', 'push:account')}
- ${notice((h.ai ? 'Written by Kosmia’s AI writer from the real sky of this period, for everyone born under ' : 'A general text from the real sky of this period, for everyone born under ') + sgn(si) + '. The card on the home screen is the one read from your whole chart. Symbolic reflection, not a prediction.')}`,
- 'Horoscope · ' + (mine ? (isSample() ? 'sample chart' : 'your Sun sign') : own == null ? 'choose a sign' : 'another sign'))};
-};
-
-/* ---------- the profile: who you are here, and everything you can set ---------- */
-SH.profile = () => {
- const c = chart(), p = S.profile, n = p && p.name ? String(p.name).trim() : '', ri = c && c.ang ? rising() : null;
- const lights = c ? ['Sun in ' + sgn(pl('Sun').sign), 'Moon in ' + moonTxt(c)].concat(ri != null ? ['Rising in ' + sgn(ri)] : []).join(' · ') : '';
- const born = p ? (isSample() ? 'Sample chart · add your own' : [n, hday(p.birth.date, {day: 'numeric', month: 'long', year: 'numeric'}), p.birth.place].filter(Boolean).map(esc).join(' · ')) : 'Not yet added';
- return {h: sheet(n ? esc(n) : 'Your profile', `${c ? `<div class="medallion">${SG[pl('Sun').sign]}</div><p class="mylights">${lights}</p>` : ''}
- <div class="rows">${C ? act('My account', signed() ? 'Signed in · ' + esc(C.user.email || '') : 'Sign in or create an account', '◉', 'push:account', signed()) : ''}${act('My details', born, '☉', 'push:birth')}${act('Morning reminder', RS && RS.on ? 'On, at ' + RS.hour + ':00' : 'Off · one quiet line about your day', '☼', 'push:remind', !!(RS && RS.on))}${act('Subscription', 'You are on Free · see Kosmia+', '✧', 'push:premium')}${act('About Kosmia', 'How your texts are made, and your privacy', '❋', 'push:info')}</div>`, 'Profile and settings')};
-};
 /* the subscription page: the plan you are on, what each level holds, and the two ways to pay when payment opens */
 SH.premium = () => ({h: sheet('Subscription', `${src('Your plan', 'Free. Nothing is charged, and nothing will be without your clear agreement.')}
  <h3>Free</h3><ul class="inc">${T.PREMIUM.free.concat(['Your sign’s horoscope for the day, week, month and year']).map(x => `<li>${esc(x)}</li>`).join('')}</ul>

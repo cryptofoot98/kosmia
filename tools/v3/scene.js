@@ -43,9 +43,19 @@ function between(keys, h) {
  }
  return [keys[0][1], keys[0][1], 0];
 }
-const SKY = [[RISE - 1.3, 'night'], [RISE - .2, 'dawn'], [RISE + 1.5, 'day'], [SET - 1.7, 'day'], [SET - .35, 'gold'], [SET + .45, 'dawn'], [SET + 1.3, 'night']];
-const LAND = [[RISE - 1.1, 'lnight'], [RISE + .25, 'lgold'], [RISE + 1.7, 'lday'], [SET - 1.8, 'lday'], [SET - .3, 'lgold'], [SET + 1.2, 'lnight']];
+const SKY = [[RISE - 1.3, 'night'], [RISE - .2, 'dawn'], [RISE + .9, 'dawn'], [RISE + 3.4, 'day'], [SET - 2.6, 'day'], [SET - .35, 'gold'], [SET + .45, 'dawn'], [SET + 1.3, 'night']];
+const LAND = [[RISE - 1.1, 'lnight'], [RISE + .25, 'lgold'], [RISE + 1, 'lgold'], [RISE + 4, 'lday'], [SET - 4, 'lday'], [SET - .3, 'lgold'], [SET + 1.2, 'lnight']];
 const TINT = {lday: [255, 250, 240, 1], lgold: [255, 208, 170, .96], lnight: [104, 122, 164, .62]};
+/* the light itself, by the hour: how it colours what it falls on, its own colour, the strength of its glow and of its rays */
+const LIGHT = [[RISE - 1.2, [1, 1, 1], [255, 190, 130], 0, 0], [RISE, [1.06, .99, .93], [255, 192, 132], .5, .4], [RISE + 1.5, [1.15, 1.07, .9], [255, 214, 138], .62, .95], [RISE + 3.5, [1.13, 1.09, .93], [255, 224, 152], .55, .9],
+ [RISE + 6.5, [1.06, 1.07, 1.04], [255, 242, 210], .36, .5], [SET - 3.2, [1.1, 1.06, .95], [255, 224, 164], .44, .6], [SET - 1.1, [1.19, 1.02, .8], [255, 188, 108], .68, 1], [SET - .1, [1.08, .94, .88], [255, 158, 112], .6, .55], [SET + .8, [1, .98, 1], [255, 150, 110], .06, 0], [SET + 1.2, [1, 1, 1], [255, 190, 130], 0, 0]];
+/* the tint of the windows' glass at each hour: its top and its foot */
+const GLASS = [[0, [20, 38, 74], [40, 46, 92]], [RISE - 1.6, [24, 40, 78], [48, 48, 92]], [RISE, [54, 58, 106], [110, 80, 112]], [RISE + 2.5, [42, 74, 116], [94, 88, 120]], [RISE + 6, [38, 78, 118], [70, 92, 118]], [SET - 3.4, [40, 72, 116], [84, 86, 122]], [SET - 1, [52, 58, 108], [112, 76, 108]], [SET, [50, 48, 100], [108, 66, 106]], [SET + 1, [36, 42, 84], [72, 58, 98]], [SET + 2.4, [20, 38, 74], [40, 46, 92]], [24, [20, 38, 74], [40, 46, 92]]];
+function glassAt(h) { h = ((h % 24) + 24) % 24; let i = 0; while (i < GLASS.length - 2 && GLASS[i + 1][0] <= h) i++; const a = GLASS[i], b = GLASS[i + 1], k = clamp((h - a[0]) / (b[0] - a[0]), 0, 1); return [1, 2].map(j => a[j].map((v, n) => Math.round(lerp(v, b[j][n], k))).join(' ')); }
+function lightAt(h) {
+ if (h <= LIGHT[0][0] || h >= LIGHT[LIGHT.length - 1][0]) return LIGHT[0]; let i = 0; while (LIGHT[i + 1][0] < h) i++;
+ const a = LIGHT[i], b = LIGHT[i + 1], k = sm((h - a[0]) / (b[0] - a[0])); return [h, a[1].map((v, j) => lerp(v, b[1][j], k)), a[2].map((v, j) => lerp(v, b[2][j], k)), lerp(a[3], b[3], k), lerp(a[4], b[4], k)];
+}
 const weight = (m, n) => (m[0] === n ? 1 - m[2] : 0) + (m[1] === n ? m[2] : 0);
 
 /* ---------- geometry ---------- */
@@ -58,15 +68,15 @@ function layout() {
  const s = Math.max(W / (SPAN * PW), H * .44 / (PH * (1 - HOR))), lw = PW * s, lh = PH * s, ly = H - lh, yh = ly + HOR * lh, bottom = yh + .05 * lh, side = Math.max(W, bottom);
  G = {s, lx: (W - lw) / 2, ly, lw, lh, yh, sky: [(W - side) / 2, bottom - side, side], peak: yh * .58};
  const old = clouds.splice(0);
- CLOUD.forEach(([n, x, y, size, speed], i) => { const im = IM[n]; if (!im) return; const w = size * W * 1.25, h = w * im.height / im.width; clouds.push({n, im, w, h, x: old[i] && old[i].n === n ? old[i].x : x * (W + w) - w, y, v: speed * D * .55}); });
+ CLOUD.forEach(([n, x, y, size, speed], i) => { const im = IM[n]; if (!im) return; const w = size * W * 1.25 * Math.min(1, Math.max(.62, G.yh / (370 * D))), h = w * im.height / im.width; clouds.push({n, im, w, h, x: old[i] && old[i].n === n ? old[i].x : x * (W + w) - w, y: Math.max(y, ((126 + 7 * (i % 3)) * D + h * .5) / (G.yh * .92)), v: speed * D * .55}); });
  if (gl) gl.viewport(0, 0, W, H); else layout2d();
  lastLit = -1;
 }
 /* the light of the hour: worked out when the minute changes, not on every frame */
 function relight(h) {
  const sk = between(SKY, h), ld = between(LAND, h), night = weight(ld, 'lnight'), ta = TINT[ld[0]], tb = TINT[ld[1]];
- L = {sk, ld, night, gold: weight(ld, 'lgold'), stars: weight(sk, 'night'), tint: ta.map((v, i) => lerp(v, tb[i], ld[2])), top: lerp(.62, .34, weight(sk, 'night')), h};
- frame.classList.toggle('dusk', night > .4); frame.style.setProperty('--pg', (.74 + .16 * night).toFixed(2));
+ L = {sk, ld, night, gold: weight(ld, 'lgold'), stars: weight(sk, 'night'), tint: ta.map((v, i) => lerp(v, tb[i], ld[2])), top: lerp(.6, .22, weight(sk, 'night')), li: lightAt(h), h};
+ frame.classList.toggle('dusk', night > .4); { const g = glassAt(h); frame.style.setProperty('--ga', g[0]); frame.style.setProperty('--gb', g[1]); }
  paintMoon(); if (gl) glMoon(); else relight2d();
 }
 /* the painted full moon, lit as tonight's real Moon is lit */
@@ -80,11 +90,11 @@ const lit = () => (1 - Math.cos(phase * Math.PI / 180)) / 2;
 /* where the sun and the moon stand */
 function bodies(h) {
  const u = (h - RISE) / (SET - RISE), n0 = SET + .3, n1 = RISE + 24 - .3, hh = h < RISE + 1 ? h + 24 : h, v = (hh - n0) / (n1 - n0), o = {};
- const at = (k, xr, xs, pk) => ({x: G.lx + G.lw * lerp(xr, xs, k), y: G.yh - (G.yh - pk) * Math.sin(Math.PI * k) + 10 * D * (k < 0 || k > 1 ? 1 : 0), alt: Math.sin(Math.PI * clamp(k, 0, 1))});
+ const at = (k, xr, xs, pk) => ({x: G.lx + G.lw * lerp(xr, xs, k > 0 ? Math.sqrt(k) : k), y: G.yh - (G.yh - pk) * Math.sin(Math.PI * k) + 10 * D * (k < 0 || k > 1 ? 1 : 0), alt: Math.sin(Math.PI * clamp(k, 0, 1))});
  if (u > -.07 && u < 1.07) o.sun = at(u, .80, .44, G.peak);
  if (v > -.05 && v < 1.05) o.moon = at(v, .78, .42, G.peak * .94);
- if (o.sun) { const low = 1 - o.sun.alt; o.sun.low = low; o.sun.up = o.sun.y < G.yh + 4 * D; o.sun.I = o.sun.up ? .3 + .6 * Math.pow(low, 1.5) : 0; o.sun.rgb = o.sun.alt < .5 ? [255, 214, 150] : [255, 240, 205]; }
- if (o.moon) { o.moon.up = o.moon.y < G.yh + 4 * D; o.moon.I = o.moon.up ? (.18 + .4 * lit()) * clamp(L.night * 1.5, 0, 1) : 0; o.moon.a = clamp(L.night * 1.6 + .35, 0, 1); }
+ if (o.sun) { const low = 1 - o.sun.alt; o.sun.low = low; o.sun.up = o.sun.y < G.yh + 4 * D; o.sun.I = o.sun.up ? .5 + .5 * Math.pow(low, 1.2) : 0; o.sun.rgb = L.li[2]; }
+ if (o.moon) { o.moon.up = o.moon.y < G.yh + 4 * D; o.moon.I = o.moon.up ? (.5 + .4 * lit()) * clamp(L.night * 1.5, 0, 1) : 0; o.moon.a = clamp(L.night * 1.6 + .35, 0, 1); }
  return o;
 }
 function drift(dt) { if (!RM) clouds.forEach(o => { o.x += o.v * dt; if (o.x > W + 4) o.x = -o.w - 4; }); }
@@ -100,6 +110,14 @@ void main(){vec2 uv=(px-sky.xy)/sky.z;vec3 c=mix(texture2D(a,uv).rgb,texture2D(b
   if(r>.62){vec2 o=vec2(h1(cell+3.1),h1(cell+7.7))*.7+.15;float dist=length((f-o)*30.0),tw=.3+.7*(.5+.5*sin(t*(.6+1.8*h1(cell+1.3))+r*40.0));
    c+=vec3(.96,.92,.82)*(1.0-smoothstep(0.0,.6+.85*h1(cell+5.5),dist))*tw*stars*(1.0-smoothstep(yh*.72,yh,px.y));}}
  gl_FragColor=vec4(c,1.0);}`;
+/* light laid over the finished picture, twice: first it colours and lifts what it falls on, then the glow and the rays of its source */
+const FS_LIGHT = `precision highp float;uniform vec3 g,lc;uniform vec4 l;uniform float d,t,mode,mo,yh;varying vec2 px;
+float h1(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5453);}
+void main(){vec2 v=(px-l.xy)/d;float r=length(v),n=(h1(px)-.5)/255.0;
+ if(mode<.5){float up=clamp(1.0-px.y/yh,0.0,1.0);vec3 k=mix(g,vec3(1.03,1.03,1.06)*max(g.g,1.0),min(1.0,up*1.3)*.85)+lc*l.z*(smoothstep(-60.0,200.0,v.y)*.34*exp(-r/330.0)+.05*exp(-r/120.0));gl_FragColor=vec4(clamp(k*.5,0.0,1.0)+n,1.0);return;}
+ float a=atan(v.y,v.x),q=t*mo,b=(.5+.5*sin(a*7.0+1.3*sin(a*3.0+q*.05)+q*.07))*(.5+.5*sin(a*16.0-q*.05+sin(a*5.0)))+.55*pow(.5+.5*sin(a*27.0+q*.04),3.0)*(.5+.5*sin(a*4.0+q*.03));
+ float ray=b*exp(-r/240.0)*smoothstep(26.0,70.0,r),glow=.34*exp(-r/46.0)+.13*exp(-r/190.0);
+ gl_FragColor=vec4(lc*(glow*l.z+ray*l.w*.44)+n,1.0);}`;
 const FS_SPRITE = 'precision mediump float;uniform sampler2D a;uniform vec4 tint;varying vec2 q;void main(){gl_FragColor=texture2D(a,q)*tint;}';
 const FS_LAND = `precision highp float;uniform sampler2D a,b,glow,wat;uniform float k,night,t,hor,bot,pxu,mo;uniform vec4 sun,moon;uniform vec3 sunc,moonc;uniform vec4 tr[4];uniform vec2 tw[4];varying vec2 q;
 float tree(vec2 u,vec4 r,vec2 w){float f=smoothstep(r.x,r.x+.035,u.x)*(1.0-smoothstep(r.y-.035,r.y,u.x))*pow(clamp((r.w-u.y)/(r.w-r.z),0.0,1.0),1.5)*smoothstep(r.z-.03,r.z,u.y);
@@ -130,7 +148,7 @@ function texture(src) {
  return t;
 }
 function glInit() {
- PR = {sky: program(FS_SKY), sprite: program(FS_SPRITE), land: program(FS_LAND)}; TX = {};
+ PR = {sky: program(FS_SKY), sprite: program(FS_SPRITE), land: program(FS_LAND), light: program(FS_LIGHT)}; TX = {};
  quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
  const hc = mk(128, 128), q = hc.getContext('2d'), g = q.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = g; q.fillRect(0, 0, 128, 128); TX.halo = texture(hc);
@@ -148,8 +166,8 @@ function glow(x, y, r, rgb, a) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); s
 function drawGL(t, B) {
  const full = [0, 0, W, H], WHITE = [255, 255, 255], s = PR.sky, l = PR.land;
  use(s, full, [['a', TX[L.sk[0]]], ['b', TX[L.sk[1]]]]); gl.uniform1f(s.u.k, L.sk[2]); gl.uniform1f(s.u.top, L.top); gl.uniform1f(s.u.stars, L.stars); gl.uniform1f(s.u.t, t); gl.uniform1f(s.u.yh, G.yh); gl.uniform1f(s.u.d, D); gl.uniform3f(s.u.sky, G.sky[0], G.sky[1], G.sky[2]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
- if (B.sun) { const sz = (104 + 22 * B.sun.low) * D; glow(B.sun.x, B.sun.y, (130 + 90 * B.sun.low) * D, B.sun.low > .5 ? [255, 214, 160] : [255, 240, 208], .5 + .25 * B.sun.low); sprite(TX.sun, B.sun.x - sz / 2, B.sun.y - sz / 2, sz, sz, WHITE, 1); }
- if (B.moon) { const sz = 50 * D; glow(B.moon.x, B.moon.y, 90 * D, [214, 224, 244], (.1 + .28 * lit()) * B.moon.a); sprite(TX.moonlit, B.moon.x - sz / 2, B.moon.y - sz / 2, sz, sz, WHITE, B.moon.a); }
+ if (B.sun) { const sz = (104 + 22 * B.sun.low) * D; glow(B.sun.x, B.sun.y, (120 + 70 * B.sun.low) * D, L.li[2], .3); sprite(TX.sun, B.sun.x - sz / 2, B.sun.y - sz / 2, sz, sz, WHITE, 1); }
+ if (B.moon) { const sz = 56 * D; glow(B.moon.x, B.moon.y, 110 * D, [214, 226, 250], (.28 + .22 * lit()) * B.moon.a); sprite(TX.moonlit, B.moon.x - sz / 2, B.moon.y - sz / 2, sz, sz, WHITE, B.moon.a); }
  clouds.forEach(o => sprite(TX[o.n], o.x, o.y * G.yh * .92 - o.h * .5, o.w, o.h, L.tint, L.tint[3]));
  use(l, [G.lx, G.ly, G.lw, G.lh], [['a', TX[L.ld[0]]], ['b', TX[L.ld[1]]], ['glow', TX.glow], ['wat', TX.water]]);
  gl.uniform1f(l.u.k, L.ld[2]); gl.uniform1f(l.u.night, clamp(L.night * 1.25, 0, 1)); gl.uniform1f(l.u.t, t); gl.uniform1f(l.u.hor, HOR); gl.uniform1f(l.u.bot, WBOT); gl.uniform1f(l.u.pxu, D / G.lw); gl.uniform1f(l.u.mo, RM ? 0 : 1);
@@ -157,7 +175,19 @@ function drawGL(t, B) {
  light('sun', B.sun); light('moon', B.moon);
  gl.uniform4fv(l.u.tr, new Float32Array(SWAY.flatMap(r => r.slice(0, 4)))); gl.uniform2fv(l.u.tw, new Float32Array(SWAY.flatMap(r => r.slice(4))));
  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+ shine(t, B);
 }
+
+/* the sun by day; by night the moon, a thin one less than a full one, and never so little that the night is dull */
+function shine(t, B) {
+ const s = PR.light, pass = (m, g, c, x, y, a, b) => { use(s, [0, 0, W, H], []); gl.uniform3f(s.u.g, g[0], g[1], g[2]); gl.uniform3f(s.u.lc, c[0] / 255, c[1] / 255, c[2] / 255); gl.uniform4f(s.u.l, x, y, a, b); gl.uniform1f(s.u.d, D); gl.uniform1f(s.u.t, t); gl.uniform1f(s.u.mo, RM ? 0 : 1); gl.uniform1f(s.u.mode, m); gl.uniform1f(s.u.yh, G.yh);
+  if (m) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); else gl.blendFunc(gl.DST_COLOR, gl.SRC_COLOR); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); };
+ const li = L.li, S = B.sun;
+ if (S && (li[3] > .01 || li[1][0] !== 1)) { pass(0, li[1], li[2], S.x, S.y, li[3], 0); pass(1, li[1], li[2], S.x, S.y, li[3], li[4]); if (S.y < G.yh - 34 * D) { const sz = (104 + 22 * S.low) * D; sprite(TX.sun, S.x - sz / 2, S.y - sz / 2, sz, sz, [255, 255, 255], .75); } }
+ const M = B.moon, n = clamp(L.night * 2 - 1, 0, 1);
+ if (n > .01) { const f = .55 + .45 * lit(), a = M ? n * M.a * f : 0, x = M ? M.x : W * .6, y = M ? M.y : G.yh * .6, k = n * (.14 + .2 * f); pass(0, [1 + k, 1 + k * 1.12, 1 + k * 1.16], MOONC, x, y, a * .95, 0); if (a > .01) pass(1, [1, 1, 1], MOONC, x, y, a * .5, a * .3); }
+}
+const MOONC = [206, 222, 250];
 
 /* ================= on a plain canvas ================= */
 let skyC = null, landC = null, tmp = null, wb = null, wm = null;
@@ -193,7 +223,12 @@ function draw2d(t, B) {
  cx.globalAlpha = L.tint[3]; clouds.forEach(o => { if (o.c) cx.drawImage(o.c, o.x, o.y * G.yh * .92 - o.h * .5, o.w, o.h); });
  cx.globalAlpha = 1; cx.drawImage(landC, 0, 0);
  if (IM.glow && L.night > .03) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = clamp(L.night * 1.25, 0, 1) * (.9 + .1 * Math.sin(t * 2.1)); cx.drawImage(IM.glow, G.lx, G.ly, G.lw, G.lh); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
- water2d(t, B); if (!RM) sway2d(t);
+ water2d(t, B); if (!RM) sway2d(t); shine2d(B);
+}
+function shine2d(B) {
+ const n = clamp(L.night * 1.3 - .15, 0, 1), f = .55 + .45 * lit(), S = B.sun && L.li[3] > .01 ? B.sun : null, M = !S && B.moon && n > .01 ? B.moon : null, p = S || M; if (!p) return;
+ const c = (S ? L.li[2] : MOONC).map(Math.round).join(','), a = S ? L.li[3] : n * M.a * f, R = H * .9, g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R); g.addColorStop(0, `rgba(${c},${Math.min(1, a * 1.2).toFixed(3)})`); g.addColorStop(.35, `rgba(${c},${(a * .7).toFixed(3)})`); g.addColorStop(1, `rgba(${c},${(a * .35).toFixed(3)})`);
+ cx.globalAlpha = 1; cx.globalCompositeOperation = 'soft-light'; cx.fillStyle = g; cx.fillRect(0, 0, W, H); cx.globalCompositeOperation = 'screen'; halo(p.x, p.y, (S ? 260 : 190) * D, c, a * .45); cx.globalCompositeOperation = 'source-over';
 }
 function water2d(t, B) {
  if (!wb) return; const [bx, by, bw, bh] = G.w, q = wb.getContext('2d'), step = D >= 2 ? 2 : 1, y0 = G.yh - by;

@@ -1,0 +1,13 @@
+/* ---------- the painted icons and the painted back of the cards ---------- */
+.pic{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.tile .ico.painted{width:33px;height:33px;font-size:0;line-height:0}.horo .ico.painted{width:42px;height:42px;font-size:0;line-height:0}
+.top .g.painted,.top .prof{padding:5px}.top .prof .pic{border-radius:50%}
+.activity .round.painted{border:0;border-radius:0;width:40px;height:40px;background:none!important;margin:-2px -1px -2px -2px}
+.sheet .medallion.painted{width:108px;height:108px;margin:4px auto 12px;font-size:0;line-height:0}.sheet .medallion.unlit{opacity:.4;filter:grayscale(.7)}
+.planet i.painted{display:block;width:27px;height:27px;line-height:0}.planet.center i.painted{width:46px;height:46px}
+.card-symbol.painted{display:block;width:62%;aspect-ratio:1;font-size:0;line-height:0;text-shadow:none}
+.signs i.painted{display:block;width:36px;height:36px;margin:0 auto 3px}.signs button{padding:6px 0 5px}
+.mini-card .cardpic{display:block;width:44px;height:44px;flex:none}.mini-card .cardpic img{position:static;width:100%;height:100%;object-fit:contain}
+.cardface.back,.tback,.tcard .back{background:#14283b url(a/i/back.webp) center/cover no-repeat;color:transparent;font-size:0;text-shadow:none}
+.cardface.back{padding:0}.cardface.back>*{display:none}.cardface.back:before{display:none}
+.mini-card.locked{background:linear-gradient(rgb(20 40 59 / .78),rgb(20 40 59 / .78)),url(a/i/back.webp) center/cover no-repeat}

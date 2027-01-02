@@ -5,7 +5,7 @@ function home(away, back) {
  const d = TD(), D = day(), p = P(), open = !!d.reveal, m = K.moon(now()), pi = phaseIdx(m.ang), c = chart();
  const tile = (n, i, sub) => `<button class="glass tile" data-a="tab:${n}"><span class="ico">${i}</span><b>${n}</b><small>${sub}</small></button>`;
  return `<div class="home${away ? ' away' : ''}${back ? ' returned' : ''}">
- <header class="top"><div class="brand">KOSMIA</div><div class="tools"><button data-a="open:kassandra" aria-label="Ask Kassandra" class="glass g">◉</button><button data-a="open:profile" aria-label="Your profile: account, details, reminder and subscription" class="glass prof"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="8.6" r="3.7"/><path d="M4.8 20.2c.9-3.9 3.7-5.9 7.2-5.9s6.3 2 7.2 5.9"/></svg></button></div></header>
+ <header class="top"><div class="brand">KOSMIA</div><div class="tools"><button data-a="open:kassandra" aria-label="Ask Kassandra" class="glass g">◉</button><button data-a="open:profile" aria-label="Your profile: account, details, reminder and subscription" class="glass prof"><img class="pic" src="a/i/profile.webp" alt="" draggable="false"></button></div></header>
  <div class="hello"><div class="eyebrow">${say(now())}</div><h1>${greeting()}</h1></div>
  <button class="glass mooncard" data-a="open:moonphase:${pi}" aria-label="The Moon now: ${m.name} in ${sgn(m.sign)}, ${Math.round(m.ill * 100)} percent lit">${moonSvg(m.ang || 1, 26)}<small>The Moon</small><span><b>${m.name}</b><i>in ${sgn(m.sign)} · ${Math.round(m.ill * 100)}% lit</i></span></button>
  <div class="lower"${away ? ' inert' : ''}>
@@ -17,6 +17,7 @@ function home(away, back) {
 function render() {
  const tab = PLACES[S.tab] ? S.tab : '', sc = app.querySelector('#screen'), same = !!sc && sc.dataset.tab === tab, keep = same ? sc.scrollTop : 0;
  app.innerHTML = home(!!tab, !!sc && !tab) + (tab ? `<div class="place"><section class="screen panel${same ? '' : ' rise'}" id="screen" data-tab="${tab}" role="dialog" aria-label="${tab}"><div class="handle"></div><button class="close" data-a="home" aria-label="Close ${tab}">×</button>${PLACES[tab]()}</section></div>` : '');
+ paint(app);
  if (keep) app.querySelector('#screen').scrollTop = keep;
  if (tab === 'My Journey') V.newStars = [];
  if (stack.length) drawSheet(true);

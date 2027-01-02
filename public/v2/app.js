@@ -353,7 +353,7 @@ SH.rising = () => {
 };
 SH.aspect = i => {
  const a = chart().asp[+i], has = J.has(aspId(a));
- return {h: sheet(`${a.a.n} ${X.ASPECT[a.n][0]} ${a.b.n}`, `<div class="medallion">${a.g}</div><p>An aspect is the angle between two planets in your chart. Tradition reads it as the way the two speak to each other.</p>${src('In your chart', `${The(a.a.n)} and ${the(a.b.n)} form a ${a.n}, ${a.orb.toFixed(1)}° from exact.`)}<p>${cap(X.PLANET[a.a.n][0])}, with ${X.PLANET[a.b.n][0]}. Tradition says this contact ${X.ASPECT[a.n][1]}.</p>${primary(has ? 'Understood · close' : 'I understand this aspect', has ? 'close' : 'aspect:' + i)}`, 'Aspect')};
+ return {h: sheet(`${a.a.n} ${X.ASPECT[a.n][0]} ${a.b.n}`, `<div class="medallion">${a.g}</div><p>An aspect is the angle between two planets in your chart. Tradition reads it as the way the two speak to each other.</p>${src('In your chart', `${The(a.a.n)} and ${the(a.b.n)} form ${/^[aeiou]/.test(a.n) ? 'an' : 'a'} ${a.n}, ${a.orb.toFixed(1)}° from exact.`)}<p>${cap(X.PLANET[a.a.n][0])}, with ${X.PLANET[a.b.n][0]}. Tradition says this contact ${X.ASPECT[a.n][1]}.</p>${primary(has ? 'Understood · close' : 'I understand this aspect', has ? 'close' : 'aspect:' + i)}`, 'Aspect')};
 };
 function wheel(c) {
  const R = 400, base = c.ang ? c.ang.asc : 0, P = (l, r) => { const a = (180 + l - base) * Math.PI / 180; return [(430 + r * Math.cos(a)).toFixed(1), (430 - r * Math.sin(a)).toFixed(1)]; }, L = (l, a, b, x) => { const p = P(l, a), q = P(l, b); return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" ${x || ''}/>`; };

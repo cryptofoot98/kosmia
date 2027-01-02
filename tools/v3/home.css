@@ -33,7 +33,7 @@
 .panel .cosmos-hero{background:rgb(20 40 59 / .72);padding-top:32px}
 .panel .oracle-hero{height:auto;min-height:0;background-image:none;background-color:rgb(20 40 59 / .72);padding:36px 22px 18px}
 .panel .journey-hero{min-height:0;background-image:none;background-color:rgb(20 40 59 / .72);padding-top:32px}
-.sheet .hper{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 0 4px}.sheet .hper button{padding:8px 2px;font-size:13px}.sheet .hcat{margin:8px 0 4px}.sheet .hcat .chip{padding:7px 11px}
+
 .signs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:2px 0 14px}.signs button{font:10px var(--sans);letter-spacing:.04em;color:#59635f;border:1px solid #c2af84;border-radius:12px;background:#f9f4e9;padding:7px 0 6px}.signs button i{display:block;font:normal 21px/24px var(--sym);color:#a58a54}.signs .sel{background:#263e50;color:#f2e7cc;border-color:#263e50}.signs .sel i{color:#ecd197}
 .sheet .mylights{text-align:center;font:13px var(--sans);color:#59635f;margin:0 0 10px}
 .sheet .inc{margin:4px 0 12px;padding:0 0 0 18px;font-size:15px;line-height:1.45}.sheet .inc li{margin:0 0 5px}.sheet .inc li::marker{color:#a58a54}
