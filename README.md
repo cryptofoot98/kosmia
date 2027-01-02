@@ -1,78 +1,134 @@
 # Kosmia
 
-*The Universe Is With You.* A phone-first astrology companion: daily horoscopes,
-a daily oracle card, tarot spreads, love match, a computed birth chart and a
-cosmic calendar (moon phases, equinoxes, solstices, eclipses).
+*Discover yourself. Illuminate your universe.*
 
-It's a static site with no build step. Supabase handles accounts and sync, and Netlify hosts it.
+A personal astrology companion for the phone: a daily card read from the real sky, the birth chart, horoscopes, tarot, a
+guide to talk to, and a sky of stars that lights up as the reader explores. Live at https://kosmia-app.netlify.app.
+
+It is a static site with a few Netlify functions. Supabase keeps the accounts. There is one version of the app, at `/v3`;
+every other address leads there.
+
+- Working rules: `CLAUDE.md`
+- Look and content: `design/`
+- Earlier versions, whole: git tag `archive-versions-1-and-2`
+
+## What is where
 
 ```
-public/
-  index.html     page shell
-  styles.css     design tokens + components
-  app.js         views, astronomy, tarot, horoscope logic
-  cloud.js       Supabase auth (email magic link) + sync
-  config.js      generated at build time (gitignored)
-scripts/build-config.sh   writes public/config.js from env vars
-supabase/migrations/      database schema + row-level security
-netlify.toml              publish dir, SPA fallback, headers
+tools/v3/                 the sources of the app
+  build.py                writes public/v3 from everything below
+  base/                   places, chart, windows, account (app.js), texts, star engine, page
+  render.js home.css      the home
+  scene.js                the landscape and its light
+  glass.css windows.css   the glass and the windows
+  windows.js              the ten main windows
+  places.js paint.js      pictures of the places; painted icons
+  more.js account.js      horoscope and subscription; earlier data, password, deletion, service worker
+  icons.css sw.js         icon styles; the reminder's background script
+
+public/                   what is served
+  v3/                     the built app, and its paintings in a/
+  sky.js forecast.js      astronomy; general horoscope texts
+  tarot.js art/deck/      the 78 cards
+  cloud.js                sign-in and sync
+  v2/sw.js                shows reminders turned on in the earlier version; must stay
+
+netlify/functions/        the server side
+lib/                      Claude, Supabase, Web Push, reminder
+supabase/                 database schema and how to undo each step
+scripts/build-config.sh   writes public/config.js during the Netlify build
+tools/kosmia-art/living-landscape/   how the paintings were made
 ```
 
-## How sync works
+`docs/`, `design/retired/` and the other folders of `tools/kosmia-art/` belong to earlier versions.
 
-- Without Supabase keys the app runs **local-only** (localStorage), same as the prototype.
-- With keys, joining also emails a **magic link**. Opening it signs the user in, and
-  their local data merges with their account: profile, revealed and saved cards,
-  reflections, saved matches and tarot readings.
-- After that, every change is written to Supabase and cached locally.
-- Every table has row-level security, so users can read and write only their own rows.
-
-## Supabase setup
-
-1. Apply the schema in `supabase/migrations/` (either `supabase db push` or paste it into the SQL editor).
-2. **Authentication → URL Configuration**: set the Site URL to your Netlify URL and add
-   `http://localhost:8888/**` and `https://*--<your-site>.netlify.app/**` to the redirect URLs.
-3. Copy the project URL and the anon/publishable key.
-
-## Netlify setup
-
-1. Import this repo as a new site. `netlify.toml` already sets publish = `public`.
-2. Set environment variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` (see `.env.example`).
-3. Deploy.
-
-## AI features
-
-Anthropic, OpenAI and ElevenLabs keys stay on the server. Never put them in `config.js`.
-
-- **Writing**: every generated text (horoscopes, the daily message, dreams, tarot readings, Kassandra) is written by
-  Claude through `lib/claude.mjs` (`ANTHROPIC_API_KEY`, model `claude-sonnet-5-5`, override with `ANTHROPIC_TEXT_MODEL`).
-  If Claude cannot answer, the same request goes to OpenAI's text model. OpenAI is otherwise used only for images and voice.
-
-- **Crafted art**: run `node scripts/craft-images.mjs` locally. It reads `OPENAI_API_KEY` from `.env`
-  and writes square art for the 12 oracle cards, 22 major arcana and 12 signs into `public/art/`,
-  plus `public/art/index.js` listing what exists. Commit the results. Cards fall back to the SVG
-  symbols for anything missing. Use `--only oracle|tarot|signs|scenes|cards|whispers`, `--ids a,b`, `--force` and `--quality`.
-  - `whispers/`: one collage artwork for each of the 55 whispers (the daily cards) listed in `public/whispers.js`,
-    the single source for card titles, messages and art motifs shared by the app and the functions.
-  - `cards/`: the lunar-chart card back and the gilded message plaque; `scenes/`: the dashboard's sign backdrops.
-- **Paint my card** (`netlify/functions/paint.mjs`, `POST /api/paint`): a signed-in user gets a
-  personal painting of today's oracle card for their sign. Prompts are built on the server from card and sign
-  ids, so users cannot send free-form prompts. Images go to the private `paintings` Storage bucket.
-- **Listen** (`netlify/functions/speak.mjs`, `POST /api/speak`): ElevenLabs reads a horoscope or
-  oracle message aloud.
-- Both endpoints check the user's Supabase token and claim from a per-user daily quota
-  (`claim_ai_quota`, defaults of 3 paintings and 30 readings). Set `PAINT_DAILY_LIMIT` / `SPEAK_DAILY_LIMIT` to change it.
-
-On Netlify, set `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `ELEVENLABS_API_KEY` as **secret** variables scoped to Functions.
-`SUPABASE_URL` and `SUPABASE_ANON_KEY` must be scoped to both Builds and Functions. See `.env.example`
-for optional overrides (model, voice, limits).
-
-## Local development
+## Changing the app
 
 ```sh
-SUPABASE_URL=... SUPABASE_ANON_KEY=... sh scripts/build-config.sh
-python3 -m http.server 8888 -d public     # or: netlify dev
+python tools/v3/build.py
 ```
 
-Horoscope and tarot text is sample copy assembled in the browser. Astronomy comes
-from [astronomy-engine](https://github.com/cosinekitty/astronomy).
+Edit `tools/v3/`, then build. Never edit the scripts or `index.html` in `public/v3/`: the next build overwrites them. The
+build patches the base sources by exact text, so it stops with an error when a line it looks for has changed.
+
+To see it locally:
+
+```sh
+python -m http.server 8888 -d public      # then open http://localhost:8888/v3/
+```
+
+Without `public/config.js` the app runs without accounts. Everything else works, and the written texts are the general ones.
+To include accounts, run `SUPABASE_URL=... SUPABASE_ANON_KEY=... sh scripts/build-config.sh` first. The functions need
+`netlify dev`.
+
+Helpful addresses while working on the landscape:
+
+| Address | Shows |
+|---|---|
+| `/v3/?hour=17` | The landscape at 17:00 |
+| `/v3/?lapse=60` | A whole day in 60 seconds |
+| `/v3/?plain` | The version without the graphics chip |
+
+There is no test suite in the repository. The browser checks used so far are in the owner's folder
+`kosmia-work-2026-12-29/k28/tests`. Check at 390×664 and 390×844, signed out and signed in.
+
+## How it works
+
+**The sky.** `public/sky.js` calculates charts, aspects, phases, events and transits with
+[astronomy-engine](https://github.com/cosinekitty/astronomy), in the browser and again on the server. Places of birth are
+looked up with Open-Meteo.
+
+**The words.** Signed out, the reader gets general texts chosen by today's real sky. Signed in, Claude writes them through
+`lib/claude.mjs`. The server calculates the astronomy itself and never takes it from the browser. If Claude cannot answer,
+the same request goes to OpenAI's text model, so the reader is not left without words.
+
+**What is kept.**
+
+| Where | What |
+|---|---|
+| The browser (`localStorage`) | Everything the reader does: `kosmia-v2`, and a few keys beginning with `kosmia-v3-` |
+| Supabase, `profiles.settings.v2` | The same, for a signed-in reader. The newest copy wins and discoveries are joined |
+| Netlify Blobs | Written days and horoscopes, reminder subscriptions, the key pair for notifications |
+
+The name `v2` in keys and addresses is historical. Renaming it would lose people's data and reminders.
+
+Journals, dreams, readings and people from the first versions are copied in once, when the reader signs in
+(`tools/v3/account.js`). The original rows are only read.
+
+## The functions
+
+| Function | Address | What it does |
+|---|---|---|
+| `v2.mjs` | `POST /api/v2` | The written day, Kassandra's answers, a joined card reading, a portrait fragment. Signed-in only, with daily limits |
+| `horoscope.mjs` | `GET /api/horoscope` | One horoscope per sign, area and period, written once and kept |
+| `v2-push.mjs` | `/api/v2/push` | Turns the morning reminder on and off for a device |
+| `v2-remind.mjs` | hourly | Sends the reminder at the hour each device chose |
+| `keepalive.mjs` | daily | A tiny read, so the free Supabase project does not pause |
+
+## Settings
+
+Set these in Netlify. `.env.example` lists them; `.env` is for local work and is never committed.
+
+| Name | Needed by | Secret |
+|---|---|---|
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Build and functions | No, they are public by design |
+| `ANTHROPIC_API_KEY` | Functions | Yes |
+| `OPENAI_API_KEY` | Functions (fallback text); local art scripts | Yes |
+| `ANTHROPIC_TEXT_MODEL`, `OPENAI_TEXT_MODEL` | Optional | No |
+| `V2_DAY_LIMIT`, `V2_ASK_LIMIT`, `V2_READING_LIMIT`, `V2_FRAGMENT_LIMIT` | Optional: uses per reader and day (6, 15, 10, 12) | No |
+
+Secret keys stay on the server. Never put them in `config.js` or anything else under `public/`.
+
+**Supabase.** Apply `supabase/migrations/`. Every table has row-level security, so readers reach only their own rows.
+Accounts use email and password, without a confirmation email. Set the Site URL to the live address: the link for a new
+password leads to `/`, which forwards to `/v3/`.
+
+## Putting it online
+
+1. Build, check, commit and push to `main`.
+2. Deploy a clean copy of the committed files to the Netlify site. Leave out `.env`, `node_modules`, `docs`, `design` and
+   `tools`. The copy is about 19 MB, and Netlify installs the packages itself.
+3. Check the live site: `/` and an old address lead to `/v3/`, the live `app.js` is the one in the repository, and the app
+   opens signed out.
+
+Netlify runs `scripts/build-config.sh` and publishes `public/`. Redirects and headers are in `netlify.toml`.

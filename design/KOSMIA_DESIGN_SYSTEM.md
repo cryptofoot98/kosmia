@@ -1,75 +1,184 @@
 # Kosmia design system
 
-Kosmia should feel like entering a sacred, illustrated celestial sanctuary: antique manuscripts, vintage celestial art,
-botanical illustration, restrained Art Nouveau, antique gold, soft watercolour, ivory parchment, celestial blue skies and
-romantic landscapes. Every screen is a different room of the same sanctuary.
+Approved 2 January 2027. It describes the app at `/v3`. The stills in `reference/` show the result.
 
-## Colour tokens (`public/k/tokens.css`)
+The goal, in the owner's words: "a premium digital sanctuary rather than a collection of illustrated menus".
 
-| Token | Name | HEX | Use |
-|---|---|---|---|
-| `--k-navy` | Celestial Navy | #173650 | Night skies and mystical areas |
-| `--k-twilight` | Twilight Blue | #47677E | Celestial transitions and clouds |
-| `--k-mist` | Morning Mist | #B8C5C9 | Soft daytime skies |
-| `--k-ivory` | Sacred Ivory | #F7EBD4 | Parchment and light backgrounds |
-| `--k-gold` | Antique Gold | #B88A40 | Frames, ornaments and icons |
-| `--k-champagne` | Champagne Gold | #E7C88B | Highlights and illumination |
-| `--k-olive` | Botanical Olive | #77805A | Leaves and vegetation |
-| `--k-magnolia` | Magnolia Cream | #FFF4DF | Flowers, light text on night skies |
-| `--k-ink` | Manuscript Ink | #382D20 | Primary dark text |
+## 1. The idea
 
-Screens may use the colours in different proportions; none may add a colour.
+There is one living, painted landscape. Glass controls float on it, and everything opens from that one screen: first the
+four places, then the windows. The landscape never leaves; when something opens, it stays visible above or behind the glass.
 
-## Typography
-
-| Role | Face | Style |
+| Layer | What it is | Source |
 |---|---|---|
-| Page title | Cormorant Garamond | italic 700 |
-| Wordmark KOSMIA | EB Garamond | 500, capitals, 0.44em letter-spacing |
-| Subtitle, section names, labels, descriptions | EB Garamond | italic 500–600 |
-| Reading content | EB Garamond | regular |
-| Navigation labels | EB Garamond | 500 (600 when active) |
+| The landscape | Painted sky, sun, moon, clouds, land and water, moving and lit by the hour | `tools/v3/scene.js`, `public/v3/a/s/` |
+| The home | Name, greeting, Moon, today's card, horoscope, four places | `tools/v3/render.js`, `home.css` |
+| A place | A glass panel that rises over the lower part of the landscape | `base/app.js`, `places.js` |
+| A window | A sheet of frosted glass that slides up from the bottom edge | `base/app.js`, `windows.js`, `more.js`, `account.js` |
 
-Text is Manuscript Ink on light scenes and Magnolia Cream on night scenes. No other calligraphic faces.
+## 2. The landscape and its light
 
-## The five layers
+**The place.** A terrace above a calm bay: a small round temple of the stars with a gold dome, an armillary sphere, a
+celestial wheel in the paving, lanterns, crystals, white lilies, two cypresses, and a temple isle with a beacon. It is a
+sanctuary of stargazers. Churches, chapels, crosses and ordinary villages do not belong.
 
-1. **Background** — the scene plate (`a/s-<place>.webp`, 960×2080): sky, landscape and the place's own painted artwork,
-   with no text, no frame and no menu. The top 1632 rows match the approved painting; the rest continues the lake so
-   taller phones show more scene.
-2. **Central artwork** — painted into the plate at the positions of the approved painting.
-3. **Interactive illustrations and taps** — transparent buttons over the painted objects, plus live illustrations
-   (Sky's constellation and sign, Ritual's completion marks).
-4. **Shared framework** — the master frame, sliced: `frame-top.webp`, `frame-bot.webp` (with the navigation plate) and
-   `frame-side.webp` (the gold side lines, repeated). Never intercepts touches.
-5. **Live interface** — header, labels and navigation as real text and SVG.
+**What moves.** Clouds drift, water ripples and carries the light of the sun or moon, trees sway a little, stars twinkle,
+lanterns glow at night. Everything is slow. With "reduce motion" switched on, the scene stands nearly still.
 
-All positions are written in painting units (scene width = 960) and scaled by the shell.
+**The hours.** The sun rises at 6:00 and sets at 18:00; the moon keeps the night. These hours are fixed, not the local
+sunrise and sunset. The app's own clock drives both the scene and the words.
 
-## Header (identical everywhere)
+| Hour | Sky | Land | Light |
+|---|---|---|---|
+| about 4:45–7 | night to dawn | night to golden | rose and soft gold at the horizon |
+| 7–10 | dawn to day | golden to day | visible golden-yellow sunshine with rays |
+| 10–15 | day | day | clear and bright, the sun high |
+| 15–18 | day to gold | day to golden | golden hour, strongest about 17:00 |
+| 18–19:20 | gold to dusk to night | golden to night | the warm light goes out |
+| night | night, with stars | night, lamps lit | moonlight; the Moon is lit as the real Moon is |
 
-Crescent with small stars (part of the frame) · KOSMIA at y 116 · title at y 200 · two-line subtitle at y 294 ·
-gold divider with a four-point star at y 357. Only the title, subtitle and text colour change.
+The exact values are the tables `SKY`, `LAND`, `LIGHT` and `GLASS` at the top of `scene.js`. Change light there and nowhere else.
 
-## Navigation (identical everywhere)
+**Fitting the screen.** The land is fitted to the width and stands on the bottom edge; any extra height becomes sky. The
+glass covers the lowest third of the home, so the temple, the sphere and the wheel stay above it.
 
-Order: Ritual (lotus) · Sky (eight-pointed star) · Oracle (tarot cards) · Elements (leaves) · Journal (open book) ·
-My Cosmos (ringed planet). One inline SVG per icon in `shell.js`, all 24×24, stroke 1.25, same colour. The plate is
-Sacred Ivory with the Antique Gold frame; the active place has a soft Champagne Gold glow. Only the active state changes.
+**Without a graphics chip** the same scene is drawn on a plain canvas.
 
-## Responsive behaviour
+## 3. The glass
 
-- Reference viewports: 390×664 (the painting's own proportions) and 390×844.
-- The scene is fitted to the width and anchored to the top; the frame's top piece is anchored to the top, the bottom
-  piece and navigation to the bottom (above the safe area). Between them the gold lines run on.
-- Nothing is stretched. Minimum tap size aims for 44×44; Sky's planets are the exception (see screen specifications).
+**Home tiles** (`.glass`): clear panes with a lit upper edge, more like glass than card.
 
-## Motion
+| | By day | At night (`.dusk`) |
+|---|---|---|
+| Fill | `rgb(253 249 242 / .5)` | `rgb(30 56 82 / .36)` |
+| Edge | `rgb(255 255 255 / .7)` | `rgb(231 207 150 / .36)` |
+| Text | `#1c3140` | `#f5ead0` |
+| Blur | 16px, a little brighter than what lies behind | the same |
 
-Calm only: twinkling stars, the gold breath on press, the glow of a completed ritual step, and the glide between
-places. `prefers-reduced-motion` stops the twinkles and glides. No bouncing, flashing or particle effects.
+**Places and windows**: frosted glass tinted by the landscape's own light. `scene.js` sets two colours each minute, `--ga`
+for the top of the glass and `--gb` for its foot: blue by day, violet-rose at dawn and dusk, deep navy at night. Behind it
+the picture is blurred (26px) and deepened. **Words on it are always light, at every hour.**
 
-## Sub-pages
+A second surface inside a window (a tile, a quotation, a question) is only a slightly lighter pane:
+`rgb(255 255 255 / .06 to .13)` with a thin light edge. Where a browser cannot blur, the same glass becomes nearly solid.
 
-Every sub-page inherits tokens, type, icons, gold treatment and botanical species, and the identity of its parent
-place, with its own composition. Content-heavy pages may use lighter ornament.
+## 4. The windows: three kinds
+
+| Kind | Windows | Character |
+|---|---|---|
+| **Immersive** | Cosmic card, a planet, the lunar journey, the collection, the Oracle | Artwork and motion lead. Few words at first. |
+| **Personal** | Horoscope, relationships | Artwork and reading in balance. The reading comes first. |
+| **Functional** | Profile, journal, calendar, Kassandra, every small window | Quiet and clear. One small painted sign at most. |
+
+Each of the ten main windows has its own gesture, and it belongs to what the window is about:
+
+| Window | How it is used |
+|---|---|
+| Horoscope | Swipe sideways to the next area of life |
+| Profile | Three signs to tap, then a plain list |
+| Kassandra | A conversation |
+| A planet | Turn a ring of planets |
+| Cosmic card | Turn the card in the hand |
+| Lunar journey | Move through one cycle of the Moon under the finger |
+| Calendar | A month to look at, or a line of days |
+| Relationships | Two signs with a constellation of contacts between them |
+| Journal | A notebook turned page by page |
+| Collection | A cabinet with a place kept for every card |
+
+Hierarchy inside a window: one heading, one sentence that leads (`.lead`), then quieter text. One primary button at most in
+view. A gesture always has a visible tap that does the same.
+
+**Rejected, do not return to:** parchment windows, repeated gold dividers, floral footers, a large illustration at the head
+of every window, the same layout for every window.
+
+## 5. Colour
+
+| Name | Value | Use |
+|---|---|---|
+| Ink on light glass | `#1c3140`, `#223947` | Home text by day |
+| Ivory on tinted glass | `#fbf4e6` | Text in places and windows (`--ink`) |
+| Quiet text | `#e2dee0` | Second lines (`--muted`) |
+| Pale gold | `#f4e0b4` | Small labels, links, chevrons (`--gold2`) |
+| Antique gold | `#a58a54` | Lines and details (`--gold`); `#b8904a` in the paintings |
+| Selected | `#f6ead2` with `#21344c` text | Chosen tab, day, chip; the reader's own messages |
+| Button navy | `rgb(15 27 54 / .78)` | Main button, with a fine gold edge |
+| Navy | `#14283b` | Card backs, the night side of things |
+| Line | `rgb(255 255 255 / .15)` | Hairlines between rows (`--line`) |
+
+The paintings use dusty blue, night navy, antique gold, ivory, olive and sage green, dusty rose, umber, terracotta, and
+soft lilac only in crystals and night skies. Soft and luminous; never neon, never orange.
+
+Tense aspects between two charts show as lilac stars, easy ones as gold. Nothing is ever shown in red.
+
+## 6. Type
+
+- **Georgia** for headings and reading text. **Arial** for small labels, tabs, buttons and dates. No web fonts are loaded.
+- Weight is regular everywhere. Importance comes from size, colour and space, never from bold.
+
+| Use | Size |
+|---|---|
+| Greeting on the home | 29 |
+| Window heading | 25; 29–30 where artwork leads |
+| Leading sentence | 19.5 |
+| Reading text | 16 |
+| Tile name | 14 |
+| Small labels | 10–12, Arial; capitals with wide spacing only for the line above a heading |
+
+`KOSMIA` is written in capitals with wide letter spacing at the top left.
+
+## 7. Icons and painted objects
+
+- Every icon is a small painting in antique gold, navy, ivory, lilac and sage (`public/v3/a/i/`), painted in the same hand as the
+  landscape. The app writes a simple character and `paint.js` exchanges it for the painting.
+- Signs of the zodiac are gold figures on navy medallions. Planets are painted orbs.
+- All cards share one painted back. The tarot deck keeps its own faces.
+- Line icons, emoji and icon fonts are not used. The small signs still typed as text are `‹ › × ✓ ✦ ✧ ↑`, and the sun and
+  moon of the Morning and Evening switch.
+
+## 8. Motion
+
+| What | How |
+|---|---|
+| A place opens | Rises 46px and appears, 0.42s |
+| A window opens | Slides up from the bottom edge, 0.32s |
+| A card turns | 0.65–0.7s around its upright axis |
+| A page changes sideways | Follows the finger, then gives way, about 0.25s |
+| The ring and the Moon | Follow the finger and settle, about 0.4s |
+| A star is lit | A short burst, then a slow glimmer |
+
+Closing: pull down, tap the `×`, or tap the landscape beside a place. A window opened from another window also has
+`‹ Back`. On a keyboard, Escape closes. Every animation has a still version for "reduce motion".
+
+## 9. Layout
+
+- Designed for a phone, 390 px wide. Every layout is checked at **390×664** and **390×844**, and must still work at
+  350 px wide and 568 px high. On a computer the app stands in a 390×664 frame.
+- Safe areas at the top and bottom of an iPhone are respected.
+- The home fits one screen and never scrolls. Places and windows may scroll. Never squeeze content to avoid scrolling.
+- Corners: 26px for windows and places, 16–20px for tiles and panes, 24px for buttons.
+- Aim for at least 40px for anything to tap. The smallest today are the tabs (34px high) and the small moons (32–35px wide).
+
+## 10. Words
+
+- Warm, clear, poised British English, in the second person. Short sentences, plain words, and terms of astrology explained
+  in passing. A little wonder, never mystification.
+- Say "tradition links", "this may be a day to". Never certainty, never prediction, never fear. A hard aspect is an invitation.
+- Keep apart, and name, what is **calculated**, what is **tradition**, what **the reader told Kosmia** and what is offered
+  **for reflection**.
+- Never guess. Without a time of birth the Rising sign and houses are left empty, and the app says why.
+- Say what was written by AI, and what is a general text.
+- Titles in sentence case. No emoji, no exclamation marks, no clichés.
+- No medical, legal, financial or crisis advice.
+
+## 11. Known exceptions and open decisions
+
+These are as they are today. They are not models to copy.
+
+| Point | State |
+|---|---|
+| First visit (welcome, birth details, first discovery) | Still the earlier parchment page with the picture `morning.jpg`; not yet redesigned in glass |
+| Home Screen icon (navy square, gold star) | A placeholder, awaiting the owner's approval |
+| Sunrise and sunset | Fixed at 6:00 and 18:00; local times were raised and not decided |
+| Glass on a real iPhone | Checked in Chromium only; the owner is testing it |
+| Kosmia+ | Page and prices shown, payment not switched on |
+| "Move to the next day" and "Reset demonstration" | Demonstration buttons, still in About |
