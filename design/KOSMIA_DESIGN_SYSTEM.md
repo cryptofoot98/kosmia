@@ -25,10 +25,20 @@ sanctuary of stargazers. Churches, chapels, crosses and ordinary villages do not
 **What moves.** Clouds drift, water ripples and carries the light of the sun or moon, trees sway a little, stars twinkle,
 lanterns glow at night. Everything is slow. With "reduce motion" switched on, the scene stands nearly still.
 
-**The hours.** The sun rises at 6:00 and sets at 18:00; the moon keeps the night. These hours are fixed, not the local
-sunrise and sunset. The app's own clock drives both the scene and the words.
+**The hours.** The sun rises and sets when it does in the reader's own region on that day, and the moon keeps the night. In
+London that is about 8:00 and 16:00 in early January, and 4:45 and 21:20 in late June.
 
-| Hour | Sky | Land | Light |
+- `sun.js` calculates the day's real sunrise and sunset and turns the clock into a *painted hour*: 6 is always sunrise and 18
+  always sunset. Every table in `scene.js`, and the one below, is written in painted hours.
+- Close to sunrise and sunset, time runs at its real pace: twilight lasts about 1h20 and the golden light about an hour and
+  a half, in any season. The middle of the day and of the night stretch or shrink.
+- In the far north and south, the sun that never sets stays low and golden at midnight, and the night that never ends only
+  pales at noon.
+- The region comes from the device's time zone, then from the connection, to about 50 km. No permission is asked. It stays
+  in the browser and never goes to the account.
+- The greeting still follows the clock, so "Good afternoon" can meet moonlight in a northern winter.
+
+| Painted hour (6 sunrise, 18 sunset) | Sky | Land | Light |
 |---|---|---|---|
 | about 4:45–7 | night to dawn | night to golden | rose and soft gold at the horizon |
 | 7–10 | dawn to day | golden to day | visible golden-yellow sunshine with rays |
@@ -176,9 +186,8 @@ These are as they are today. They are not models to copy.
 
 | Point | State |
 |---|---|
-| First visit (welcome, birth details, first discovery) | Still the earlier parchment page with the picture `morning.jpg`; not yet redesigned in glass |
+| First visit (welcome, birth details, first discovery) | Still the earlier parchment form with the picture `morning.jpg`. Decided on 2 January 2027: it becomes a game, designed from the owner's reference images. Not yet built |
 | Home Screen icon (navy square, gold star) | A placeholder, awaiting the owner's approval |
-| Sunrise and sunset | Fixed at 6:00 and 18:00; local times were raised and not decided |
 | Glass on a real iPhone | Checked in Chromium only; the owner is testing it |
 | Kosmia+ | Page and prices shown, payment not switched on |
 | "Move to the next day" and "Reset demonstration" | Demonstration buttons, still in About |

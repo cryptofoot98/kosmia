@@ -20,6 +20,7 @@ tools/v3/                 the sources of the app
   base/                   places, chart, windows, account (app.js), texts, star engine, page
   render.js home.css      the home
   scene.js                the landscape and its light
+  sun.js zones.js         the real sunrise and sunset of the reader's region; where each time zone lies (made by zones.py)
   glass.css windows.css   the glass and the windows
   windows.js              the ten main windows
   places.js paint.js      pictures of the places; painted icons
@@ -65,7 +66,7 @@ Helpful addresses while working on the landscape:
 
 | Address | Shows |
 |---|---|
-| `/v3/?hour=17` | The landscape at 17:00 |
+| `/v3/?hour=17` | The landscape at the painted hour 17, an hour before sunset (6 is sunrise, 18 sunset) |
 | `/v3/?lapse=60` | A whole day in 60 seconds |
 | `/v3/?plain` | The version without the graphics chip |
 
@@ -86,7 +87,7 @@ the same request goes to OpenAI's text model, so the reader is not left without 
 
 | Where | What |
 |---|---|
-| The browser (`localStorage`) | Everything the reader does: `kosmia-v2`, and a few keys beginning with `kosmia-v3-` |
+| The browser (`localStorage`) | Everything the reader does: `kosmia-v2`, and a few keys beginning with `kosmia-v3-`. The region for the sun (`kosmia-v3-here`) stays only here |
 | Supabase, `profiles.settings.v2` | The same, for a signed-in reader. The newest copy wins and discoveries are joined |
 | Netlify Blobs | Written days and horoscopes, reminder subscriptions, the key pair for notifications |
 
@@ -103,6 +104,7 @@ Journals, dreams, readings and people from the first versions are copied in once
 | `horoscope.mjs` | `GET /api/horoscope` | One horoscope per sign, area and period, written once and kept |
 | `v2-push.mjs` | `/api/v2/push` | Turns the morning reminder on and off for a device |
 | `v2-remind.mjs` | hourly | Sends the reminder at the hour each device chose |
+| `here.mjs` | `GET /api/here` | The area of the reader's connection, to about 50 km, for the sun of the landscape. Kept nowhere on the server |
 | `keepalive.mjs` | daily | A tiny read, so the free Supabase project does not pause |
 
 ## Settings

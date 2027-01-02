@@ -13,7 +13,7 @@ try { const g = /[?&]plain\b/.test(location.search) ? null : document.createElem
 const cx = gl ? null : cv.getContext('2d');
 const PW = 1024, PH = 1536, HOR = 0.338, WBOT = 0.55;   // the land painting, its sea horizon and the foot of its water, from the top
 const SPAN = 0.97;                                       // how much of the painting's width is shown
-const RISE = 6, SET = 18;                                // the sun's hours; the moon keeps the night
+const RISE = 6, SET = 18;                                // the sun's hours as painted; sun.js fits the reader's real sunrise and sunset to them. The moon keeps the night
 const A = 'a/s/';
 const FILES = {dawn: 'sky-dawn', day: 'sky-day', gold: 'sky-gold', night: 'sky-night', lday: 'land-day', lgold: 'land-gold', lnight: 'land-night', glow: 'land-lights', water: 'water', moon: 'moon', sun: 'sun', c1: 'cloud-1', c2: 'cloud-2', c3: 'cloud-3', c4: 'cloud-4', c5: 'cloud-5', c6: 'cloud-6'};
 const IM = {};
@@ -32,7 +32,7 @@ const when = () => { try { if (window.KV && KV.now) return KV.now(); } catch (e)
 function hour(ms) {
  if (lapse) return (lapse0 + (ms / 1000) * 24 / lapse) % 24;
  if (fixed != null && isFinite(fixed)) return ((fixed % 24) + 24) % 24;
- const d = when(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+ const d = when(); return window.KSun ? KSun.hour(d) : d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
 }
 /* between which two pictures the hour lies, and how far */
 function between(keys, h) {

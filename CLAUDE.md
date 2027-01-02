@@ -29,12 +29,14 @@ Read before touching anything visual:
    that slide up. Do not add a place, a tab bar or a second home.
 3. **A mystical place, never a postcard.** The world is a hidden sanctuary of stargazers. No church, chapel, cross or village.
 4. **Real sky, honest words.** Positions are calculated. Meaning is called tradition. Nothing is a prediction.
-5. **Nothing is lost.** No streaks, no deadlines, no lost stars. Stars, journal and found cards are never behind payment.
+5. **The first visit is played, not filled in.** Giving one's details and making an account is a small game with something
+   to do and something to discover at each step, never a page of text boxes.
+6. **Nothing is lost.** No streaks, no deadlines, no lost stars. Stars, journal and found cards are never behind payment.
 
 ## Non-negotiable design rules
 
-1. The landscape is the one background. The sky, sun, moon and light follow the hour. Never give a place or a window its
-   own scenery behind the glass.
+1. The landscape is the one background. The sky, sun, moon and light follow the hour, and the sun rises and sets when it
+   does in the reader's own region. Never give a place or a window its own scenery behind the glass.
 2. Everything that floats on it is glass, tinted by the hour. Never parchment, never a flat opaque card.
 3. Each window is used in its own way, and is one of three kinds: **immersive**, **functional** or **personal**
    (design system, section 4). Never decorate every window equally.

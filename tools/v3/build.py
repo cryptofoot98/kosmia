@@ -1,6 +1,6 @@
 # Builds Kosmia (/v3, where every address of the site leads) from the sources beside this file: base/ holds the four places,
 # the chart, the account and the texts; the rest is the living home, the windows and the glass.
-# Run from anywhere: python tools/v3/build.py. It writes public/v3 (index.html, app.js, scene.js, sw.js, the shared scripts, the manifest).
+# Run from anywhere: python tools/v3/build.py. It writes public/v3 (index.html, app.js, scene.js, sun.js, zones.js, sw.js, the shared scripts, the manifest).
 # The painted layers in public/v3/a/s come from tools/kosmia-art/living-landscape (gen.py paints, proc.py cuts).
 import os, shutil, json
 H=os.path.dirname(os.path.abspath(__file__))+'/'; R=H+'base/'; O=H+'../../public/v3/'
@@ -17,7 +17,7 @@ h=sub(h,"@media(min-width:501px) and (min-height:665px){#app{border-radius:12px}
 NEW=''.join(open(H+f,encoding='utf-8').read() for f in ('home.css','glass.css','icons.css','windows.css'))
 h=sub(h,"@media(prefers-reduced-motion:reduce)",NEW+"\n@media(prefers-reduced-motion:reduce)")
 h=sub(h,'<main id="app" aria-label="Kosmia"></main>','<main id="frame" aria-label="Kosmia"><canvas id="scene" aria-hidden="true"></canvas><div id="app"></div></main>')
-h=sub(h,'<script src="app.js"></script>','<script src="app.js"></script><script src="scene.js"></script>')
+h=sub(h,'<script src="app.js"></script>','<script src="app.js"></script><script src="zones.js"></script><script src="sun.js"></script><script src="scene.js"></script>')
 h=sub(h,'<script src="/sky.js"></script>','<script src="/sky.js"></script><script src="/forecast.js"></script>')   # the horoscopes of the main app
 open(O+'index.html','w',encoding='utf-8',newline='\n').write(h)
 # ---------- app.js ----------
@@ -48,7 +48,7 @@ s=s[:a]+'<div class="rows">'+s[b:]
 s=sub(s,"window.KV = {get S() { return S; }, J, day, chart, open, go, ACT, P, written};","window.KV = {get S() { return S; }, J, day, chart, open, go, ACT, P, written, now};")
 open(O+'app.js','w',encoding='utf-8',newline='\n').write(s)
 for f in ['text.js','engine.js','daysky.js','content.js','bank.js']: shutil.copyfile(R+f,O+f)
-shutil.copyfile(H+'scene.js',O+'scene.js'); shutil.copyfile(H+'sw.js',O+'sw.js')
+for f in ['scene.js','sun.js','zones.js','sw.js']: shutil.copyfile(H+f,O+f)
 # the painted icons (tools/kosmia-art/living-landscape/icons.py paints, cut.py cuts) are kept in public/v3/a/i
 for f in ['morning.jpg','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png','badge-96.png']: shutil.copyfile(R+'a/'+f,O+'a/'+f)
 m=json.load(open(R+'manifest.webmanifest',encoding='utf-8')); m['start_url']=m['scope']='/v3/'

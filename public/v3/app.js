@@ -301,8 +301,13 @@ function setProfile(p) {
  s.forEach(i => gain('sign.' + sgn(i).toLowerCase())); syncRemind(true); return true;
 }
 SH.birth = () => ({h: sheet('Birth details', `<p>Used only to calculate your chart${signed() ? '. Saved to your account.' : ', here in this browser.'}</p>${birthForm()}${primary('Save', 'savebirth')}`, 'Your sky')});
+/* the sun of the landscape keeps the real hours of the reader's region (sun.js) */
+function sunWords() {
+ const t = window.KSun && KSun.times(now()), at = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); if (!t) return '';
+ return ' The sun of the landscape keeps the hours of your region: ' + (t.rise && t.set ? 'today it rises at about ' + at(t.rise) + ' and sets at about ' + at(t.set) : t.up ? 'these days it does not set' : 'these days it does not rise') + '. The region is taken from your time zone and your connection, and is kept only in this browser.';
+}
 SH.info = () => ({h: sheet('About Kosmia', `<p>Kosmia is a personal astrology companion. It reads the real sky of your birth and of today.</p>
- ${src('Calculated', 'The positions of the planets, your birth chart, your transits, the Moon and the calendar are calculated for real.')}${canWrite() ? src('Written for you', 'Your day, Kassandra’s answers, the joined reading of your cards and your portrait are written for your own chart by Kosmia’s AI writer (Claude, by Anthropic).') : src('General texts', 'Without an account the interpretations are general texts for each kind of sky, and Kassandra answers from a short list. ' + (C ? 'Sign in, and they are written for your own chart.' : ''))}
+ ${src('Calculated', 'The positions of the planets, your birth chart, your transits, the Moon and the calendar are calculated for real.' + sunWords())}${canWrite() ? src('Written for you', 'Your day, Kassandra’s answers, the joined reading of your cards and your portrait are written for your own chart by Kosmia’s AI writer (Claude, by Anthropic).') : src('General texts', 'Without an account the interpretations are general texts for each kind of sky, and Kassandra answers from a short list. ' + (C ? 'Sign in, and they are written for your own chart.' : ''))}
  <div class="rows">${act('Move to the next day', S.off ? 'Demonstration: ' + S.off + (S.off === 1 ? ' day' : ' days') + ' ahead of the real date' : 'Demonstration: see tomorrow’s sky and card', '☾', 'nextday')}</div>
  ${S.off ? secondary('Return to the real date', 'realday') : ''}${secondary('Reset demonstration', 'push:reset')}${notice('Astrology and tarot are traditional symbolism and tools for reflection, not predictions. There are no streaks and no lost stars.')}`, 'Kosmia')});
 SH.account = () => {
