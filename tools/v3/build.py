@@ -1,8 +1,9 @@
-# Builds the living home screen (/v3) from Version 2 as it stands in public/v2: the same app, a new way in.
-# Run from anywhere: python tools/v3/build.py. It writes public/v3 (index.html, app.js, scene.js, the shared scripts, the manifest).
+# Builds Kosmia (/v3, where every address of the site leads) from the sources beside this file: base/ holds the four places,
+# the chart, the account and the texts; the rest is the living home, the windows and the glass.
+# Run from anywhere: python tools/v3/build.py. It writes public/v3 (index.html, app.js, scene.js, sw.js, the shared scripts, the manifest).
 # The painted layers in public/v3/a/s come from tools/kosmia-art/living-landscape (gen.py paints, proc.py cuts).
 import os, shutil, json
-H=os.path.dirname(os.path.abspath(__file__))+'/'; R=H+'../../public/v2/'; O=H+'../../public/v3/'
+H=os.path.dirname(os.path.abspath(__file__))+'/'; R=H+'base/'; O=H+'../../public/v3/'
 os.makedirs(O+'a',exist_ok=True)
 def sub(s,a,b,n=1):
     assert s.count(a)==n,(s.count(a),a[:70]); return s.replace(a,b)
@@ -15,7 +16,7 @@ h=sub(h,"@media(max-width:500px){#app{width:100vw;height:100dvh;border:0;box-sha
 h=sub(h,"@media(min-width:501px) and (min-height:665px){#app{border-radius:12px}}","@media(min-width:501px) and (min-height:665px){#frame{border-radius:12px}}")
 NEW=''.join(open(H+f,encoding='utf-8').read() for f in ('home.css','glass.css','icons.css','windows.css'))
 h=sub(h,"@media(prefers-reduced-motion:reduce)",NEW+"\n@media(prefers-reduced-motion:reduce)")
-h=sub(h,'<main id="app" aria-label="Kosmia, Living Universe, Version 2"></main>','<main id="frame" aria-label="Kosmia"><canvas id="scene" aria-hidden="true"></canvas><div id="app"></div></main>')
+h=sub(h,'<main id="app" aria-label="Kosmia"></main>','<main id="frame" aria-label="Kosmia"><canvas id="scene" aria-hidden="true"></canvas><div id="app"></div></main>')
 h=sub(h,'<script src="app.js"></script>','<script src="app.js"></script><script src="scene.js"></script>')
 h=sub(h,'<script src="/sky.js"></script>','<script src="/sky.js"></script><script src="/forecast.js"></script>')   # the horoscopes of the main app
 open(O+'index.html','w',encoding='utf-8',newline='\n').write(h)
@@ -37,7 +38,7 @@ s=sub(s,"document.addEventListener('keydown', e => { if (e.key === 'Escape' && s
 s=sub(s," if (!S.phase || !S.days[ymd()]) {"," S.tab = '';   // Kosmia always opens on the landscape\n if (!S.phase || !S.days[ymd()]) {")
 s=sub(s,"/* sideways on the Today picture changes morning and evening; sideways on the sky changes constellation; a sheet is pulled down */","/* sideways on Today changes morning and evening; sideways on the sky changes constellation; a sheet or a place is pulled down */")
 # the horoscope, the profile and the subscription page; About keeps only what is about Kosmia
-s=sub(s,"function begin() {",open(H+'more.js',encoding='utf-8').read()+open(H+'windows.js',encoding='utf-8').read()+open(H+'places.js',encoding='utf-8').read()+open(H+'paint.js',encoding='utf-8').read()+"function begin() {")
+s=sub(s,"function begin() {",open(H+'more.js',encoding='utf-8').read()+open(H+'account.js',encoding='utf-8').read()+open(H+'windows.js',encoding='utf-8').read()+open(H+'places.js',encoding='utf-8').read()+open(H+'paint.js',encoding='utf-8').read()+"function begin() {")
 s=sub(s,"(50 + 44 * Math.cos(a))","(50 + 35.5 * Math.cos(a))"); s=sub(s,"(50 + 44 * Math.sin(a))","(50 + 35.5 * Math.sin(a))")   # the planets sit on the painted dial
 s=sub(s,"!e.target.closest('textarea,input,.famrow')) swipe = {k: 'sheet'","!e.target.closest('textarea,input,.famrow,.snaps,.strip,.ribbon')) swipe = {k: 'sheet'")
 s=sub(s,"if (q) s.scrollTop = Math.max(0, q.offsetTop - 14);","if (q) s.scrollTop = s.querySelectorAll('.kq').length < 2 ? 0 : q.offsetTop - 14;")
@@ -46,10 +47,10 @@ a=s.index("<div class=\"rows\">${C ? act('My account', signed() ? 'Signed in · 
 s=s[:a]+'<div class="rows">'+s[b:]
 s=sub(s,"window.KV = {get S() { return S; }, J, day, chart, open, go, ACT, P, written};","window.KV = {get S() { return S; }, J, day, chart, open, go, ACT, P, written, now};")
 open(O+'app.js','w',encoding='utf-8',newline='\n').write(s)
-for f in ['text.js','engine.js','daysky.js']: shutil.copyfile(R+f,O+f)
-shutil.copyfile(H+'scene.js',O+'scene.js')
+for f in ['text.js','engine.js','daysky.js','content.js','bank.js']: shutil.copyfile(R+f,O+f)
+shutil.copyfile(H+'scene.js',O+'scene.js'); shutil.copyfile(H+'sw.js',O+'sw.js')
 # the painted icons (tools/kosmia-art/living-landscape/icons.py paints, cut.py cuts) are kept in public/v3/a/i
-for f in ['morning.jpg','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png']: shutil.copyfile(R+'a/'+f,O+'a/'+f)
+for f in ['morning.jpg','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png','badge-96.png']: shutil.copyfile(R+'a/'+f,O+'a/'+f)
 m=json.load(open(R+'manifest.webmanifest',encoding='utf-8')); m['start_url']=m['scope']='/v3/'
 open(O+'manifest.webmanifest','w',encoding='utf-8',newline='\n').write(json.dumps(m,indent=2)+'\n')
 print('built',len(h),len(s))

@@ -1,4 +1,4 @@
-/* Kosmia, Living Universe, Version 2: four screens, with Kosmia's real sky behind them.
+/* Kosmia: four places, with Kosmia's real sky behind them (the source that tools/v3/build.py makes the app from).
    Calculated: planet positions, the birth chart, transits, the Moon, the calendar (KosmiaSky on astronomy-engine), the 78 cards.
    Written: for a signed-in reader the day, Kassandra's answers, the joined reading of three cards and the portrait fragments
    are written by Claude on the server (/api/v2) from the chart calculated there. Without an account the general texts of
@@ -116,13 +116,13 @@ function ensureDay() {
 }
 async function pushCloud() {
  clearTimeout(pushT); pushT = 0; if (!signed()) return; const uid = C.user.id;
- try { const st = await C.readSettings(); if (!signed() || C.user.id !== uid) return; await C.patchProfile({settings: Object.assign({}, st, {v2: {u: S.u, s: S, j: J.state}})}); V.late = false; synced(); } catch (e) { V.late = true; }
+ try { const st = await C.readSettings(); if (!signed() || C.user.id !== uid) return; await C.patchProfile({settings: Object.assign({}, st, {v2: {u: S.u, s: S, j: J.state}}, V.brought ? {v3old: 1} : {})}); V.late = false; synced(); } catch (e) { V.late = true; }
 }
 /* On signing in, and on opening while signed in: the account's universe and this browser's are brought together.
    The newer set of pages wins; discoveries are joined, so no star is ever lost by it. */
 async function adopt() {
- const uid = C.user.id; let far = null;
- try { far = (await C.readSettings()).v2 || null; } catch (e) { V.late = true; return; }
+ const uid = C.user.id; let far = null, st = {};
+ try { st = await C.readSettings(); far = st.v2 || null; } catch (e) { V.late = true; return; }
  if (!signed() || C.user.id !== uid) return;
  const other = !!S.uid && S.uid !== uid, bare = !S.profile || S.profile.sample;
  if (other) { S = INIT(); J.reset(); }
@@ -130,9 +130,11 @@ async function adopt() {
  if (far && far.s && (other || bare || (far.u || 0) > (S.u || 0))) {
   const old = S; S = shaped(far.s); if (old.inv) S.inv = old.inv;
   if (!other && !bare && !wiped) { carry(old, S); S.u = Date.now(); }
-  stack = stack.filter(m => m === 'account' || m === 'welcome');   // a window opened on the older copy may point at what is no longer there
+  stack = stack.filter(m => m === 'account' || m === 'welcome' || m === 'newpass');   // a window opened on the older copy may point at what is no longer there
  }
  if (far && far.j) J.absorb(far.j);
+ const came = await bringAccount(st); if (!signed() || C.user.id !== uid) return;
+ if (came) setTimeout(() => toast('What you wrote in the earlier Kosmia is here too.'), 3600);
  S.uid = uid; cc.k = ''; V.dayC = null; V.evC = null; keepLocal(); later();
  if (stack[0] === 'welcome' && chart()) stack = [];
  if (!chart()) { if (!stack.length) { V.ob = 0; stack = ['welcome']; } render(); return; }
@@ -299,13 +301,13 @@ function setProfile(p) {
  s.forEach(i => gain('sign.' + sgn(i).toLowerCase())); syncRemind(true); return true;
 }
 SH.birth = () => ({h: sheet('Birth details', `<p>Used only to calculate your chart${signed() ? '. Saved to your account.' : ', here in this browser.'}</p>${birthForm()}${primary('Save', 'savebirth')}`, 'Your sky')});
-SH.info = () => ({h: sheet('About Kosmia', `<p>Kosmia is a personal astrology companion. This is Version 2, the Living Universe, still being tried out.</p>
+SH.info = () => ({h: sheet('About Kosmia', `<p>Kosmia is a personal astrology companion. It reads the real sky of your birth and of today.</p>
  ${src('Calculated', 'The positions of the planets, your birth chart, your transits, the Moon and the calendar are calculated for real.')}${canWrite() ? src('Written for you', 'Your day, Kassandra’s answers, the joined reading of your cards and your portrait are written for your own chart by Kosmia’s AI writer (Claude, by Anthropic).') : src('General texts', 'Without an account the interpretations are general texts for each kind of sky, and Kassandra answers from a short list. ' + (C ? 'Sign in, and they are written for your own chart.' : ''))}
  <div class="rows">${act('Move to the next day', S.off ? 'Demonstration: ' + S.off + (S.off === 1 ? ' day' : ' days') + ' ahead of the real date' : 'Demonstration: see tomorrow’s sky and card', '☾', 'nextday')}</div>
- ${S.off ? secondary('Return to the real date', 'realday') : ''}${secondary('Reset demonstration', 'push:reset')}${notice('Astrology and tarot are traditional symbolism and tools for reflection, not predictions. There are no streaks and no lost stars.')}`, 'Version 2')});
+ ${S.off ? secondary('Return to the real date', 'realday') : ''}${secondary('Reset demonstration', 'push:reset')}${notice('Astrology and tarot are traditional symbolism and tools for reflection, not predictions. There are no streaks and no lost stars.')}`, 'Kosmia')});
 SH.account = () => {
  if (!C) return {h: sheet('Your account', `<p>Accounts are not available on this copy of Kosmia.</p>${primary('Close', 'close')}`, 'Kosmia')};
- if (signed()) return {h: sheet('Your account', `${src('Signed in as', esc(C.user.email || ''))}<p>Your universe is saved to your account and follows you to your other devices. Your day, Kassandra’s answers, your readings and your portrait are written for your own chart.</p>${V.late ? '<p class="src">Some changes have not reached your account yet. They are safe in this browser and will be sent again.</p>' : ''}${secondary('Sign out', 'signout')}${secondary(V.delc ? 'Tap again to remove it and sign out' : 'Remove my saved universe from the account', 'cloudforget')}${notice(PRIV)}`, 'Kosmia')};
+ if (signed()) return {h: sheet('Your account', `${src('Signed in as', esc(C.user.email || ''))}<p>Your universe is saved to your account and follows you to your other devices. Your day, Kassandra’s answers, your readings and your portrait are written for your own chart.</p>${V.late ? '<p class="src">Some changes have not reached your account yet. They are safe in this browser and will be sent again.</p>' : ''}${secondary('Sign out', 'signout')}${secondary(V.delc ? 'Tap again to remove it and sign out' : 'Remove my saved universe from the account', 'cloudforget')}${secondary(V.dela ? 'Tap again to delete everything, for good' : 'Delete my account', 'delaccount')}${notice(PRIV)}`, 'Kosmia')};
  return {h: sheet(V.join ? 'Create your account' : 'Sign in', `<p>With an account, Kosmia writes your day, Kassandra’s answers and your portrait for your own chart, and keeps your universe safe across your devices.${V.join ? '' : ' An account from the earlier Kosmia works here too.'}</p>${fld('em', 'Email', 'email', '', 'autocomplete="email" inputmode="email"')}${fld('pw', 'Password', 'password', '', `autocomplete="${V.join ? 'new-password' : 'current-password'}"`)}${V.err ? `<p class="src err" role="alert">${esc(V.err)}</p>` : ''}${primary(V.abusy ? 'One moment…' : V.join ? 'Create my account' : 'Sign in', V.join ? 'signup' : 'signin')}${secondary(V.join ? 'I already have an account' : 'Create an account', 'joinmode')}${V.join ? '' : secondary('I forgot my password', 'forgot')}${notice(PRIV)}`, 'Kosmia')};
 };
 const canPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -644,7 +646,7 @@ function drawSheet(still) {
 function open(m) { V.f = {}; stack = [m]; drawSheet(); }
 function push(m) { V.f = {}; stack.push(m); drawSheet(); }
 function swap(m) { V.f = {}; stack[stack.length - 1] = m; drawSheet(); }
-function close() { V.f = {}; V.dele = V.delp = V.delf = null; stack.pop(); drawSheet(true); flush(); }
+function close() { V.f = {}; V.dela = 0; V.dele = V.delp = V.delf = null; stack.pop(); drawSheet(true); flush(); }
 function closeAll() { stack = []; close(); }
 function go(tab) { S.tab = PLACES[tab] ? tab : ''; stack = []; save(); render(); const sc = app.querySelector('#screen'); if (sc) sc.scrollTop = 0; }
 function route(r) {
@@ -739,7 +741,7 @@ const ACT = {
   if (V.rbusy) return; V.rbusy = true; V.rerr = ''; drawSheet(true);
   try {
    if (await Notification.requestPermission() !== 'granted') throw new Error('perm');
-   const reg = await navigator.serviceWorker.register('/v2/sw.js', {scope: '/v2/'}); await navigator.serviceWorker.ready;
+   const reg = await swOn();
    const key = (await (await fetch('/api/v2/push')).json()).key; if (!key) throw new Error('key');
    let sub = await reg.pushManager.getSubscription();
    if (sub && RS && RS.key && RS.key !== key) { await sub.unsubscribe(); sub = null; }
@@ -751,12 +753,12 @@ const ACT = {
  },
  async remindoff() {
   const ep = RS && RS.endpoint; RS = null; keepR(); V.rh = null; drawSheet(true); toast('The reminder is off');
-  try { if (ep) await postPush({off: true, endpoint: ep}); const reg = await navigator.serviceWorker.getRegistration('/v2/'), sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
+  try { if (ep) await postPush({off: true, endpoint: ep}); const reg = await swReg(), sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
  },
  async remindtest() { try { const r = await postPush({test: true, endpoint: RS.endpoint}); if (!r.ok) throw 0; toast('Sent. It should arrive within a minute.'); } catch (e) { toast('It could not be sent just now.'); } },
  async invite() {
   const n = fv('iname', S.profile.name).replace(/[<>]/g, '').slice(0, 40); if (!n) return toast('Add your first name.');
-  const link = location.origin + '/v2/#i=' + b64e(JSON.stringify({n, d: S.profile.birth.date})); let sent = false, copied = false;
+  const link = location.origin + '/v3/#i=' + b64e(JSON.stringify({n, d: S.profile.birth.date})); let sent = false, copied = false;
   if (!S.profile.name) { S.profile.name = n; save(); }
   if (navigator.share) try { await navigator.share({title: 'Kosmia', text: n + ' invites you to compare your birth charts on Kosmia.', url: link}); sent = true; } catch (e) { if (e && e.name === 'AbortError') return; }
   if (!sent) try { await navigator.clipboard.writeText(link); copied = true; } catch (e) {}
@@ -791,7 +793,7 @@ function onUser(u) {
 /* once a day, and when the chart changes, the reminder's copy of the sky is refreshed */
 function syncRemind(force) {
  if (!(RS && RS.on) || !canPush() || (!force && RS.synced === ymd(new Date()))) return;
- navigator.serviceWorker.getRegistration('/v2/').then(reg => reg && reg.pushManager.getSubscription()).then(sub => { if (!sub) { RS = null; keepR(); return; } return postPush({sub: sub.toJSON(), zone: zone(), hour: RS.hour, natal: natalOut()}).then(r => { if (r.ok) { RS.endpoint = sub.endpoint; RS.synced = ymd(new Date()); keepR(); } }); }).catch(() => {});
+ swReg().then(reg => reg && reg.pushManager.getSubscription()).then(sub => { if (!sub) { RS = null; keepR(); return; } return postPush({sub: sub.toJSON(), zone: zone(), hour: RS.hour, natal: natalOut()}).then(r => { if (r.ok) { RS.endpoint = sub.endpoint; RS.synced = ymd(new Date()); keepR(); } }); }).catch(() => {});
 }
 function setIntention(x) { const d = TD(), was = d.intention; d.intention = x; save(); dayEntry('intention', 'Intention', x); const r = gain('day.' + ymd() + '.intention'); closeAll(); render(); toast(starNote(r, was ? 'Intention updated' : 'Intention saved')); flush(); }
 
@@ -871,6 +873,93 @@ Object.assign(ACT, {
  hsign(i) { V.hs = +i; drawSheet(true); const s = app.querySelector('.sheet'); if (s) s.scrollTop = 0; }
 });
 
+/* ---------- what was written in the earlier Kosmia ----------
+   Once for each account (and once for a browser used without one), the birth details, pages, dreams, readings and people
+   kept by the first releases are copied into this one. The originals are only read, never changed. */
+const OLDK = 'kosmia-v3-earlier';
+const oldText = x => typeof x === 'string' ? x.trim() : Array.isArray(x) ? x.map(oldText).filter(Boolean).join(', ') : x && typeof x === 'object' ? [x.name || x.title, x.text || x.meaning || x.m].map(oldText).filter(Boolean).join(': ') : '';
+const oldAt = (day, at) => { const a = Date.parse(at || ''), d = Date.parse((day || '') + 'T12:00:00'); return d && (!a || ymd(new Date(a)) !== day) ? d : a || d || Date.now(); };
+function bring(o) {
+ const before = S.journal.length + S.people.length, arr = x => Array.isArray(x) ? x.filter(y => y && typeof y === 'object') : [];
+ const add = (id, kind, title, body, day, at) => {
+  title = oldText(title).slice(0, 120); body = oldText(body); id = 'old-' + id; if ((!title && !body) || S.journal.some(e => e.id === id)) return;
+  const t = oldAt(day, at); S.journal.push({id, at: t, day: /^\d{4}-\d\d-\d\d$/.test(day || '') ? day : ymd(new Date(t)), kind, title: title || KINDS[kind], body, data: {earlier: 1}});
+ };
+ const lines = (...l) => l.map(oldText).filter(Boolean).join('\n\n');
+ const cards = l => arr(l).map(c => (c.pos ? c.pos + ': ' : '') + (c.name || (card(c.id) || {}).name || '') + (c.rev || c.rv ? ' (reversed)' : '')).filter(Boolean).join('\n');
+ const person = (name, date) => { name = oldText(name).slice(0, 40); if (!name || !/^\d{4}-\d\d-\d\d$/.test(date || '') || date < '1900-01-01' || date > ymd(new Date()) || S.people.some(p => p.name === name && p.date === date)) return; S.people.push({name, date, rel: 'Friend'}); };
+ arr(o.journal).filter(j => oldText(j.title) || oldText(j.body)).forEach(j => add(j.id, {intention: 'intention', dream: 'dream', synchronicity: 'note'}[j.kind] || 'reflection', j.title || (j.kind === 'gratitude' ? 'Gratitude' : j.kind === 'synchronicity' ? 'A synchronicity' : ''), j.body, j.day, j.created_at || j.at));
+ arr(o.readings).forEach(r => add(r.id || r.rid || r.day, 'reading', 'Tarot reading', lines(r.question || r.q, cards(r.cards), r.note), r.day || r.date, r.created_at || r.at));
+ arr(o.fortunes).filter(f => oldText(f.note)).forEach(f => add('whisper-' + f.day, 'note', 'On your Whisper', f.note, f.day));
+ arr(o.bookmarks).forEach(b => {
+  const d = b.data || {}, i = d.interp || d.r || {}, day = d.day, at = d.at || b.created_at || b.at;
+  if (b.kind === 'dream') add(b.id, 'dream', i.title || 'A dream', lines(d.text, i.meaning, i.beneath, i.reflection, d.note), day, at);
+  else if (b.kind === 'sign') add(b.id, 'note', i.title || d.title || 'A sign', lines(d.text || d.q, i.moment, i.symbolism, i.meaning || i.deeper, i.reflection, d.note), day, at);
+  else if (b.kind === 'tarot') add(b.id, 'reading', i.title || 'Tarot reading', lines(d.q, cards(d.cards), typeof i === 'string' ? i : lines(i.text, i.meaning, i.reflection), d.note), day, at);
+  else if (b.kind === 'chat') add(b.id, 'note', 'Kassandra · ' + (oldText(d.title) || 'a conversation'), arr(d.msgs || d.messages).map(m => (m.role === 'user' ? 'You: ' : 'Kassandra: ') + oldText(m.content || m.text)).join('\n\n'), day, at);
+  else if (b.kind === 'person') person(d.name, d.date || (d.birth || {}).date);
+ });
+ arr(o.connections).forEach(c => { const t = (c.data || {}).them || {}; person(t.name || c.name, t.date); });
+ const b = o.birth; let born = false;
+ if (b && /^\d{4}-\d\d-\d\d$/.test(b.date || '') && (!S.profile || S.profile.sample)) {
+  const geo = b.lat !== '' && b.lat != null && b.lon !== '' && b.lon != null && !!b.tz;
+  born = setProfile({name: oldText(o.name).slice(0, 40), birth: {date: b.date, time: b.unk ? '' : b.time || '', unk: !!b.unk || !b.time, place: geo ? b.place || '' : '', lat: geo ? +b.lat : '', lon: geo ? +b.lon : '', tz: geo ? b.tz : ''}});
+  if (!born) S.profile = null;
+ }
+ S.journal.sort((a, b) => a.at - b.at);
+ const n = S.journal.length + S.people.length - before; if (n) save();
+ return n + (born ? 1 : 0);
+}
+/* the account's: called once the account's settings have been read */
+async function bringAccount(st) {
+ if (st.v3old || !C.pull) return 0; const uid = C.user.id; let R;
+ try { R = await C.pull(); } catch (e) { return 0; }   // tried again on the next visit
+ if (!signed() || C.user.id !== uid) return 0;
+ const p = R.profile || {}; V.brought = true;
+ return bring({journal: R.journal, readings: R.readings, fortunes: R.fortunes, bookmarks: R.bookmarks, connections: R.connections, birth: p.birth_consent ? p.birth : null, name: p.name || p.full_name});
+}
+/* this browser's, when it was used without an account */
+function bringLocal() {
+ try {
+  if (localStorage.getItem(OLDK) || (C && C.hasStoredSession && C.hasStoredSession())) return; let n = 0;
+  const a = JSON.parse(localStorage.getItem('kosmia.v1') || 'null'), b = JSON.parse(localStorage.getItem('kosmia.n5:device') || 'null');
+  if (b && typeof b === 'object') n += bring(Object.assign({}, b, {birth: (b.profile || {}).birth, name: (b.profile || {}).name}));
+  if (a && typeof a === 'object' && !a.email) n += bring({journal: a.journal, readings: a.readings, bookmarks: a.bookmarks, connections: a.conns, fortunes: Object.entries(a.notes || {}).map(([day, note]) => ({day, note})), birth: a.birth, name: a.name});
+  localStorage.setItem(OLDK, '1'); if (n) V.broughtL = n;
+ } catch (e) {}
+}
+
+/* ---------- a new password, from the link in the email ---------- */
+SH.newpass = () => ({h: sheet('Choose a new password', `<p>Your link worked. Choose the password you would like to use from now on.</p>${fld('np', 'New password', 'password', '', 'autocomplete="new-password"')}${V.err ? `<p class="src err" role="alert">${esc(V.err)}</p>` : ''}${primary(V.abusy ? 'One moment…' : 'Save my new password', 'savepass')}${secondary('Not now', 'close')}`, 'Kosmia')});
+Object.assign(ACT, {
+ async savepass() {
+  if (V.abusy) return; const pw = V.f.np || ''; if (pw.length < 6) { V.err = 'Choose a password of at least six characters.'; return redraw(); }
+  V.abusy = true; V.err = ''; redraw();
+  try { await C.updatePassword(pw); V.abusy = false; V.f = {}; closeAll(); render(); toast('Your new password is saved.'); }
+  catch (e) { V.abusy = false; const m = String((e && e.message) || ''); V.err = /session|missing|expired|jwt/i.test(m) ? 'This link is no longer valid. Ask for a new one from the sign-in page.' : /different|same/i.test(m) ? 'Choose a password you have not used before.' : authMsg(e); redraw(); }
+ },
+ async delaccount() {
+  if (!V.dela) { V.dela = 1; V.delc = 0; return drawSheet(true); } if (V.abusy) return; V.abusy = true; clearTimeout(pushT); pushT = 0;
+  try { await C.deleteAccount(); } catch (e) { V.abusy = false; V.dela = 0; drawSheet(true); return toast('Your account could not be deleted just now. Try again in a moment.'); }
+  V.abusy = false; V.dela = 0; try { if (RS && RS.on) await ACT.remindoff(); } catch (e) {}
+  try { Object.keys(localStorage).filter(k => /^kosmia/.test(k)).forEach(k => localStorage.removeItem(k)); localStorage.setItem(OLDK, '1'); } catch (e) {}
+  S.uid = ''; ACT.confirmreset(); toast('Your account and everything in it have been deleted.');
+ }
+});
+/* an email link that has expired says so, with the way to a new one */
+function readLink() {
+ if (!C) return; if (C.recovering) { V.f = {}; stack = ['newpass']; drawSheet(); return; }
+ if (/error_code=|error=access_denied/.test(location.hash)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} V.err = 'That link is no longer valid. Type your email and ask for a new one.'; stack.push('account'); drawSheet(); }
+}
+
+/* ---------- the reminder's small background script ----------
+   It lives beside this page; one turned on in Version 2 keeps working and is recognised here. */
+const swReg = async () => { const at = s => navigator.serviceWorker.getRegistration(s).then(r => r && new URL(r.scope).pathname === s ? r : null); return await at('/v3/') || await at('/v2/'); };
+async function swOn() {
+ const old = await swReg(), reg = old || await navigator.serviceWorker.register('/v3/sw.js', {scope: '/v3/'});
+ if (!reg.active) await new Promise((ok, no) => { const w = reg.installing || reg.waiting; if (!w) return ok(); const t = setTimeout(() => no(new Error('slow')), 15000); w.addEventListener('statechange', () => { if (w.state === 'activated') { clearTimeout(t); ok(); } else if (w.state === 'redundant') { clearTimeout(t); no(new Error('worker')); } }); });
+ return reg;
+}
 /* ---------- the windows, each with its own way of being used ----------
    Three kinds. Immersive (a planet, the Moon, the cosmic card, the collection) carry the artwork and the motion.
    Personal (horoscope, relationships) balance the two. Functional (profile, journal, calendar, Kassandra) are quiet.
@@ -1256,7 +1345,7 @@ function begin() {
  if (!chart()) { V.ob = 0; stack = ['welcome']; drawSheet(); } else if (S.inv) open('invited');
 }
 window.KV = {get S() { return S; }, J, day, chart, open, go, ACT, P, written, now};
-readInvite(); begin();
+readInvite(); bringLocal(); begin(); readLink(); if (V.broughtL) toast('What you wrote in the earlier Kosmia is here too.');
 if (C) { C.onAuth(onUser); C.init().then(u => { if (u) adopt().then(() => ensureDay()); }).catch(() => {}); }
 syncRemind();
 addEventListener('pagehide', () => { if (signed() && pushT) pushCloud(); });

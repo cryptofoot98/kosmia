@@ -4,7 +4,7 @@
 //   {op:'reading', ids:[card ids], question?}         -> {text}
 //   {op:'fragment', birth, planet, title, qa:[{q,a}]} -> {text}
 // The chart, today's sky and the coming week are calculated here from the birth details (public/sky.js), and the contact
-// that names the day is found with the same code the page uses (public/v2/daysky.js), so nothing astronomical is ever
+// that names the day is found with the same code the page uses (public/v3/daysky.js), so nothing astronomical is ever
 // taken from the browser or left to the model. Cards are looked up here from public/tarot.js.
 // For signed-in readers only, with a daily allowance per kind; the day's words are kept per reader and day.
 import { getStore } from '@netlify/blobs';
@@ -13,7 +13,7 @@ import { authUser, claim, fail, limit } from '../../lib/supa.mjs';
 import { write, obj, str, list } from '../../lib/claude.mjs';
 import '../../public/sky.js';
 import '../../public/tarot.js';
-import '../../public/v2/daysky.js';
+import '../../public/v3/daysky.js';
 // astronomy-engine's ESM build is not marked as a module, so load its CommonJS build
 globalThis.Astronomy = createRequire(import.meta.url)('astronomy-engine');
 const K = globalThis.KosmiaSky, KS = globalThis.KV2Sky;
