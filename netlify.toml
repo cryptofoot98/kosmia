@@ -2,18 +2,29 @@
   publish = "public"
   command = "sh scripts/build-config.sh"
 
-# Single-page app: every route serves index.html.
+# astronomy-engine is loaded with require() in the functions, so its CommonJS build ships alongside them.
+[functions]
+  included_files = ["node_modules/astronomy-engine/astronomy.js", "node_modules/astronomy-engine/package.json"]
+
+# There is one Kosmia, at /v3. The first address and every earlier one (the first app, /new, /v2 and their pages) lead to it;
+# what follows a # or ? in a link (an invitation, a new password) is carried along. Temporary, so it can change again.
 [[redirects]]
   from = "/*"
-  to = "/index.html"
-  status = 200
+  to = "/v3/"
+  status = 302
 
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    X-Frame-Options = "DENY"
+    X-Frame-Options = "SAMEORIGIN"
+
+# Kosmia can be added to a Home Screen: its manifest is served as one.
+[[headers]]
+  for = "/v3/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
 
 [[headers]]
   for = "/config.js"

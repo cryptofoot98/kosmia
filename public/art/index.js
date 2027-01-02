@@ -1,1 +1,0 @@
-window.KOSMIA_ART={};
